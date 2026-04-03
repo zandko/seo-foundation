@@ -5,6 +5,8 @@ import { parseArgs } from '../src/args.mjs'
 import { runSeoCheck } from '../src/check-runner.mjs'
 import { readUrlsFromFile } from '../src/check-input.mjs'
 import { loadBuiltUrlsFromFile } from '../src/build-urls.mjs'
+import { collectHostAudit, applyHostRules, renderHostAuditMarkdown } from '../src/host-audit.mjs'
+import { summarizeViolationDimensions } from '../src/check-summary.mjs'
 import {
   resolveWorkspaceRoot,
   deriveProjectKeyFromRoutes,
@@ -16,7 +18,7 @@ import {
 } from '../src/artifact-layout.mjs'
 
 function usage() {
-  console.log('Usage: check (--urls <urls.txt> | --routes <routes.json>) [--origin https://www.example.com] [--rules <rulemap.json>] [--output-root .outputs] [--project <name>] [--out <path>] [--fail-on-gate]')
+  console.log('Usage: check (--urls <urls.txt> | --routes <routes.json>) [--origin https://www.example.com] [--rules <rulemap.json>] [--output-root .outputs] [--project <name>] [--out <path>] [--skip-host-audit] [--fail-on-gate]')
 }
 
 async function main() {
@@ -43,6 +45,7 @@ async function main() {
   const maxPages = Number(args['max-pages'] || 0)
   const minPassRate = Number(args['min-pass-rate'] || 0)
   const userAgent = String(args['user-agent'] || '')
+  const skipHostAudit = Boolean(args['skip-host-audit'])
   const failOnGate = Boolean(args['fail-on-gate'])
 
   const fromText = args.urls
@@ -76,6 +79,13 @@ async function main() {
     userAgent: userAgent || undefined,
     minPassRate: minPassRate > 0 ? minPassRate : undefined,
   })
+  const hostAudit = skipHostAudit
+    ? { summary: { hostCount: 0, robotsOkCount: 0, sitemapOkCount: 0, warningCount: 0 }, checks: [] }
+    : await collectHostAudit(urls, { timeoutMs, maxBytes: 300000, userAgent: userAgent || undefined })
+  const mergedReport = applyHostRules(result.report, hostAudit)
+  mergedReport.dimensionSummary = summarizeViolationDimensions(mergedReport.violations)
+  const hostAuditMarkdown = renderHostAuditMarkdown(hostAudit)
+  const remediation = hostAuditMarkdown ? `${result.remediation}\n${hostAuditMarkdown}` : result.remediation
 
   const reportArtifact = {
     _meta: {
@@ -86,26 +96,29 @@ async function main() {
     },
     summary: {
       checked: result.report.checked,
-      passRate: result.report.passRate,
-      p0Count: result.report.p0Count,
-      p1Count: result.report.p1Count,
-      passedGate: result.report.passedGate,
-      crawlSummary: result.report.crawlSummary,
-      dimensionSummary: result.report.dimensionSummary,
+      passRate: mergedReport.passRate,
+      p0Count: mergedReport.p0Count,
+      p1Count: mergedReport.p1Count,
+      passedGate: mergedReport.passedGate,
+      scores: mergedReport.scores,
+      hostAudit: hostAudit.summary,
+      crawlSummary: mergedReport.crawlSummary,
+      dimensionSummary: mergedReport.dimensionSummary,
     },
-    report: result.report,
+    report: mergedReport,
     pages: result.pages,
     snapshots: result.snapshots,
-    remediation: result.remediation,
+    hostAudit,
+    remediation,
   }
   writeJsonFile(outPath, reportArtifact)
-  fs.writeFileSync(remediationPath, result.remediation, 'utf8')
+  fs.writeFileSync(remediationPath, remediation, 'utf8')
 
-  console.log(`[check] urls=${urls.length} passRate=${(result.report.passRate * 100).toFixed(2)}% p0=${result.report.p0Count} p1=${result.report.p1Count} result=${result.report.passedGate ? 'PASS' : 'FAIL'}`)
+  console.log(`[check] urls=${urls.length} passRate=${(mergedReport.passRate * 100).toFixed(2)}% p0=${mergedReport.p0Count} p1=${mergedReport.p1Count} seoScore=${mergedReport?.scores?.seoScoreAvg ?? 0} aiScore=${mergedReport?.scores?.aiReadinessScoreAvg ?? 0} result=${mergedReport.passedGate ? 'PASS' : 'FAIL'}`)
   console.log(`[check] out=${outPath}`)
   console.log(`[check] actions=${remediationPath}`)
 
-  if (failOnGate && !result.report.passedGate)
+  if (failOnGate && !mergedReport.passedGate)
     process.exit(1)
 }
 

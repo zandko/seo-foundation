@@ -10,6 +10,8 @@ export function renderCheckActionsMarkdown(report) {
     `- P0: ${report.p0Count}`,
     `- P1: ${report.p1Count}`,
     `- Result: ${report.passedGate ? 'PASS' : 'FAIL'}`,
+    `- SEO Score: ${report?.scores?.seoScoreAvg ?? 0}`,
+    `- AI Readiness Score: ${report?.scores?.aiReadinessScoreAvg ?? 0}`,
     '',
     '## 维度分布',
     '',

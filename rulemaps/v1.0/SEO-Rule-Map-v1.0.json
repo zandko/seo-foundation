@@ -112,6 +112,124 @@
       ]
     },
     {
+      "id": "SEO-CANONICAL-003",
+      "name": "canonical 应与最终 URL 一致",
+      "category": "canonical",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "canonical 与 final_url 均可归一化",
+      "passCondition": "normalize(canonical) == normalize(final_url)",
+      "boundaryNotes": "忽略查询参数与末尾斜杠后仍应指向同一路径",
+      "commonFailures": [
+        "canonical 指向旧路径或错误语言站点"
+      ]
+    },
+    {
+      "id": "SEO-CANONICAL-004",
+      "name": "canonical 标签唯一",
+      "category": "canonical",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "页面存在 link rel=canonical",
+      "passCondition": "canonical 标签数量 <= 1",
+      "boundaryNotes": "重复 canonical 会导致信号不一致",
+      "commonFailures": [
+        "模板与组件重复注入 canonical"
+      ]
+    },
+    {
+      "id": "SEO-CANONICAL-005",
+      "name": "参数页 canonical 建议收敛",
+      "category": "canonical",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "indexable=true 且存在非分页 query 参数",
+      "passCondition": "canonical 不包含查询参数",
+      "boundaryNotes": "参数索引页应优先指向无参数主地址",
+      "commonFailures": [
+        "canonical 直接透传筛选参数"
+      ]
+    },
+    {
+      "id": "SEO-CANONICAL-006",
+      "name": "分页页 canonical 保留页码参数",
+      "category": "canonical",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "indexable=true 且仅分页参数且 page>1",
+      "passCondition": "canonical 包含当前页码参数",
+      "boundaryNotes": "仅适用于纯分页参数页（无筛选/排序参数）",
+      "commonFailures": [
+        "page=2/3 等分页页 canonical 全部指向第一页"
+      ]
+    },
+    {
+      "id": "SEO-INDEX-001",
+      "name": "页面状态码必须 200",
+      "category": "index",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "任意页面",
+      "passCondition": "status_code == 200",
+      "boundaryNotes": "3xx/4xx/5xx 均视为失败",
+      "commonFailures": [
+        "跳转链未收敛",
+        "页面返回错误状态"
+      ]
+    },
+    {
+      "id": "SEO-INDEX-002",
+      "name": "页面内容类型必须 HTML",
+      "category": "index",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "任意页面",
+      "passCondition": "content_type 包含 text/html 或 application/xhtml+xml",
+      "boundaryNotes": "非 HTML 页面不应进入索引页检测口径",
+      "commonFailures": [
+        "网关返回 JSON/文本错误页"
+      ]
+    },
+    {
+      "id": "SEO-INDEX-003",
+      "name": "索引页不得被 noindex 阻断",
+      "category": "index",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "indexable=true",
+      "passCondition": "meta robots 与 X-Robots-Tag 均不含 noindex",
+      "boundaryNotes": "任一位置出现 noindex 即失败",
+      "commonFailures": [
+        "误配 noindex 到生产索引页"
+      ]
+    },
+    {
+      "id": "SEO-INDEX-004",
+      "name": "不建议使用 meta refresh",
+      "category": "index",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "存在 meta http-equiv=refresh",
+      "passCondition": "页面不包含 meta refresh",
+      "boundaryNotes": "应优先使用服务端重定向策略",
+      "commonFailures": [
+        "模板遗留 refresh 跳转"
+      ]
+    },
+    {
+      "id": "SEO-INDEX-005",
+      "name": "筛选/排序参数页索引策略",
+      "category": "index",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "indexable=true 且存在非分页 query 参数",
+      "passCondition": "页面 noindex 或 canonical 收敛到无参主地址",
+      "boundaryNotes": "避免筛选组合页大规模进入索引池",
+      "commonFailures": [
+        "筛选页可索引且 canonical 保留筛选参数"
+      ]
+    },
+    {
       "id": "SEO-SCHEMA-001",
       "name": "索引页 schema 存在",
       "category": "schema",
@@ -162,6 +280,437 @@
       "commonFailures": [
         "PLP 缺 BreadcrumbList",
         "content 缺 Article 或 BlogPosting"
+      ]
+    },
+    {
+      "id": "SEO-SCHEMA-006",
+      "name": "JSON-LD 必须可解析",
+      "category": "schema",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "存在 JSON-LD script",
+      "passCondition": "jsonld_parse_error_count == 0",
+      "boundaryNotes": "任意 JSON-LD 语法错误都应修复",
+      "commonFailures": [
+        "末尾逗号",
+        "非法引号"
+      ]
+    },
+    {
+      "id": "SEO-SCHEMA-007",
+      "name": "JSON-LD 核心字段完整",
+      "category": "schema",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "indexable=true 且存在 schema",
+      "passCondition": "primary_entity 覆盖 pageType 对应核心字段",
+      "boundaryNotes": "关键字段缺失会削弱可理解性",
+      "commonFailures": [
+        "Product 缺 offers.price 或 priceCurrency",
+        "Article 缺 headline 或 datePublished"
+      ]
+    },
+    {
+      "id": "SEO-SCHEMA-008",
+      "name": "microdata itemscope/type 完整性",
+      "category": "schema",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "存在 microdata itemscope",
+      "passCondition": "itemscope 节点应声明 itemtype",
+      "boundaryNotes": "itemtype 缺失会降低结构化语义可解释性",
+      "commonFailures": [
+        "itemscope 存在但未配置 itemtype"
+      ]
+    },
+    {
+      "id": "SEO-SCHEMA-009",
+      "name": "JSON-LD 与 microdata 类型一致性",
+      "category": "schema",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "页面同时存在 JSON-LD 与 microdata",
+      "passCondition": "两者至少存在一个重叠类型信号",
+      "boundaryNotes": "避免同一页面输出冲突的结构化语义",
+      "commonFailures": [
+        "JSON-LD 声明 Product，microdata 仅声明 Article"
+      ]
+    },
+    {
+      "id": "SEO-SOCIAL-001",
+      "name": "OG 基础字段完整",
+      "category": "social",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "indexable=true",
+      "passCondition": "og:title 与 og:description 均非空",
+      "boundaryNotes": "社交分发缺失会降低摘要质量",
+      "commonFailures": [
+        "仅输出 title 未输出 og 字段"
+      ]
+    },
+    {
+      "id": "SEO-SOCIAL-002",
+      "name": "Twitter Card 完整",
+      "category": "social",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "indexable=true",
+      "passCondition": "twitter:card 非空",
+      "boundaryNotes": "建议与 OG 保持一致输出",
+      "commonFailures": [
+        "未配置 twitter:card"
+      ]
+    },
+    {
+      "id": "SEO-CONTENT-001",
+      "name": "页面主体信息量下限",
+      "category": "content",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "indexable=true",
+      "passCondition": "word_count >= 80",
+      "boundaryNotes": "极低文本量通常不利于理解与排序",
+      "commonFailures": [
+        "仅模板壳，无正文内容"
+      ]
+    },
+    {
+      "id": "SEO-CONTENT-002",
+      "name": "页面必须有 H1",
+      "category": "content",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "任意页面",
+      "passCondition": "h1_count >= 1",
+      "boundaryNotes": "建议单一主标题",
+      "commonFailures": [
+        "页面缺少 H1"
+      ]
+    },
+    {
+      "id": "SEO-CONTENT-003",
+      "name": "H1 应唯一",
+      "category": "content",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "任意页面",
+      "passCondition": "h1_count <= 1",
+      "boundaryNotes": "多个 H1 可能造成主题信号分散",
+      "commonFailures": [
+        "组件重复渲染主标题"
+      ]
+    },
+    {
+      "id": "SEO-CONTENT-004",
+      "name": "title 不应重复",
+      "category": "content",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "当前检查集内存在重复 title",
+      "passCondition": "title 在检查集内唯一",
+      "boundaryNotes": "重复 title 会削弱页面区分度",
+      "commonFailures": [
+        "模板标题未注入差异化变量"
+      ]
+    },
+    {
+      "id": "SEO-CONTENT-005",
+      "name": "description 不应重复",
+      "category": "content",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "当前检查集内存在重复 description",
+      "passCondition": "description 在检查集内唯一",
+      "boundaryNotes": "重复 description 会降低摘要质量",
+      "commonFailures": [
+        "多页面共用同一 description"
+      ]
+    },
+    {
+      "id": "SEO-CONTENT-006",
+      "name": "正文内容不应高度重复",
+      "category": "content",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "当前检查集内 content_fingerprint 重复",
+      "passCondition": "正文指纹在检查集内唯一",
+      "boundaryNotes": "高重复内容会削弱索引质量",
+      "commonFailures": [
+        "模板壳页正文无差异"
+      ]
+    },
+    {
+      "id": "SEO-CONTENT-007",
+      "name": "内部链接目标健康",
+      "category": "content",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "页面存在内部链接且目标在检查集内",
+      "passCondition": "链接目标状态码健康（非 4xx/5xx/抓取失败）",
+      "boundaryNotes": "对检查集外链接不做判定",
+      "commonFailures": [
+        "页面内部链接指向错误页"
+      ]
+    },
+    {
+      "id": "SEO-MEDIA-001",
+      "name": "图片 alt 覆盖率",
+      "category": "media",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "image_count > 0",
+      "passCondition": "image_missing_alt_ratio <= 0.2",
+      "boundaryNotes": "alt 为空会损失可理解性与可访问性",
+      "commonFailures": [
+        "批量图片无 alt"
+      ]
+    },
+    {
+      "id": "SEO-MEDIA-002",
+      "name": "图片尺寸信息完整",
+      "category": "media",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "image_count > 0",
+      "passCondition": "image_missing_dimensions_ratio <= 0.5",
+      "boundaryNotes": "缺少尺寸会影响渲染稳定性",
+      "commonFailures": [
+        "未输出 width/height"
+      ]
+    },
+    {
+      "id": "SEO-I18N-001",
+      "name": "hreflang 语言码合法",
+      "category": "i18n",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "存在 hreflang",
+      "passCondition": "hreflang 语言码合法（含 x-default）",
+      "boundaryNotes": "语言码不合法会降低国际化信号质量",
+      "commonFailures": [
+        "hreflang 使用非法值"
+      ]
+    },
+    {
+      "id": "SEO-I18N-002",
+      "name": "hreflang href 必须绝对 URL",
+      "category": "i18n",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "存在 hreflang",
+      "passCondition": "hreflang href 为绝对 URL",
+      "boundaryNotes": "相对路径不作为 hreflang 目标",
+      "commonFailures": [
+        "hreflang 使用相对路径"
+      ]
+    },
+    {
+      "id": "SEO-I18N-003",
+      "name": "hreflang 应包含 self 引用",
+      "category": "i18n",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "存在 hreflang",
+      "passCondition": "hreflang 目标包含当前页面 URL",
+      "boundaryNotes": "self 缺失会削弱双向确认",
+      "commonFailures": [
+        "页面 hreflang 集合缺少当前 URL"
+      ]
+    },
+    {
+      "id": "SEO-I18N-004",
+      "name": "hreflang 与 canonical 一致",
+      "category": "i18n",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "存在 hreflang 且 canonical 可比较",
+      "passCondition": "hreflang 集合覆盖 canonical URL",
+      "boundaryNotes": "canonical 与 hreflang 不一致会产生信号冲突",
+      "commonFailures": [
+        "canonical 未出现在 hreflang 集合中"
+      ]
+    },
+    {
+      "id": "SEO-CWV-001",
+      "name": "响应耗时代理 LCP 风险",
+      "category": "cwv",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "response_time_ms > 1200",
+      "passCondition": "response_time_ms <= 1200",
+      "boundaryNotes": "实验室代理信号，用于快速发现性能风险",
+      "commonFailures": [
+        "首包响应过慢导致内容出现延迟"
+      ]
+    },
+    {
+      "id": "SEO-CWV-002",
+      "name": "Head 阻塞脚本代理 INP 风险",
+      "category": "cwv",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "head_blocking_script_count > 0",
+      "passCondition": "head 阻塞脚本数量为 0",
+      "boundaryNotes": "建议关键脚本使用 defer/async/module",
+      "commonFailures": [
+        "head 中大量同步脚本阻塞渲染与交互"
+      ]
+    },
+    {
+      "id": "SEO-CWV-003",
+      "name": "图片尺寸缺失代理 CLS 风险",
+      "category": "cwv",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "image_count > 0",
+      "passCondition": "image_missing_dimensions_ratio <= 0.2",
+      "boundaryNotes": "缺失尺寸会造成布局抖动风险",
+      "commonFailures": [
+        "图片未输出 width/height 或占位比"
+      ]
+    },
+    {
+      "id": "SEO-REDIRECT-001",
+      "name": "重定向跳数上限",
+      "category": "redirect",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "redirect_count > 2",
+      "passCondition": "redirect_count <= 2",
+      "boundaryNotes": "跳转链过长会影响抓取效率与体验",
+      "commonFailures": [
+        "历史路径多级跳转未收敛"
+      ]
+    },
+    {
+      "id": "SEO-REDIRECT-002",
+      "name": "禁止协议降级跳转",
+      "category": "redirect",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "redirect_chain 存在 https -> http",
+      "passCondition": "重定向链不存在 https -> http",
+      "boundaryNotes": "协议降级会造成安全与规范化信号问题",
+      "commonFailures": [
+        "CDN/网关配置导致 https 页面跳回 http"
+      ]
+    },
+    {
+      "id": "SEO-NORMALIZE-001",
+      "name": "索引页统一 HTTPS",
+      "category": "normalize",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "indexable=true",
+      "passCondition": "final_url 协议为 https",
+      "boundaryNotes": "建议索引页全部收敛到 https",
+      "commonFailures": [
+        "可索引页面仍以 http 返回"
+      ]
+    },
+    {
+      "id": "SEO-NORMALIZE-002",
+      "name": "主域名形态统一",
+      "category": "normalize",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "同 apex host 出现 www 与非 www 混用",
+      "passCondition": "同站点仅使用一种主域名形态",
+      "boundaryNotes": "避免主域信号分散",
+      "commonFailures": [
+        "部分页面在 www，部分页面在根域"
+      ]
+    },
+    {
+      "id": "SEO-NORMALIZE-003",
+      "name": "协议版本统一",
+      "category": "normalize",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "同路径同时存在 http 与 https",
+      "passCondition": "同路径仅保留一个协议版本",
+      "boundaryNotes": "避免重复抓取与信号分裂",
+      "commonFailures": [
+        "同 URL 在 http/https 均可访问索引"
+      ]
+    },
+    {
+      "id": "SEO-HOST-001",
+      "name": "robots.txt 可访问",
+      "category": "host",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "单次审计站点基础检查",
+      "passCondition": "robots.txt 请求成功",
+      "boundaryNotes": "robots 不可达会影响抓取规则解析",
+      "commonFailures": [
+        "robots.txt 404/超时"
+      ]
+    },
+    {
+      "id": "SEO-HOST-002",
+      "name": "sitemap 可访问",
+      "category": "host",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "单次审计站点基础检查",
+      "passCondition": "sitemap 请求成功",
+      "boundaryNotes": "sitemap 不可达会影响 URL 发现效率",
+      "commonFailures": [
+        "sitemap.xml 404/超时"
+      ]
+    },
+    {
+      "id": "SEO-HOST-003",
+      "name": "robots 不得全站禁抓",
+      "category": "host",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "单次审计站点基础检查",
+      "passCondition": "不存在 User-agent:* + Disallow:/",
+      "boundaryNotes": "全站禁抓会直接阻断收录",
+      "commonFailures": [
+        "生产 robots 误配 Disallow:/"
+      ]
+    },
+    {
+      "id": "SEO-HOST-004",
+      "name": "robots 不应屏蔽静态资源",
+      "category": "host",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "单次审计站点基础检查",
+      "passCondition": "不屏蔽 _next/_nuxt/static/assets/js/css 等目录",
+      "boundaryNotes": "屏蔽静态资源可能影响渲染理解",
+      "commonFailures": [
+        "robots 屏蔽静态资源目录"
+      ]
+    },
+    {
+      "id": "SEO-HOST-005",
+      "name": "sitemap 结构合法",
+      "category": "host",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "sitemap 可访问",
+      "passCondition": "sitemap 内容为合法 XML（urlset/sitemapindex）",
+      "boundaryNotes": "非法 sitemap 会影响消费",
+      "commonFailures": [
+        "sitemap 返回非 XML 或格式损坏"
+      ]
+    },
+    {
+      "id": "SEO-HOST-006",
+      "name": "sitemap 覆盖率下限",
+      "category": "host",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "sitemap 可访问且存在检查样本",
+      "passCondition": "sitemap_coverage_ratio >= 0.3",
+      "boundaryNotes": "覆盖率过低说明关键页未纳入 sitemap",
+      "commonFailures": [
+        "仅首页进 sitemap，关键页缺失"
       ]
     },
     {

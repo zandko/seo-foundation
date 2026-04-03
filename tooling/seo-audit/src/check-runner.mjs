@@ -20,7 +20,7 @@ export async function runSeoCheck({
 
   const crawled = await runWithConcurrencyMap(urls, concurrency, async (targetUrl) => {
     const fetched = await fetchHtmlWithTimeout(targetUrl, { timeoutMs, userAgent })
-    const extracted = extractSeoFieldsFromHtml(fetched.html || '')
+    const extracted = extractSeoFieldsFromHtml(fetched.html || '', { baseUrl: fetched.finalUrl || targetUrl })
     const page = buildCheckPageRecord({ targetUrl, fetched, extracted })
     const snapshot = {
       targetUrl,
@@ -29,6 +29,11 @@ export async function runSeoCheck({
       ok: fetched.ok,
       error: fetched.error,
       contentType: fetched.contentType,
+      xRobotsTag: fetched.xRobotsTag,
+      responseTimeMs: fetched.responseTimeMs,
+      htmlBytes: fetched.htmlBytes,
+      redirectCount: fetched.redirectCount,
+      redirectChain: fetched.redirectChain,
       ...extracted,
       pageType: page.pageType,
       indexable: page.indexable,

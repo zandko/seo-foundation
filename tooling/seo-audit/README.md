@@ -56,6 +56,7 @@ pnpm check -- --routes tooling/seo-audit/examples/routes.sample.json --origin ht
 - `--max-pages`：最多检查页面数（可选）
 - `--min-pass-rate`：覆盖默认通过率阈值（可选）
 - `--user-agent`：覆盖默认 User-Agent（可选）
+- `--skip-host-audit`：跳过 robots/sitemap 站点基础检查（可选）
 - `--fail-on-gate`：命中门槛失败时返回非 0 退出码
 - `--output-root`：输出根目录，默认 `.outputs`
 - `--out`：覆盖默认输出文件路径
@@ -66,3 +67,11 @@ pnpm check -- --routes tooling/seo-audit/examples/routes.sample.json --origin ht
 - `.outputs/<project>/urls.txt`
 - `.outputs/<project>/check-report.json`
 - `.outputs/<project>/check-actions.md`
+
+`check-report.json` 额外包含：
+- `summary.scores.seoScoreAvg`
+- `summary.scores.aiReadinessScoreAvg`
+- `summary.hostAudit` 与 `hostAudit.checks[]`（robots/sitemap 单次检查）
+- `report.scores.pages[]`（URL 级评分）
+- `pages[].microdata*`（microdata 结构化信号）
+- `pages[].responseTimeMs / redirect* / headBlockingScriptCount`（性能与重定向诊断字段）

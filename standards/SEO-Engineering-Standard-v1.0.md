@@ -53,12 +53,12 @@
 老代码治理 MUST：
 1. 以模板为单位改造，不做逐页补丁
 2. 优先级：`PDP > PLP > 品牌 > 活动 > 内容`
-3. 定期复跑 `seo-gate`，持续收敛问题
+3. 定期复跑 `check`，持续收敛问题
 
 新开发准入 MUST：
 1. 声明 `pageType` 与 `indexable`
 2. 接入统一 SEO helper
-3. 变更后通过 `seo-gate`
+3. 变更后通过 `check`
 
 ## 4. 页面 Contract（硬约束）
 
@@ -88,7 +88,7 @@
 ## 6. 执行要求
 
 统一校验：
-- 使用 `tooling/seo-gate/seo-gate.mjs`
+- 使用 `pnpm check`
 - 规则版本使用 `rulemaps/seo-rule-map.latest.json`
 
 通过条件（MUST 同时满足）：
@@ -102,7 +102,7 @@ LLM MUST 用于：
 - 新页面 meta/schema 草稿生成（需人工确认）
 
 LLM MUST NOT 用于：
-- 跳过 `seo-gate` 直接判定通过
+- 跳过 `check` 直接判定通过
 - 编造业务事实
 - 替代人工验收
 
@@ -123,10 +123,52 @@ LLM MUST NOT 用于：
 - `SEO-CONTRACT-005`：pageType 必须合法
 - `SEO-CANONICAL-001`：canonical 必须绝对 URL
 - `SEO-CANONICAL-002`：canonical 不得含追踪参数
+- `SEO-CANONICAL-003`：canonical 应与最终 URL 一致
+- `SEO-CANONICAL-004`：canonical 标签必须唯一
+- `SEO-CANONICAL-005`：参数页 canonical 建议收敛
+- `SEO-CANONICAL-006`：分页页 canonical 保留页码参数
+- `SEO-INDEX-001`：页面状态码必须 200
+- `SEO-INDEX-002`：页面内容类型必须 HTML
+- `SEO-INDEX-003`：索引页不得被 noindex 阻断
+- `SEO-INDEX-004`：不建议使用 meta refresh
+- `SEO-INDEX-005`：筛选/排序参数页索引策略
 - `SEO-SCHEMA-001`：索引页（非 generic）应有 schema
 - `SEO-SCHEMA-002`：schema 必须含 @context/@type
 - `SEO-SCHEMA-004`：schema @context 必须为 schema.org
 - `SEO-SCHEMA-005`：schema 类型应与 pageType 匹配
+- `SEO-SCHEMA-006`：JSON-LD 必须可解析
+- `SEO-SCHEMA-007`：JSON-LD 核心字段完整
+- `SEO-SCHEMA-008`：microdata itemscope/type 完整性
+- `SEO-SCHEMA-009`：JSON-LD 与 microdata 类型一致性
+- `SEO-SOCIAL-001`：OG 基础字段完整
+- `SEO-SOCIAL-002`：Twitter Card 完整
+- `SEO-CONTENT-001`：页面主体信息量下限
+- `SEO-CONTENT-002`：页面必须有 H1
+- `SEO-CONTENT-003`：H1 应唯一
+- `SEO-CONTENT-004`：title 不应重复
+- `SEO-CONTENT-005`：description 不应重复
+- `SEO-CONTENT-006`：正文内容不应高度重复
+- `SEO-CONTENT-007`：内部链接目标健康
+- `SEO-MEDIA-001`：图片 alt 覆盖率
+- `SEO-MEDIA-002`：图片尺寸信息完整
+- `SEO-I18N-001`：hreflang 语言码合法
+- `SEO-I18N-002`：hreflang href 必须绝对 URL
+- `SEO-I18N-003`：hreflang 应包含 self 引用
+- `SEO-I18N-004`：hreflang 与 canonical 一致
+- `SEO-CWV-001`：响应耗时代理 LCP 风险
+- `SEO-CWV-002`：Head 阻塞脚本代理 INP 风险
+- `SEO-CWV-003`：图片尺寸缺失代理 CLS 风险
+- `SEO-REDIRECT-001`：重定向跳数上限
+- `SEO-REDIRECT-002`：禁止协议降级跳转
+- `SEO-NORMALIZE-001`：索引页统一 HTTPS
+- `SEO-NORMALIZE-002`：主域名形态统一
+- `SEO-NORMALIZE-003`：协议版本统一
+- `SEO-HOST-001`：robots.txt 可访问
+- `SEO-HOST-002`：sitemap 可访问
+- `SEO-HOST-003`：robots 不得全站禁抓
+- `SEO-HOST-004`：robots 不应屏蔽静态资源
+- `SEO-HOST-005`：sitemap 结构合法
+- `SEO-HOST-006`：sitemap 覆盖率下限
 - `SEO-RENDER-001`：SEO 标签不能仅 CSR 注入
 - `SEO-GATE-001`：P0 阻断
 - `SEO-GATE-002`：通过率阈值 >= 99.5%

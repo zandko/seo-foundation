@@ -58,21 +58,68 @@
 
 - 不能是相对路径
 - 不能包含追踪参数：`utm_*`、`spm`、`from`
+- 归一化后应与最终 URL 一致
+- 每页 canonical 标签数量应为 0 或 1（推荐 1）
+- 分页页（仅 `page` 参数）canonical 建议保留当前页码参数
 
-## 6. 快速判定顺序（建议）
+## 6. 索引可达性检查
+
+- 页面状态码必须 `200`
+- `content-type` 必须为 HTML（`text/html` 或 `application/xhtml+xml`）
+- 索引页不得在 `meta robots` 或 `X-Robots-Tag` 中包含 `noindex`
+- 不建议使用 `meta refresh`
+- 筛选/排序参数页建议 `noindex`，或 canonical 收敛到无参主地址
+
+## 7. 社交与内容检查
+
+- `og:title` 与 `og:description` 建议完整
+- `twitter:card` 建议完整
+- 索引页 `wordCount` 建议 `>= 80`
+- 页面应有且仅有一个 H1
+- 图片 alt 缺失比例建议 `<= 20%`
+- 图片尺寸缺失比例建议 `<= 50%`
+- 同页若同时输出 JSON-LD 与 microdata，类型语义应保持一致
+- 响应耗时建议 `<= 1200ms`（实验室代理）
+- head 阻塞脚本建议为 0
+- 重定向跳数建议 `<= 2`，且不得 `https -> http`
+- 索引页建议统一 https，主域形态统一（www 或非 www）
+- `robots.txt` 与 `sitemap.xml` 建议可访问，且不出现全站禁抓
+
+## 8. 快速判定顺序（建议）
 
 1. 先看 P0 是否清零  
 2. 再看 passRate 是否达标  
 3. 再看 schema 相关 P1 是否集中  
 4. 最后看重复违规是否下降
 
-## 7. 常见失败 -> 直接修复方向
+## 9. 常见失败 -> 直接修复方向
 
 - `SEO-CONTRACT-001`：title 空 -> 统一模板 title 兜底
 - `SEO-CONTRACT-002`：canonical 空 -> 统一 canonical 生成函数
 - `SEO-CONTRACT-003`：索引页 description 空 -> description 模板兜底
 - `SEO-CONTRACT-004`：robots 冲突 -> 统一 robots 策略
 - `SEO-CANONICAL-001`：canonical 非绝对 URL -> 补全域名与协议
+- `SEO-CANONICAL-003`：canonical 与最终 URL 不一致 -> 统一 canonical 生成来源
+- `SEO-CANONICAL-004`：canonical 重复 -> 统一 head 输出入口
+- `SEO-CANONICAL-006`：分页页 canonical 丢页码 -> 保留当前分页参数
+- `SEO-INDEX-001`：状态码非 200 -> 修复路由或重定向链
+- `SEO-INDEX-002`：内容类型非 HTML -> 修复网关/渲染输出
+- `SEO-INDEX-003`：索引页被 noindex -> 清理 meta/header 指令
+- `SEO-INDEX-004`：meta refresh -> 改为服务端重定向
+- `SEO-INDEX-005`：筛选页索引策略不清 -> 设 noindex 或 canonical 收敛
+- `SEO-CWV-001/002/003`：性能代理风险 -> 优化响应、脚本加载与图片尺寸
+- `SEO-REDIRECT-001/002`：跳转链问题 -> 收敛跳数并移除协议降级
+- `SEO-NORMALIZE-001/002/003`：规范化冲突 -> 统一协议与主域并做 301 收敛
+- `SEO-HOST-001~006`：站点基础信号异常 -> 修复 robots/sitemap 与覆盖率
 - `SEO-SCHEMA-002`：缺 `@context/@type` -> schema 构造器加必填校验
 - `SEO-SCHEMA-004`：context 非 schema.org -> 固定常量
+- `SEO-SCHEMA-006`：JSON-LD 解析错误 -> 修复语法与转义
+- `SEO-SCHEMA-007`：JSON-LD 核心字段缺失 -> 按 pageType 补齐核心字段
+- `SEO-SCHEMA-008`：microdata 缺 itemtype -> 补全 itemscope/itemtype
+- `SEO-SCHEMA-009`：JSON-LD 与 microdata 类型冲突 -> 统一结构化类型映射
+- `SEO-SOCIAL-001`：OG 缺失 -> 统一 OG 输出逻辑
+- `SEO-SOCIAL-002`：Twitter card 缺失 -> 补齐 card 配置
+- `SEO-CONTENT-001`：内容过薄 -> 补充主体内容
+- `SEO-CONTENT-002/003`：H1 异常 -> 调整为单一主标题
+- `SEO-MEDIA-001/002`：图片信息缺失 -> 补 alt 与尺寸
 - `SEO-RENDER-001`：仅 CSR -> 改 SSR/prerender 输出关键标签
