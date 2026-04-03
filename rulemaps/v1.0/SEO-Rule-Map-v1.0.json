@@ -1,0 +1,207 @@
+{
+  "version": "1.0.0",
+  "standard": "SEO-Engineering-Standard-v1.0",
+  "updatedAt": "2026-04-03",
+  "thresholds": {
+    "minPassRate": 0.995,
+    "minPassRateRule": "SEO-GATE-002",
+    "sampleFormula": "max(200, changed_urls * 5%)",
+    "templateCoverage": 0.8,
+    "releaseGates": [
+      {
+        "id": "SEO-GATE-001",
+        "condition": "effective_p0_count == 0"
+      },
+      {
+        "id": "SEO-GATE-002",
+        "condition": "pass_rate >= 0.995"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "SEO-CONTRACT-001",
+      "name": "title 非空",
+      "category": "contract",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "任意页面",
+      "passCondition": "title 去空白后长度 > 0",
+      "boundaryNotes": "模板默认值可接受，但空字符串和纯空白不通过",
+      "commonFailures": [
+        "CSR 阶段才补 title，首包为空"
+      ]
+    },
+    {
+      "id": "SEO-CONTRACT-002",
+      "name": "canonical 非空",
+      "category": "contract",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "任意页面",
+      "passCondition": "canonical 非空",
+      "boundaryNotes": "非空不代表合法，绝对 URL 由 SEO-CANONICAL-001 约束",
+      "commonFailures": [
+        "环境域名缺失导致 canonical 为空"
+      ]
+    },
+    {
+      "id": "SEO-CONTRACT-003",
+      "name": "索引页 description 非空",
+      "category": "contract",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "indexable=true",
+      "passCondition": "description 去空白后长度 > 0",
+      "boundaryNotes": "indexable=false 页面不强制 description",
+      "commonFailures": [
+        "模板占位文案未落地"
+      ]
+    },
+    {
+      "id": "SEO-CONTRACT-004",
+      "name": "robots 无冲突",
+      "category": "contract",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "任意页面",
+      "passCondition": "robots 不同时包含 index 与 noindex",
+      "boundaryNotes": "大小写不敏感，按逗号切分后判定",
+      "commonFailures": [
+        "规则叠加导致 index,noindex 同时出现"
+      ]
+    },
+    {
+      "id": "SEO-CONTRACT-005",
+      "name": "pageType 合法",
+      "category": "contract",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "任意页面",
+      "passCondition": "pageType 在 pdp/plp/brand/campaign/content/generic 枚举内",
+      "boundaryNotes": "新 pageType 必须先扩展规则口径再上线",
+      "commonFailures": [
+        "业务自定义 pageType 未入枚举"
+      ]
+    },
+    {
+      "id": "SEO-CANONICAL-001",
+      "name": "canonical 为绝对 URL",
+      "category": "canonical",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "存在 canonical",
+      "passCondition": "canonical 为 http/https 绝对 URL",
+      "boundaryNotes": "相对路径和协议相对 URL 都不通过",
+      "commonFailures": [
+        "canonical=/product/123",
+        "canonical=//example.com/path"
+      ]
+    },
+    {
+      "id": "SEO-CANONICAL-002",
+      "name": "canonical 不含追踪参数",
+      "category": "canonical",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "存在 canonical",
+      "passCondition": "canonical 不包含 utm_*/spm/from 参数",
+      "boundaryNotes": "追踪参数不得污染 canonical",
+      "commonFailures": [
+        "业务 URL 参数透传到 canonical"
+      ]
+    },
+    {
+      "id": "SEO-SCHEMA-001",
+      "name": "索引页 schema 存在",
+      "category": "schema",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "indexable=true 且 pageType!=generic",
+      "passCondition": "schema 至少一条",
+      "boundaryNotes": "generic 页面不强制 schema",
+      "commonFailures": [
+        "首包无 schema，仅客户端注入"
+      ]
+    },
+    {
+      "id": "SEO-SCHEMA-002",
+      "name": "schema 包含 @context/@type",
+      "category": "schema",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "存在 schema",
+      "passCondition": "每条 schema 都包含 @context 和 @type",
+      "boundaryNotes": "数组中任意一条缺字段即失败",
+      "commonFailures": [
+        "仅提供 @type"
+      ]
+    },
+    {
+      "id": "SEO-SCHEMA-004",
+      "name": "schema @context 必须 schema.org",
+      "category": "schema",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "存在 schema",
+      "passCondition": "@context == https://schema.org",
+      "boundaryNotes": "http://schema.org 视为失败",
+      "commonFailures": [
+        "老模板使用 http context"
+      ]
+    },
+    {
+      "id": "SEO-SCHEMA-005",
+      "name": "schema 类型应匹配 pageType",
+      "category": "schema",
+      "severity": "P1",
+      "blocking": false,
+      "trigger": "indexable=true 且存在 schema",
+      "passCondition": "schema @type 覆盖 pageType 期望映射",
+      "boundaryNotes": "允许附加类型，但核心类型不能缺",
+      "commonFailures": [
+        "PLP 缺 BreadcrumbList",
+        "content 缺 Article 或 BlogPosting"
+      ]
+    },
+    {
+      "id": "SEO-RENDER-001",
+      "name": "SEO 关键标签不能仅 CSR 注入",
+      "category": "render",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "提供 renderMode",
+      "passCondition": "renderMode != csr-only",
+      "boundaryNotes": "title/meta/canonical/robots 必须 SSR 或 prerender 可见",
+      "commonFailures": [
+        "HTML 首包无关键 SEO 标签"
+      ]
+    },
+    {
+      "id": "SEO-GATE-001",
+      "name": "P0 阻断发布",
+      "category": "gate",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "门禁汇总阶段",
+      "passCondition": "effective_p0_count == 0",
+      "boundaryNotes": "以有效违规计数，发布前必须清零",
+      "commonFailures": [
+        "误把 rawP0 当有效 P0"
+      ]
+    },
+    {
+      "id": "SEO-GATE-002",
+      "name": "passRate 阈值 >= 99.5%",
+      "category": "gate",
+      "severity": "P0",
+      "blocking": true,
+      "trigger": "门禁汇总阶段",
+      "passCondition": "pass_rate >= 0.995",
+      "boundaryNotes": "passRate 按页面维度计算",
+      "commonFailures": [
+        "高频规则已修但分散长尾仍导致不达标"
+      ]
+    }
+  ]
+}

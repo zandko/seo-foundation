@@ -1,0 +1,7 @@
+<title>{{ seo.title }}</title>
+<meta name="description" content="{{ seo.description }}" />
+<meta name="robots" content="{{ seo.robots }}" />
+<link rel="canonical" href="{{ seo.canonical }}" />
+{% for schema in seo.schemaJson %}
+<script type="application/ld+json">{{ schema | safe }}</script>
+{% endfor %}

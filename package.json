@@ -1,0 +1,13 @@
+{
+  "name": "seo-platform-foundation",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "tooling/*"
+  ],
+  "scripts": {
+    "check": "node tooling/seo-audit/bin/check.mjs",
+    "build": "node tooling/seo-audit/bin/build.mjs",
+    "scan": "node tooling/seo-audit/bin/scan.mjs"
+  }
+}

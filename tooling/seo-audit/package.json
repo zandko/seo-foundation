@@ -1,0 +1,29 @@
+{
+  "name": "@seo-platform/audit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "URL-first SEO audit CLI",
+  "scripts": {
+    "check": "node ./bin/check.mjs",
+    "build": "node ./bin/build.mjs",
+    "scan": "node ./bin/scan.mjs"
+  },
+  "bin": {
+    "check": "./bin/check.mjs",
+    "build": "./bin/build.mjs",
+    "scan": "./bin/scan.mjs"
+  },
+  "exports": {
+    ".": "./src/check-runner.mjs",
+    "./check-input": "./src/check-input.mjs",
+    "./build-urls": "./src/build-urls.mjs",
+    "./scan-routes": "./src/scan-routes.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "README.md"
+  ]
+}

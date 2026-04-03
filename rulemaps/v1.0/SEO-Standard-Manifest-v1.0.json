@@ -1,0 +1,37 @@
+{
+  "standardVersion": "1.0.0",
+  "targetDomain": "ecommerce-seo",
+  "supports": {
+    "ruleIds": [
+      "SEO-CONTRACT-001",
+      "SEO-CONTRACT-002",
+      "SEO-CONTRACT-003",
+      "SEO-CONTRACT-004",
+      "SEO-CONTRACT-005",
+      "SEO-CANONICAL-001",
+      "SEO-CANONICAL-002",
+      "SEO-SCHEMA-001",
+      "SEO-SCHEMA-002",
+      "SEO-SCHEMA-004",
+      "SEO-SCHEMA-005",
+      "SEO-RENDER-001",
+      "SEO-GATE-001",
+      "SEO-GATE-002"
+    ]
+  },
+  "inputs": {
+    "schemaFile": "SEO-Page-Input-Schema-v1.0.json",
+    "requiredFields": [
+      "url",
+      "pageType",
+      "indexable",
+      "title",
+      "canonical",
+      "robots"
+    ]
+  },
+  "gates": {
+    "minPassRate": 0.995,
+    "mustHaveP0": 0
+  }
+}

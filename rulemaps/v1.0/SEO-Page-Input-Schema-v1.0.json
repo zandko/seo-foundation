@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SEO Gate Input",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "url",
+      "pageType",
+      "indexable",
+      "title",
+      "canonical",
+      "robots"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1
+      },
+      "pageType": {
+        "type": "string",
+        "enum": [
+          "pdp",
+          "plp",
+          "brand",
+          "campaign",
+          "content",
+          "generic"
+        ]
+      },
+      "indexable": {
+        "type": "boolean"
+      },
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "canonical": {
+        "type": "string",
+        "minLength": 1
+      },
+      "robots": {
+        "type": "string",
+        "minLength": 1
+      },
+      "renderMode": {
+        "type": "string",
+        "enum": [
+          "ssr",
+          "prerender",
+          "hybrid",
+          "csr-only"
+        ]
+      },
+      "schema": {
+        "oneOf": [
+          {
+            "type": "object"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        ]
+      }
+    },
+    "additionalProperties": true
+  }
+}
