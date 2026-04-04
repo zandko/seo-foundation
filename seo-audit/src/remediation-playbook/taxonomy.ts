@@ -1,0 +1,21 @@
+export type RuleFamily =
+  | 'schema'
+  | 'canonical'
+  | 'social'
+  | 'content'
+  | 'media'
+  | 'i18n'
+  | 'index'
+  | 'cwv'
+  | 'default'
+
+export type SnippetProfile =
+  | 'canonical'
+  | 'contractMeta'
+  | 'schema'
+  | 'social'
+  | 'image'
+  | 'hreflang'
+  | 'content'
+  | 'index'
+  | 'cwv'

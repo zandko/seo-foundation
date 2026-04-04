@@ -1,0 +1,2 @@
+export const TARGET_CONTENT_WORD_COUNT = 80
+export const TARGET_RESPONSE_TIME_MS = 1200

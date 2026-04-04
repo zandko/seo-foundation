@@ -1,0 +1,43 @@
+{
+  "_meta": {
+    "project": "demo-commerce",
+    "generatedBy": "scan",
+    "note": "Replace origin and sample params with real online values from your business data."
+  },
+  "origin": "https://www.example.com",
+  "static": [
+    "/",
+    "/category",
+    "/brand",
+    "/campaign",
+    "/blog"
+  ],
+  "routes": [
+    {
+      "template": "/product/{productId}",
+      "params": {
+        "productId": ["1001", "1002", "1003"]
+      }
+    },
+    {
+      "template": "/shop/{shopId}",
+      "params": {
+        "shopId": ["2001", "2002"]
+      }
+    },
+    {
+      "template": "/category/{slug}?page={page}",
+      "params": {
+        "slug": ["shoes", "bags", "electronics"],
+        "page": [1, 2, 3]
+      }
+    },
+    {
+      "template": "/search?keyword={keyword}&sort={sort}",
+      "params": {
+        "keyword": ["wireless", "outdoor"],
+        "sort": ["default", "price_desc"]
+      }
+    }
+  ]
+}

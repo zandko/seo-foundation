@@ -1,0 +1,81 @@
+import type { HreflangEntry, JsonObject, RedirectHop } from './base'
+
+export interface CheckPageRecord {
+  url: string
+  targetUrl: string
+  statusCode: number
+  contentType: string
+  responseTimeMs: number
+  htmlBytes: number
+  redirectCount: number
+  redirectChain: RedirectHop[]
+  xRobotsTag: string
+  fetchOk: boolean
+  fetchError: string
+  pageType: string
+  renderMode?: string
+  indexable: boolean
+  title: string
+  description: string
+  canonical: string
+  canonicalCount: number
+  robots: string
+  schema: JsonObject[]
+  jsonldParseErrorCount: number
+  jsonldTypes: string[]
+  h1Count: number
+  h2Count: number
+  h3Count: number
+  h1First: string
+  ogTitle: string
+  ogDescription: string
+  ogImage: string
+  twitterCard: string
+  twitterTitle: string
+  twitterDescription: string
+  viewport: string
+  charset: string
+  hasMetaRefresh: boolean
+  hreflangCount: number
+  lang: string
+  imageCount: number
+  imageMissingAltCount: number
+  imageMissingDimensionsCount: number
+  imageLazyCount: number
+  internalLinkCount: number
+  externalLinkCount: number
+  linkNofollowCount: number
+  internalLinks: string[]
+  paragraphCount: number
+  listCount: number
+  tableCount: number
+  microdataItemScopeCount: number
+  microdataItemTypeCount: number
+  microdataItemPropCount: number
+  microdataMissingTypeCount: number
+  microdataTypes: string[]
+  headScriptCount: number
+  headBlockingScriptCount: number
+  hreflangEntries: HreflangEntry[]
+  wordCount: number
+  contentFingerprint: string
+  urlHasQuery: boolean
+  queryParamCount: number
+  queryParamKeys: string[]
+}
+
+export interface CheckSnapshot extends JsonObject {
+  targetUrl: string
+  finalUrl: string
+  status: number
+  ok: boolean
+  error: string
+  contentType: string
+  xRobotsTag: string
+  responseTimeMs: number
+  htmlBytes: number
+  redirectCount: number
+  redirectChain: RedirectHop[]
+  pageType: string
+  indexable: boolean
+}

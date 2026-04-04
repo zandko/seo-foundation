@@ -1,0 +1,17 @@
+export const REGEX = {
+  metaTag: /<meta\s+[^>]*>/gi,
+  linkTag: /<link\s+[^>]*>/gi,
+  anchorTag: /<a\s+[^>]*>/gi,
+  imageTag: /<img\s+[^>]*>/gi,
+  openTag: /<[^>]+>/g,
+  headContent: /<head[^>]*>([\s\S]*?)<\/head>/i,
+  scriptTagInHead: /<script\b[^>]*>/gi,
+  ldJsonScript: /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+  titleTag: /<title[^>]*>([\s\S]*?)<\/title>/i,
+  htmlTag: /<html\s+[^>]*>/i,
+  whitespace: /\s+/g,
+  htmlComment: /<!--[\s\S]*?-->/g,
+  scriptBlock: /<script[\s\S]*?<\/script>/gi,
+  styleBlock: /<style[\s\S]*?<\/style>/gi,
+  htmlTagStrip: /<[^>]+>/g,
+} as const
