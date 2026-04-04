@@ -15,580 +15,580 @@ thresholds:
 
 rules:
   - id: SEO-CONTRACT-001
-    name: title 非空
+    name: title Non-empty
     category: contract
     severity: P0
     blocking: true
-    trigger: 任意页面
-    pass_condition: title 去空白后长度 > 0
-    boundary_notes: 模板默认值可接受，但空字符串和纯空白不通过
+    trigger: Any page
+    pass_condition: title length > 0 after trimming whitespace
+    boundary_notes: Template default values are acceptable, but empty strings and pure whitespace fail.
     common_failures:
-      - CSR 阶段才补 title，首包为空
+      - title is only supplemented during the CSR phase, making the first byte empty.
   - id: SEO-CONTRACT-002
-    name: canonical 非空
+    name: canonical Non-empty
     category: contract
     severity: P0
     blocking: true
-    trigger: 任意页面
-    pass_condition: canonical 非空
-    boundary_notes: 非空不代表合法，绝对 URL 由 SEO-CANONICAL-001 约束
+    trigger: Any page
+    pass_condition: canonical is non-empty
+    boundary_notes: Non-empty does not mean valid; absolute URLs are further constrained by SEO-CANONICAL-001.
     common_failures:
-      - 环境域名缺失导致 canonical 为空
+      - Missing environment domain leads to an empty canonical.
   - id: SEO-CONTRACT-003
-    name: 索引页 description 非空
+    name: Index Page description Non-empty
     category: contract
     severity: P0
     blocking: true
     trigger: indexable=true
-    pass_condition: description 去空白后长度 > 0
-    boundary_notes: indexable=false 页面不强制 description
+    pass_condition: description length > 0 after trimming whitespace
+    boundary_notes: description is not mandatory for indexable=false pages.
     common_failures:
-      - 模板占位文案未落地
+      - Template placeholder copy is not replaced with actual content.
   - id: SEO-CONTRACT-004
-    name: robots 无冲突
+    name: robots No Conflicts
     category: contract
     severity: P0
     blocking: true
-    trigger: 任意页面
-    pass_condition: robots 不同时包含 index 与 noindex
-    boundary_notes: 大小写不敏感，按逗号切分后判定
+    trigger: Any page
+    pass_condition: robots does not contain both index and noindex simultaneously
+    boundary_notes: Case-insensitive; conflicts are determined after comma-splitting.
     common_failures:
-      - 规则叠加导致 index,noindex 同时出现
+      - Rule stacking results in both index and noindex appearing.
   - id: SEO-CONTRACT-005
-    name: pageType 合法
+    name: pageType Valid
     category: contract
     severity: P0
     blocking: true
-    trigger: 任意页面
-    pass_condition: pageType 在 pdp/plp/brand/campaign/content/generic 枚举内
-    boundary_notes: 新 pageType 必须先扩展规则口径再上线
+    trigger: Any page
+    pass_condition: pageType is within the enumeration (pdp/plp/brand/campaign/content/generic)
+    boundary_notes: New pageTypes must have their rule standards expanded before going live.
     common_failures:
-      - 业务自定义 pageType 未入枚举
+      - Business custom pageType is not included in the enumeration.
 
   - id: SEO-CANONICAL-001
-    name: canonical 为绝对 URL
+    name: canonical as Absolute URL
     category: canonical
     severity: P0
     blocking: true
-    trigger: 存在 canonical
-    pass_condition: canonical 为 http/https 绝对 URL
-    boundary_notes: 相对路径和协议相对 URL 都不通过
+    trigger: canonical exists
+    pass_condition: canonical is an http/https absolute URL
+    boundary_notes: Relative paths and protocol-relative URLs fail.
     common_failures:
       - canonical=/product/123
       - canonical=//example.com/path
   - id: SEO-CANONICAL-002
-    name: canonical 不含追踪参数
+    name: canonical Without Tracking Params
     category: canonical
     severity: P1
     blocking: false
-    trigger: 存在 canonical
-    pass_condition: canonical 不包含 utm_*/spm/from 参数
-    boundary_notes: 追踪参数不得污染 canonical
+    trigger: canonical exists
+    pass_condition: canonical does not contain utm_*/spm/from parameters
+    boundary_notes: Tracking parameters must not pollute the canonical.
     common_failures:
-      - 业务 URL 参数透传到 canonical
+      - Business URL parameters are passed through to the canonical.
   - id: SEO-CANONICAL-003
-    name: canonical 应与最终 URL 一致
+    name: canonical Should Match Final URL
     category: canonical
     severity: P1
     blocking: false
-    trigger: canonical 与 final_url 均可归一化
+    trigger: Both canonical and final_url are normalizable
     pass_condition: normalize(canonical) == normalize(final_url)
-    boundary_notes: 忽略查询参数与末尾斜杠后仍应指向同一路径
+    boundary_notes: Should point to the same path after ignoring query parameters and trailing slashes.
     common_failures:
-      - canonical 指向旧路径或错误语言站点
+      - canonical points to an old path or an incorrect language site.
   - id: SEO-CANONICAL-004
-    name: canonical 标签唯一
+    name: Unique canonical Tag
     category: canonical
     severity: P1
     blocking: false
-    trigger: 页面存在 link rel=canonical
-    pass_condition: canonical 标签数量 <= 1
-    boundary_notes: 重复 canonical 会导致信号不一致
+    trigger: link rel=canonical exists on the page
+    pass_condition: Number of canonical tags <= 1
+    boundary_notes: Duplicate canonicals result in signal inconsistency.
     common_failures:
-      - 模板与组件重复注入 canonical
+      - Layout and components both inject a canonical tag.
   - id: SEO-CANONICAL-005
-    name: 参数页 canonical 建议收敛
+    name: Parameter Page canonical Convergence Recommended
     category: canonical
     severity: P1
     blocking: false
-    trigger: indexable=true 且存在非分页 query 参数
-    pass_condition: canonical 不包含查询参数
-    boundary_notes: 参数索引页应优先指向无参数主地址
+    trigger: indexable=true and non-pagination query parameters exist
+    pass_condition: canonical does not include query parameters
+    boundary_notes: Parameterized index pages should prioritize pointing to the parameter-free main address.
     common_failures:
-      - canonical 直接透传筛选参数
+      - canonical passes through filter parameters directly.
   - id: SEO-CANONICAL-006
-    name: 分页页 canonical 保留页码参数
+    name: Pagination Page canonical Retains Page Param
     category: canonical
     severity: P1
     blocking: false
-    trigger: indexable=true 且仅分页参数且 page > 1
-    pass_condition: canonical 包含当前页码参数
-    boundary_notes: 仅适用于纯分页参数页（无筛选/排序参数）
+    trigger: indexable=true with only pagination parameters and page > 1
+    pass_condition: canonical includes the current page number parameter
+    boundary_notes: Applies only to pure pagination parameter pages (no filter/sort parameters).
     common_failures:
-      - page=2/3 等分页页 canonical 全部指向第一页
+      - canonicals for pagination pages like page=2/3 all point to the first page.
 
   - id: SEO-INDEX-001
-    name: 页面状态码必须 200
+    name: Page Status Code Must Be 200
     category: index
     severity: P0
     blocking: true
-    trigger: 任意页面
+    trigger: Any page
     pass_condition: status_code == 200
-    boundary_notes: 3xx/4xx/5xx 均视为失败
+    boundary_notes: 3xx/4xx/5xx are all treated as failures.
     common_failures:
-      - 跳转链未收敛
-      - 页面返回错误状态
+      - Unconverged redirection chains.
+      - Page returns an error status.
   - id: SEO-INDEX-002
-    name: 页面内容类型必须 HTML
+    name: Page Content Type Must Be HTML
     category: index
     severity: P0
     blocking: true
-    trigger: 任意页面
-    pass_condition: content_type 包含 text/html 或 application/xhtml+xml
-    boundary_notes: 非 HTML 页面不应进入索引页检测口径
+    trigger: Any page
+    pass_condition: content_type contains text/html or application/xhtml+xml
+    boundary_notes: Non-HTML pages should not enter the index page detection standard.
     common_failures:
-      - 网关返回 JSON/文本错误页
+      - Gateway returns a JSON/text error page.
   - id: SEO-INDEX-003
-    name: 索引页不得被 noindex 阻断
+    name: Index Page Must Not Be Blocked by noindex
     category: index
     severity: P0
     blocking: true
     trigger: indexable=true
-    pass_condition: meta robots 与 X-Robots-Tag 均不含 noindex
-    boundary_notes: 任一位置出现 noindex 即失败
+    pass_condition: Neither meta robots nor X-Robots-Tag contains noindex
+    boundary_notes: Failure if noindex appears in either location.
     common_failures:
-      - 误配 noindex 到生产索引页
+      - noindex incorrectly configured for production index pages.
   - id: SEO-INDEX-004
-    name: 不建议使用 meta refresh
+    name: meta refresh Discouraged
     category: index
     severity: P1
     blocking: false
-    trigger: 存在 meta http-equiv=refresh
-    pass_condition: 页面不包含 meta refresh
-    boundary_notes: 应优先使用服务端重定向策略
+    trigger: meta http-equiv=refresh exists
+    pass_condition: Page does not contain meta refresh
+    boundary_notes: Server-side redirection strategies should be preferred.
     common_failures:
-      - 模板遗留 refresh 跳转
+      - Residual refresh redirects in templates.
   - id: SEO-INDEX-005
-    name: 筛选/排序参数页索引策略
+    name: Filter/Sort Parameter Page Index Strategy
     category: index
     severity: P1
     blocking: false
-    trigger: indexable=true 且存在非分页 query 参数
-    pass_condition: 页面 noindex 或 canonical 收敛到无参主地址
-    boundary_notes: 避免筛选组合页大规模进入索引池
+    trigger: indexable=true and non-pagination query parameters exist
+    pass_condition: Page is noindex or canonical converges to the parameter-free main address
+    boundary_notes: Avoid large-scale entry of filter combination pages into the index pool.
     common_failures:
-      - 筛选页可索引且 canonical 保留筛选参数
+      - Filter page is indexable and canonical retains filter parameters.
 
   - id: SEO-SCHEMA-001
-    name: 索引页 schema 存在
+    name: Index Page schema Exists
     category: schema
     severity: P1
     blocking: false
-    trigger: indexable=true 且 pageType!=generic
-    pass_condition: schema 至少一条
-    boundary_notes: generic 页面不强制 schema
+    trigger: indexable=true and pageType!=generic
+    pass_condition: At least one schema exists
+    boundary_notes: schema is not mandatory for generic pages.
     common_failures:
-      - 首包无 schema，仅客户端注入
+      - No schema in the first byte; only client-side injection.
   - id: SEO-SCHEMA-002
-    name: schema 包含 @context/@type
+    name: schema Contains @context/@type
     category: schema
     severity: P0
     blocking: true
-    trigger: 存在 schema
-    pass_condition: 每条 schema 都包含 @context 和 @type
-    boundary_notes: 数组中任意一条缺字段即失败
+    trigger: schema exists
+    pass_condition: Every schema contains both @context and @type
+    boundary_notes: Failure if any entry in the array is missing a field.
     common_failures:
-      - 仅提供 @type
+      - Only @type is provided.
   - id: SEO-SCHEMA-004
-    name: schema @context 必须 schema.org
+    name: schema @context Must Be schema.org
     category: schema
     severity: P0
     blocking: true
-    trigger: 存在 schema
+    trigger: schema exists
     pass_condition: @context == https://schema.org
-    boundary_notes: http://schema.org 视为失败
+    boundary_notes: http://schema.org is treated as a failure.
     common_failures:
-      - 老模板使用 http context
+      - Legacy templates use http context.
   - id: SEO-SCHEMA-005
-    name: schema 类型应匹配 pageType
+    name: schema Type Should Match pageType
     category: schema
     severity: P1
     blocking: false
-    trigger: indexable=true 且存在 schema
-    pass_condition: schema @type 覆盖 pageType 期望映射
-    boundary_notes: 允许附加类型，但核心类型不能缺
+    trigger: indexable=true and schema exists
+    pass_condition: schema @type covers the expected mapping of the pageType
+    boundary_notes: Additional types are allowed, but core types must be present.
     common_failures:
-      - PLP 缺 BreadcrumbList
-      - content 缺 Article 或 BlogPosting
+      - PLP missing BreadcrumbList.
+      - content missing Article or BlogPosting.
   - id: SEO-SCHEMA-006
-    name: JSON-LD 必须可解析
+    name: JSON-LD Must Be Parsable
     category: schema
     severity: P1
     blocking: false
-    trigger: 存在 JSON-LD script
+    trigger: JSON-LD script exists
     pass_condition: jsonld_parse_error_count == 0
-    boundary_notes: 任意 JSON-LD 语法错误都应修复
+    boundary_notes: Any JSON-LD syntax error should be fixed.
     common_failures:
-      - 末尾逗号
-      - 非法引号
+      - Trailing commas.
+      - Illegal quotes.
   - id: SEO-SCHEMA-007
-    name: JSON-LD 核心字段完整
+    name: JSON-LD Core Fields Complete
     category: schema
     severity: P1
     blocking: false
-    trigger: indexable=true 且存在 schema
-    pass_condition: primary_entity 覆盖 pageType 对应核心字段
-    boundary_notes: 关键字段缺失会削弱可理解性
+    trigger: indexable=true and schema exists
+    pass_condition: primary_entity covers core fields corresponding to the pageType
+    boundary_notes: Missing critical fields weakens interpretability.
     common_failures:
-      - Product 缺 offers.price 或 priceCurrency
-      - Article 缺 headline 或 datePublished
+      - Product missing offers.price or priceCurrency.
+      - Article missing headline or datePublished.
   - id: SEO-SCHEMA-008
-    name: microdata itemscope/type 完整性
+    name: microdata itemscope/type Completeness
     category: schema
     severity: P1
     blocking: false
-    trigger: 存在 microdata itemscope
-    pass_condition: itemscope 节点应声明 itemtype
-    boundary_notes: itemtype 缺失会降低结构化语义可解释性
+    trigger: microdata itemscope exists
+    pass_condition: itemscope nodes should declare an itemtype
+    boundary_notes: Missing itemtype reduces structured semantic interpretability.
     common_failures:
-      - itemscope 存在但未配置 itemtype
+      - itemscope exists but itemtype is not configured.
   - id: SEO-SCHEMA-009
-    name: JSON-LD 与 microdata 类型一致性
+    name: JSON-LD and microdata Type Consistency
     category: schema
     severity: P1
     blocking: false
-    trigger: 页面同时存在 JSON-LD 与 microdata
-    pass_condition: 两者至少存在一个重叠类型信号
-    boundary_notes: 避免同一页面输出冲突的结构化语义
+    trigger: Both JSON-LD and microdata exist on the page
+    pass_condition: At least one overlapping type signal exists between the two
+    boundary_notes: Avoid outputting conflicting structured semantics on the same page.
     common_failures:
-      - JSON-LD 声明 Product，microdata 仅声明 Article
+      - JSON-LD declares Product, while microdata only declares Article.
 
   - id: SEO-SOCIAL-001
-    name: OG 基础字段完整
+    name: OG Core Fields Complete
     category: social
     severity: P1
     blocking: false
     trigger: indexable=true
-    pass_condition: og:title 与 og:description 均非空
-    boundary_notes: 社交分发缺失会降低摘要质量
+    pass_condition: Both og:title and og:description are non-empty
+    boundary_notes: Missing social snippets decreases snippet quality.
     common_failures:
-      - 仅输出 title 未输出 og 字段
+      - Only title is output without og fields.
   - id: SEO-SOCIAL-002
-    name: Twitter Card 完整
+    name: Twitter Card Complete
     category: social
     severity: P1
     blocking: false
     trigger: indexable=true
-    pass_condition: twitter:card 非空
-    boundary_notes: 建议与 OG 保持一致输出
+    pass_condition: twitter:card is non-empty
+    boundary_notes: Recommended to output consistently with OG.
     common_failures:
-      - 未配置 twitter:card
+      - twitter:card is not configured.
 
   - id: SEO-CONTENT-001
-    name: 页面主体信息量下限
+    name: Page Main Content Lower Limit
     category: content
     severity: P1
     blocking: false
     trigger: indexable=true
     pass_condition: word_count >= 80
-    boundary_notes: 极低文本量通常不利于理解与排序
+    boundary_notes: Extremely low text volume is generally unfavorable for understanding and ranking.
     common_failures:
-      - 仅模板壳，无正文内容
+      - Only template shell, no main body content.
   - id: SEO-CONTENT-002
-    name: 页面必须有 H1
+    name: Page Must Have H1
     category: content
     severity: P1
     blocking: false
-    trigger: 任意页面
+    trigger: Any page
     pass_condition: h1_count >= 1
-    boundary_notes: 建议单一主标题
+    boundary_notes: Single main heading recommended.
     common_failures:
-      - 页面缺少 H1
+      - Page lacks an H1.
   - id: SEO-CONTENT-003
-    name: H1 应唯一
+    name: H1 Should Be Unique
     category: content
     severity: P1
     blocking: false
-    trigger: 任意页面
+    trigger: Any page
     pass_condition: h1_count <= 1
-    boundary_notes: 多个 H1 可能造成主题信号分散
+    boundary_notes: Multiple H1s might disperse topic signals.
     common_failures:
-      - 组件重复渲染主标题
+      - Component repeatedly renders the main title.
   - id: SEO-CONTENT-004
-    name: title 不应重复
+    name: title Should Not Be Duplicate
     category: content
     severity: P1
     blocking: false
-    trigger: 当前检查集内存在重复 title
-    pass_condition: title 在检查集内唯一
-    boundary_notes: 重复 title 会削弱页面区分度
+    trigger: Duplicate titles exist in the current check set
+    pass_condition: title is unique within the check set
+    boundary_notes: Duplicate titles weaken page distinctiveness.
     common_failures:
-      - 模板标题未注入差异化变量
+      - Template titles do not inject differentiation variables.
   - id: SEO-CONTENT-005
-    name: description 不应重复
+    name: description Should Not Be Duplicate
     category: content
     severity: P1
     blocking: false
-    trigger: 当前检查集内存在重复 description
-    pass_condition: description 在检查集内唯一
-    boundary_notes: 重复 description 会降低摘要质量
+    trigger: Duplicate descriptions exist in the current check set
+    pass_condition: description is unique within the check set
+    boundary_notes: Duplicate descriptions decrease snippet quality.
     common_failures:
-      - 多页面共用同一 description
+      - Multiple pages share the same description.
   - id: SEO-CONTENT-006
-    name: 正文内容不应高度重复
+    name: Main Content Should Not Be Highly Duplicate
     category: content
     severity: P1
     blocking: false
-    trigger: 当前检查集内 content_fingerprint 重复
-    pass_condition: 正文指纹在检查集内唯一
-    boundary_notes: 高重复内容会削弱索引质量
+    trigger: content_fingerprint duplication in the current check set
+    pass_condition: Main content fingerprint is unique within the check set
+    boundary_notes: High duplicate content weakens index quality.
     common_failures:
-      - 模板壳页正文无差异
+      - No difference in main content of template shell pages.
   - id: SEO-CONTENT-007
-    name: 内部链接目标健康
+    name: Internal Link Target Health
     category: content
     severity: P1
     blocking: false
-    trigger: 页面存在内部链接且目标在检查集内
-    pass_condition: 链接目标状态码健康（非 4xx/5xx/抓取失败）
-    boundary_notes: 对检查集外链接不做判定
+    trigger: Internal links exist on the page and targets are within the check set
+    pass_condition: Link targets have healthy status codes (non-4xx/5xx/crawl failed)
+    boundary_notes: No judgment made for links outside the check set.
     common_failures:
-      - 页面内部链接指向错误页
+      - Internal links on the page point to an error page.
 
   - id: SEO-MEDIA-001
-    name: 图片 alt 覆盖率
+    name: Image alt Coverage
     category: media
     severity: P1
     blocking: false
     trigger: image_count > 0
     pass_condition: image_missing_alt_ratio <= 0.2
-    boundary_notes: alt 为空会损失可理解性与可访问性
+    boundary_notes: Empty alt tags result in loss of understandability and accessibility.
     common_failures:
-      - 批量图片无 alt
+      - Batch images without alt tags.
   - id: SEO-MEDIA-002
-    name: 图片尺寸信息完整
+    name: Image Dimension Information Complete
     category: media
     severity: P1
     blocking: false
     trigger: image_count > 0
     pass_condition: image_missing_dimensions_ratio <= 0.5
-    boundary_notes: 缺少尺寸会影响渲染稳定性
+    boundary_notes: Missing dimensions affect rendering stability.
     common_failures:
-      - 未输出 width/height
+      - width/height are not output.
 
   - id: SEO-I18N-001
-    name: hreflang 语言码合法
+    name: Valid hreflang Language Code
     category: i18n
     severity: P1
     blocking: false
-    trigger: 存在 hreflang
-    pass_condition: hreflang 语言码合法（含 x-default）
-    boundary_notes: 语言码不合法会降低国际化信号质量
+    trigger: hreflang exists
+    pass_condition: hreflang language code is valid (includes x-default)
+    boundary_notes: Invalid language codes decrease the quality of internationalization signals.
     common_failures:
-      - hreflang 使用非法值
+      - hreflang uses an illegal value.
   - id: SEO-I18N-002
-    name: hreflang href 必须绝对 URL
+    name: hreflang href Must Be Absolute URL
     category: i18n
     severity: P1
     blocking: false
-    trigger: 存在 hreflang
-    pass_condition: hreflang href 为绝对 URL
-    boundary_notes: 相对路径不作为 hreflang 目标
+    trigger: hreflang exists
+    pass_condition: hreflang href is an absolute URL
+    boundary_notes: Relative paths are not used as hreflang targets.
     common_failures:
-      - hreflang 使用相对路径
+      - hreflang uses relative paths.
   - id: SEO-I18N-003
-    name: hreflang 应包含 self 引用
+    name: hreflang Should Contain self Reference
     category: i18n
     severity: P1
     blocking: false
-    trigger: 存在 hreflang
-    pass_condition: hreflang 目标包含当前页面 URL
-    boundary_notes: self 缺失会削弱双向确认
+    trigger: hreflang exists
+    pass_condition: hreflang target includes the current page URL
+    boundary_notes: Missing self weakens cross-verification.
     common_failures:
-      - 页面 hreflang 集合缺少当前 URL
+      - Page hreflang set missing the current URL.
   - id: SEO-I18N-004
-    name: hreflang 与 canonical 一致
+    name: hreflang Consistent with canonical
     category: i18n
     severity: P1
     blocking: false
-    trigger: 存在 hreflang 且 canonical 可比较
-    pass_condition: hreflang 集合覆盖 canonical URL
-    boundary_notes: canonical 与 hreflang 不一致会产生信号冲突
+    trigger: hreflang exists and canonical is comparable
+    pass_condition: hreflang set covers the canonical URL
+    boundary_notes: Inconsistency between canonical and hreflang results in signal conflict.
     common_failures:
-      - canonical 未出现在 hreflang 集合中
+      - canonical does not appear in the hreflang set.
 
   - id: SEO-CWV-001
-    name: 响应耗时代理 LCP 风险
+    name: Response Time Proxy LCP Risk
     category: cwv
     severity: P1
     blocking: false
     trigger: response_time_ms > 1200
     pass_condition: response_time_ms <= 1200
-    boundary_notes: 实验室代理信号，用于快速发现性能风险
+    boundary_notes: Lab proxy signal, used for rapid performance risk discovery.
     common_failures:
-      - 首包响应过慢导致内容出现延迟
+      - Slow first byte response causes delays in content appearance.
   - id: SEO-CWV-002
-    name: Head 阻塞脚本代理 INP 风险
+    name: Head Blocking Script Proxy INP Risk
     category: cwv
     severity: P1
     blocking: false
     trigger: head_blocking_script_count > 0
-    pass_condition: head 阻塞脚本数量为 0
-    boundary_notes: 建议关键脚本使用 defer/async/module
+    pass_condition: Number of head blocking scripts is 0
+    boundary_notes: Critical scripts are recommended to use defer/async/module.
     common_failures:
-      - head 中大量同步脚本阻塞渲染与交互
+      - Large number of sync scripts in head block rendering and interaction.
   - id: SEO-CWV-003
-    name: 图片尺寸缺失代理 CLS 风险
+    name: Missing Image Dimensions Proxy CLS Risk
     category: cwv
     severity: P1
     blocking: false
     trigger: image_count > 0
     pass_condition: image_missing_dimensions_ratio <= 0.2
-    boundary_notes: 缺失尺寸会造成布局抖动风险
+    boundary_notes: Missing dimensions result in layout shift risk.
     common_failures:
-      - 图片未输出 width/height 或占位比
+      - Images do not output width/height or placeholder ratios.
 
   - id: SEO-REDIRECT-001
-    name: 重定向跳数上限
+    name: Redirection Hop Limit
     category: redirect
     severity: P1
     blocking: false
     trigger: redirect_count > 2
     pass_condition: redirect_count <= 2
-    boundary_notes: 跳转链过长会影响抓取效率与体验
+    boundary_notes: Excessive hops affect crawl efficiency and experience.
     common_failures:
-      - 历史路径多级跳转未收敛
+      - Multi-level redirection of historical paths is not converged.
   - id: SEO-REDIRECT-002
-    name: 禁止协议降级跳转
+    name: Prohibit Protocol Downgrade Redirection
     category: redirect
     severity: P1
     blocking: false
-    trigger: redirect_chain 存在 https -> http
-    pass_condition: 重定向链不存在 https -> http
-    boundary_notes: 协议降级会造成安全与规范化信号问题
+    trigger: redirect_chain contains https -> http
+    pass_condition: Redirection chain does not contain https -> http
+    boundary_notes: Protocol downgrade causes security and normalization signal issues.
     common_failures:
-      - CDN/网关配置导致 https 页面跳回 http
+      - CDN/Gateway configuration causes https pages to redirect back to http.
 
   - id: SEO-NORMALIZE-001
-    name: 索引页统一 HTTPS
+    name: Unified HTTPS for Index Pages
     category: normalize
     severity: P1
     blocking: false
     trigger: indexable=true
-    pass_condition: final_url 协议为 https
-    boundary_notes: 建议索引页全部收敛到 https
+    pass_condition: final_url protocol is https
+    boundary_notes: Recommended to converge all indexable pages to https.
     common_failures:
-      - 可索引页面仍以 http 返回
+      - Indexable pages still return with http.
   - id: SEO-NORMALIZE-002
-    name: 主域名形态统一
+    name: Unified Main Domain Format
     category: normalize
     severity: P1
     blocking: false
-    trigger: 同 apex host 出现 www 与非 www 混用
-    pass_condition: 同站点仅使用一种主域名形态
-    boundary_notes: 避免主域信号分散
+    trigger: Mix of www and non-www exists for the same apex host
+    pass_condition: Only one main domain format is used for the same site
+    boundary_notes: Avoid dispersing main domain signals.
     common_failures:
-      - 部分页面在 www，部分页面在根域
+      - Some pages on www, some on root domain.
   - id: SEO-NORMALIZE-003
-    name: 协议版本统一
+    name: Unified Protocol Version
     category: normalize
     severity: P1
     blocking: false
-    trigger: 同路径同时存在 http 与 https
-    pass_condition: 同路径仅保留一个协议版本
-    boundary_notes: 避免重复抓取与信号分裂
+    trigger: Both http and https exist for the same path
+    pass_condition: Only one protocol version is retained for the same path
+    boundary_notes: Avoid duplicate crawling and signal splitting.
     common_failures:
-      - 同 URL 在 http/https 均可访问索引
+      - Same URL indexable via both http and https.
 
   - id: SEO-HOST-001
-    name: robots.txt 可访问
+    name: robots.txt Accessible
     category: host
     severity: P1
     blocking: false
-    trigger: 单次审计站点基础检查
-    pass_condition: robots.txt 请求成功
-    boundary_notes: robots 不可达会影响抓取规则解析
+    trigger: Site basic check during a single audit
+    pass_condition: robots.txt request successful
+    boundary_notes: Unreachable robots.txt affects crawl rule parsing.
     common_failures:
-      - robots.txt 404/超时
+      - robots.txt 404 or timeout.
   - id: SEO-HOST-002
-    name: sitemap 可访问
+    name: sitemap Accessible
     category: host
     severity: P1
     blocking: false
-    trigger: 单次审计站点基础检查
-    pass_condition: sitemap 请求成功
-    boundary_notes: sitemap 不可达会影响 URL 发现效率
+    trigger: Site basic check during a single audit
+    pass_condition: sitemap request successful
+    boundary_notes: Unreachable sitemap affects URL discovery efficiency.
     common_failures:
-      - sitemap.xml 404/超时
+      - sitemap.xml 404 or timeout.
   - id: SEO-HOST-003
-    name: robots 不得全站禁抓
+    name: robots Must Not Block Entire Site
     category: host
     severity: P0
     blocking: true
-    trigger: 单次审计站点基础检查
-    pass_condition: 不存在 User-agent:* + Disallow:/
-    boundary_notes: 全站禁抓会直接阻断收录
+    trigger: Site basic check during a single audit
+    pass_condition: User-agent:* + Disallow:/ does not exist
+    boundary_notes: Site-wide blocking directly halts indexing.
     common_failures:
-      - 生产 robots 误配 Disallow:/
+      - Production robots incorrectly configured with Disallow:/.
   - id: SEO-HOST-004
-    name: robots 不应屏蔽静态资源
+    name: robots Should Not Block Static Resources
     category: host
     severity: P1
     blocking: false
-    trigger: 单次审计站点基础检查
-    pass_condition: 不屏蔽 _next/_nuxt/static/assets/js/css 等目录
-    boundary_notes: 屏蔽静态资源可能影响渲染理解
+    trigger: Site basic check during a single audit
+    pass_condition: Does not block directories like _next/_nuxt/static/assets/js/css
+    boundary_notes: Blocking static resources might affect rendering understanding.
     common_failures:
-      - robots 屏蔽静态资源目录
+      - robots blocks static resource directories.
   - id: SEO-HOST-005
-    name: sitemap 结构合法
+    name: Valid sitemap Structure
     category: host
     severity: P1
     blocking: false
-    trigger: sitemap 可访问
-    pass_condition: sitemap 内容为合法 XML（urlset/sitemapindex）
-    boundary_notes: 非法 sitemap 会影响消费
+    trigger: sitemap is accessible
+    pass_condition: sitemap content is valid XML (urlset/sitemapindex)
+    boundary_notes: Illegal sitemap affects consumption.
     common_failures:
-      - sitemap 返回非 XML 或格式损坏
+      - sitemap returns non-XML or has corrupted format.
   - id: SEO-HOST-006
-    name: sitemap 覆盖率下限
+    name: sitemap Coverage Lower Limit
     category: host
     severity: P1
     blocking: false
-    trigger: sitemap 可访问且存在检查样本
+    trigger: sitemap is accessible and check samples exist
     pass_condition: sitemap_coverage_ratio >= 0.3
-    boundary_notes: 覆盖率过低说明关键页未纳入 sitemap
+    boundary_notes: Low coverage indicates critical pages are not included in the sitemap.
     common_failures:
-      - 仅首页进 sitemap，关键页缺失
+      - Only the homepage enters the sitemap; critical pages missing.
 
   - id: SEO-RENDER-001
-    name: SEO 关键标签不能仅 CSR 注入
+    name: SEO Tags Not CSR-only Injected
     category: render
     severity: P0
     blocking: true
-    trigger: 提供 renderMode
+    trigger: renderMode provided
     pass_condition: renderMode != csr-only
-    boundary_notes: title/meta/canonical/robots 必须 SSR 或 prerender 可见
+    boundary_notes: title/meta/canonical/robots must be visible via SSR or prerender.
     common_failures:
-      - HTML 首包无关键 SEO 标签
+      - HTML first byte missing critical SEO tags.
 
   - id: SEO-GATE-001
-    name: P0 阻断发布
+    name: P0 Blocking Release
     category: gate
     severity: P0
     blocking: true
-    trigger: 门禁汇总阶段
+    trigger: Gate aggregation stage
     pass_condition: effective_p0_count == 0
-    boundary_notes: 以有效违规计数，发布前必须清零
+    boundary_notes: Count based on effective violations; must be cleared before release.
     common_failures:
-      - 误把 rawP0 当有效 P0
+      - Mistaking rawP0 as effective P0.
   - id: SEO-GATE-002
-    name: passRate 阈值 >= 99.5%
+    name: passRate Threshold >= 99.5%
     category: gate
     severity: P0
     blocking: true
-    trigger: 门禁汇总阶段
+    trigger: Gate aggregation stage
     pass_condition: pass_rate >= 0.995
-    boundary_notes: passRate 按页面维度计算
+    boundary_notes: passRate calculated per page.
     common_failures:
-      - 高频规则已修但分散长尾仍导致不达标
+      - High-frequency rules fixed but dispersed long-tail issues still cause failure to meet threshold.

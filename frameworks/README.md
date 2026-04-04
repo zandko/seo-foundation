@@ -1,13 +1,13 @@
-# Frameworks 接入总览（SEO）
+# Framework Integration Overview (SEO)
 
-本目录只做标准化：三种框架用同一套 SEO 字段口径与判定口径。
+**Focus**: This directory focuses on standardization—ensuring all supported frameworks use the same set of SEO fields and evaluation criteria.
 
-当前支持框架：
-- `nuxt/`：Nuxt 2/3/4
-- `nextjs/`：Next.js 12/13/14+
-- `egg/`：Egg 模板渲染
+### Supported Frameworks
+- `nuxt/`: Nuxt 2/3/4
+- `nextjs/`: Next.js 12/13/14+
+- `egg/`: Egg template rendering
 
-统一字段（强制）：
+### Unified Fields (Mandatory)
 - `url`
 - `pageType`
 - `indexable`
@@ -17,29 +17,28 @@
 - `robots`
 - `schema`
 
-统一约束（强制）：
-1. 关键 SEO 标签必须 SSR/prerender 可见
-2. `canonical` 必须绝对 URL 且不带追踪参数
-3. `indexable=true` 页面必须满足 title/description/canonical/robots 约束
-4. 非 `generic` 且 `indexable=true` 页面应输出 schema
-5. 新页面必须走统一 SEO helper/composable，不允许页面内散落规则逻辑
+### Unified Constraints (Mandatory)
+1. Critical SEO tags must be visible via SSR/prerender.
+2. `canonical` must be an absolute URL and must not contain tracking parameters.
+3. `indexable=true` pages must satisfy title/description/canonical/robots constraints.
+4. Non-`generic` and `indexable=true` pages should output schema.
+5. New pages must use a unified SEO helper/composable; scattering rule logic within pages is prohibited.
 
-允许差异（可接受）：
-- 框架 API 名称不同（`useHead` / `generateMetadata` / `helper`）
-- head 注入语法不同
-- schema 渲染细节不同
+### Allowed Differences (Acceptable)
+- Differences in framework API names (`useHead` / `generateMetadata` / `helper`).
+- Differences in head injection syntax.
+- Differences in schema rendering details.
 
-但差异只允许停留在“实现形式”，不允许影响统一字段和统一规则结果。
+*Differences are only permitted in "implementation form" and must not affect unified fields or unified rule outcomes.*
 
-标准详情见：`frameworks/SEO-Framework-Standard-v1.0.md`
+For detailed standards, see: `frameworks/SEO-Framework-Standard-v1.0.md`
 
-## 版本化示例
+## Versioned Examples
+- Nuxt: `frameworks/nuxt/examples/v2|v3|v4/`
+- Next.js: `frameworks/nextjs/examples/v12|v13|v14/`
+- Egg: `frameworks/egg/examples/v2/`
+- Each version is split by e-commerce page types: `pdp/plp/brand/campaign/content`.
 
-- Nuxt：`frameworks/nuxt/examples/v2|v3|v4/`
-- Next.js：`frameworks/nextjs/examples/v12|v13|v14/`
-- Egg：`frameworks/egg/examples/v2/`
-- 每个版本均按电商页面类型拆分：`pdp/plp/brand/campaign/content`
-
-说明：
-- 示例是“最合理做法”的参考落地，不是可直接复制粘贴的完整项目。
-- 规则口径统一，不随框架版本变化。
+**Note**:
+- Examples serve as a reference for "best practices" and are not intended as full projects for copy-pasting.
+- Evaluation criteria are unified and do not change with framework versions.

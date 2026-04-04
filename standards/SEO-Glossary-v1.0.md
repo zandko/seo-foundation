@@ -1,4 +1,4 @@
-# SEO 术语表 v1.0
+# SEO Glossary v1.0
 
 ## Document Control
 
@@ -6,7 +6,7 @@
 | --- | --- |
 | Document ID | SEO-GLOSSARY-v1.0 |
 | Version | v1.0 |
-| Status | 正式版 |
+| Status | Stable |
 | Effective Date | 2026-04-03 |
 | Last Updated | 2026-04-03 |
 | Archive Class | SEO-Standards |
@@ -17,52 +17,52 @@
 
 | Version | Date | Change Type | Notes |
 | --- | --- | --- | --- |
-| v1.0 | 2026-04-03 | Initial | 正式归档版本 |
+| v1.0 | 2026-04-03 | Initial | Official Archive Version |
 
-## 核心术语
+## Key Terms
 
-### blocking 违规
+### blocking Violation
 
-会导致发布失败的违规项。通常对应 `P0` 且规则 `blocking=true`。
+A violation that results in a release failure. Typically corresponds to `P0` where the rule has `blocking=true`.
 
 ### passRate
 
-通过率。定义为：`passed / checked`。
+Pass Rate. Defined as: `passed / checked`.
 
 ### P0 / P1 / P2
 
-- `P0`：阻断
-- `P1`：不阻断，但必须修复闭环
-- `P2`：后续迭代优化项
+- `P0`: Blocking
+- `P1`: Non-blocking, but remediation is mandatory
+- `P2`: Optimization items for future iterations
 
 ### pageType
 
-页面类型枚举：`pdp | plp | brand | campaign | content | generic`。
+Page type enumeration: `pdp | plp | brand | campaign | content | generic`.
 
 ### indexable
 
-是否允许索引。`true` 表示索引页，`false` 表示非索引页。
+Whether the page is allowed to be indexed. `true` indicates an indexable page, `false` indicates a non-indexable page.
 
 ### canonical
 
-规范 URL。用于确定页面主索引地址，必须为绝对 URL。
+Canonical URL. Used to determine the primary indexed address of the page; must be an absolute URL.
 
 ### robots
 
-索引指令字符串。禁止出现 `index` 与 `noindex` 同时存在的冲突状态。
+Index instruction string. Must not have conflicting `index` and `noindex` states.
 
 ### schema
 
-JSON-LD 结构化数据，可为对象或数组。每条 schema 最小字段为 `@context` 与 `@type`。
+JSON-LD structured data, which can be an object or an array. The minimum fields for each schema are `@context` and `@type`.
 
 ### renderMode
 
-页面渲染模式。`csr-only` 代表仅客户端注入，不满足关键 SEO 标签可见性要求。
+Page rendering mode. `csr-only` represents client-side rendering only, which does not meet the visibility requirements for critical SEO tags.
 
 ### baseline
 
-趋势比较基线。通常为同项目上一轮报告结果。
+Trend comparison baseline. Typically the results from the previous report of the same project.
 
 ### recurringViolationRate
 
-重复违规率。当前有效违规中，与基线重复出现的违规占比。
+Recurring Violation Rate. The proportion of currently active violations that also appeared in the baseline.

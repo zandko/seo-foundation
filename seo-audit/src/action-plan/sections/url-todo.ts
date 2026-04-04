@@ -6,10 +6,10 @@ import type { ActionPlanContext } from '../types'
 import type { Content } from 'mdast'
 
 export function renderUrlTodoSection(context: ActionPlanContext): Content[] {
-  const nodes: Content[] = [createHeading(2, 'URL 级待办（直接改）')]
+  const nodes: Content[] = [createHeading(2, 'URL-Level Todo (Direct Fixes)')]
 
   if (context.input.report.violations.length === 0) {
-    nodes.push(createBulletList(['无违规，无需修复。']))
+    nodes.push(createBulletList(['No violations found. No remediation required.']))
     return nodes
   }
 
@@ -19,7 +19,7 @@ export function renderUrlTodoSection(context: ActionPlanContext): Content[] {
     const ruleChecklistItems: string[] = []
 
     if (page) {
-      nodes.push(createBulletList([`页面画像: pageType=${page.pageType}, indexable=${page.indexable}, h1Count=${page.h1Count}, wordCount=${page.wordCount}`]))
+      nodes.push(createBulletList([`Page Profile: pageType=${page.pageType}, indexable=${page.indexable}, h1Count=${page.h1Count}, wordCount=${page.wordCount}`]))
     }
 
     const orderedRules = collectRuleViolationGroups(urlGroup.violations)
@@ -29,7 +29,7 @@ export function renderUrlTodoSection(context: ActionPlanContext): Content[] {
         ruleId: ruleGroup.ruleId,
         url: urlGroup.url,
         page,
-        message: first.message || RULE_FIX[ruleGroup.ruleId] || '按规则手册修复该项。',
+        message: first.message || RULE_FIX[ruleGroup.ruleId] || 'Fix this item according to the Rule Handbook.',
       })
       ruleChecklistItems.push(`${ruleGroup.ruleId} (${first.severity}): ${todoLine}`)
     }
@@ -39,3 +39,4 @@ export function renderUrlTodoSection(context: ActionPlanContext): Content[] {
 
   return nodes
 }
+

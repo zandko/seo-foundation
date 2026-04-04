@@ -1,19 +1,19 @@
 # SEO Audit Architecture
 
-## 1. 目标与边界
+## 1. Goals & Boundaries
 
-`seo-audit` 负责 URL-first SEO 审计，核心职责只有三件事：
+`seo-audit` is responsible for URL-first SEO auditing. Its core responsibilities are limited to three tasks:
 
-- `discover`：从项目源码发现路由，输出 `routes.json`
-- `generate`：把路由模板展开为可访问 URL，输出 `urls.txt`
-- `audit`：抓取并校验 URL，输出 `audit-report.json` 与 `action-plan.md`
+- `discover`: Discover routes from project source code and output `routes.json`.
+- `generate`: Expand route templates into crawlable URLs and output `urls.txt`.
+- `audit`: Crawl and validate URLs, outputting `audit-report.json` and `action-plan.md`.
 
-不做的事情：
+**Non-goals**:
 
-- 不耦合具体业务项目代码
-- 不定义 SEO 标准本身（标准来自 `standards/` 与 `rulemaps/`）
+- Do not couple with specific business project code.
+- Do not define SEO standards themselves (standards come from `standards/` and `rulemaps/`).
 
-## 2. 分层架构
+## 2. Layered Architecture
 
 ```mermaid
 graph TD
@@ -37,42 +37,21 @@ graph TD
   HA --> SH
 ```
 
-## 3. 目录职责
+## 3. Directory Responsibilities
 
-- `src/cli/`
-- 只负责参数解析、help、exit code、stdout/stderr
+- `src/cli/`: Responsible only for argument parsing, help messages, exit codes, and stdout/stderr.
+- `src/commands/`: Application service layer (orchestrates workflows, does not hold low-level implementation details).
+- `src/route-sources/`: Route discovery, template parsing, parameter sampling, and URL expansion.
+- `src/output-artifacts/`: Output root directory localization, project key calculation, and artifact file path conventions.
+- `src/audit/`: Crawling, page models, batch execution, and dimension aggregation.
+- `src/rule-engine/`: Page-level rules + cross-page rules + scoring.
+- `src/action-plan/`: Renders remediation action plans for developers (ready for execution).
+- `src/remediation-playbook/`: Mapping library from rules to "where to fix, how to fix, and how to verify."
+- `src/reporting/`: Audit report document assembly and summary output.
+- `src/ai-remediation/`: LLM-generated structured remediation suggestions (optional capability).
+- `src/shared/`: Common types, utilities, constants, and protocols.
 
-- `src/commands/`
-- 应用服务层（编排流程，不承载底层实现细节）
-
-- `src/route-sources/`
-- 路由发现、模板解析、参数样本、URL 展开
-
-- `src/output-artifacts/`
-- 输出根目录定位、项目 key 计算、产物文件路径规范
-
-- `src/audit/`
-- 抓取、页面模型、批量执行、维度汇总
-
-- `src/rule-engine/`
-- 页面级规则 + 跨页面规则 + 评分
-
-- `src/action-plan/`
-- 面向开发的修复执行单渲染（可直接复制执行）
-
-- `src/remediation-playbook/`
-- 规则到“改哪、怎么改、怎么验收”的映射库
-
-- `src/reporting/`
-- 审计报告文档拼装与摘要输出
-
-- `src/ai-remediation/`
-- LLM 生成结构化修复建议（可选能力）
-
-- `src/shared/`
-- 通用类型、工具、常量、协议
-
-## 4. 核心数据流
+## 4. Core Data Flows
 
 ### 4.1 discover
 
@@ -134,34 +113,31 @@ sequenceDiagram
   CMD-->>U: audit-report.json + action-plan.md
 ```
 
-## 5. 关键输出契约
+## 5. Key Output Contracts
 
-- `routes.json`
-- `_meta.source`：路由来源（egg/nuxt/nextjs/auto）
-- `static[]`：静态路径
-- `routes[]`：动态模板与参数样本
+- `routes.json`:
+  - `_meta.source`: Route source (egg/nuxt/nextjs/auto).
+  - `static[]`: Static paths.
+  - `routes[]`: Dynamic templates and parameter samples.
 
-- `urls.txt`
-- 可抓取的绝对 URL 列表
+- `urls.txt`: List of crawlable absolute URLs.
 
-- `audit-report.json`
-- 报告元信息、摘要、页面明细、违规项、评分、host audit、AI remediation
+- `audit-report.json`: Report metadata, summary, page details, violations, scores, host audit, and AI remediation.
 
-- `action-plan.md`
-- 修复优先级、执行命令、规则级步骤、URL 级待办、可选 AI patch
+- `action-plan.md`: Remediation priority, execution commands, rule-level steps, URL-level todos, and optional AI patches.
 
-## 6. 设计决策
+## 6. Design Decisions
 
-- TypeScript 全量化，`strict` 模式
-- 入口与编排分离：CLI 不写业务逻辑
-- 模块按“领域”而非“技术细节”分层
-- 优先使用成熟第三方库（解析、并发、归一化、AST、Markdown）
+- Full TypeScript implementation, `strict` mode.
+- Separation of entry point and orchestration: No business logic in CLI.
+- Modularization by "domain" rather than "technical detail."
+- Preference for mature third-party libraries (parsing, concurrency, normalization, AST, Markdown).
 
-## 7. 扩展指南
+## 7. Extension Guide
 
-新增一个规则维度时：
+When adding a new rule dimension:
 
-1. 在 `rule-engine/page-rules` 或 `cross-page-rules` 新增规则实现
-2. 在 `remediation-playbook` 增加对应 rule 的执行手册
-3. `action-plan` 自动读取规则统计并渲染
-4. `audit-report.json` 自动纳入维度与 top rules 统计
+1. Add rule implementation in `rule-engine/page-rules` or `cross-page-rules`.
+2. Add rule-specific execution manual in `remediation-playbook`.
+3. `action-plan` will automatically read rule statistics and render.
+4. `audit-report.json` will automatically include the dimension and top rules statistics.

@@ -1,39 +1,39 @@
 # SEO Audit CLI
 
-URL-first SEO 审计工具（TypeScript 开发，打包后以 Node.js 执行 JS 产物）。
+URL-first SEO auditing tool (developed in TypeScript, executed as Node.js JS artifacts after bundling).
 
-## 命令
+## Commands
 
-- `discover`：扫描项目路由并生成 `routes.json`
-- `generate`：根据 `routes.json` 生成 `urls.txt`
-- `audit`：抓取 URL 并生成审计结果
+- `discover`: Scan project routes and generate `routes.json`.
+- `generate`: Generate `urls.txt` based on `routes.json`.
+- `audit`: Crawl URLs and generate audit results.
 
-## 运行机制
+## Runtime Mechanism
 
-- 源码：`src/**/*.ts`
-- 类型约束：TypeScript `strict: true`
-- 打包工具：`tsup`
-- 运行方式：`node ./dist/*.js`
+- **Source**: `src/**/*.ts`
+- **Type Constraints**: TypeScript `strict: true`
+- **Bundler**: `tsup`
+- **Run via**: `node ./dist/*.js`
 
-## 目录
+## Directories
 
-- `src/cli/*`：命令行入口（参数解析 + 结果输出）
-- `src/commands/*`：命令编排层（discover/generate/audit）
-- `src/route-sources/*`：路由发现与 URL 生成
-- `src/output-artifacts/*`：输出目录和文件路径规划
-- `src/audit/*`：页面抓取、页面建模、审计运行
-- `src/rule-engine/*`：页面级与跨页面规则引擎
-- `src/action-plan/*`：修复执行单（Markdown）渲染
-- `src/remediation-playbook/*`：规则修复手册（步骤、命令、验收）
-- `src/reporting/*`：`audit-report.json` 组装
-- `src/host-audit/*`：robots/sitemap 站点基础检查
-- `src/html-extractor/*`：HTML SEO 信号抽取
-- `src/shared/*`：通用类型、工具、常量
-- `src/ai-remediation/*`：AI 修复建议生成
+- `src/cli/*`: CLI entry (argument parsing + result output).
+- `src/commands/*`: Command orchestration layer (discover/generate/audit).
+- `src/route-sources/*`: Route discovery and URL generation.
+- `src/output-artifacts/*`: Output directory and file path planning.
+- `src/audit/*`: Page crawling, page modeling, and audit execution.
+- `src/rule-engine/*`: Page-level and cross-page rule engine.
+- `src/action-plan/*`: Remediation action plan (Markdown) rendering.
+- `src/remediation-playbook/*`: Rule remediation playbook (steps, commands, acceptance).
+- `src/reporting/*`: `audit-report.json` assembly.
+- `src/host-audit/*`: robots/sitemap site basic checks.
+- `src/html-extractor/*`: HTML SEO signal extraction.
+- `src/shared/*`: Common types, utilities, and constants.
+- `src/ai-remediation/*`: AI remediation suggestion generation.
 
-详细架构：见 `ARCHITECTURE.md`。
+Detailed Architecture: See `ARCHITECTURE.md`.
 
-## 快速使用
+## Quick Start
 
 ```bash
 pnpm -C seo-audit bundle
@@ -42,46 +42,46 @@ node ./seo-audit/dist/generate.js --routes .outputs/<project>/routes.json
 node ./seo-audit/dist/audit.js --urls .outputs/<project>/urls.txt
 ```
 
-一步到位（不单独执行 `generate`）：
+One-step audit (without separate `generate` execution):
 
 ```bash
 node ./seo-audit/dist/audit.js --routes seo-audit/examples/routes.sample.json --origin https://www.example.com
 ```
 
-## 输入参数
+## Input Arguments
 
 - `discover`
-- `--project-root`：项目根目录（必填）
-- `--origin`：默认域名（可选）
-- `--output-root`：输出根目录，默认 `.outputs`
-- `--out`：覆盖默认输出文件路径
+  - `--project-root`: Project root directory (Required).
+  - `--origin`: Default origin (Optional).
+  - `--output-root`: Output root directory, defaults to `.outputs`.
+  - `--out`: Override default output file path.
 
 - `generate`
-- `--routes`：路由配置文件（必填）
-- `--origin`：覆盖路由配置中的域名（可选）
-- `--max-urls`：限制最多生成 URL 数量（可选）
-- `--output-root`：输出根目录，默认 `.outputs`
-- `--out`：覆盖默认输出文件路径
+  - `--routes`: Route configuration file (Required).
+  - `--origin`: Override origin in route configuration (Optional).
+  - `--max-urls`: Limit maximum number of generated URLs (Optional).
+  - `--output-root`: Output root directory, defaults to `.outputs`.
+  - `--out`: Override default output file path.
 
 - `audit`
-- `--urls`：URL 文本文件
-- `--routes`：路由配置文件
-- `--origin`：当输入是相对路径时补全域名（可选）
-- `--rules`：规则映射文件路径（可选，默认 `rulemaps/seo-rule-map.latest.json`）
-- `--project`：项目名（可选）
-- `--timeout-ms`：抓取超时（可选）
-- `--concurrency`：并发数（可选）
-- `--max-pages`：最多检查页面数（可选）
-- `--min-pass-rate`：覆盖默认通过率阈值（可选）
-- `--user-agent`：覆盖默认 User-Agent（可选）
-- `--skip-host-audit`：跳过 robots/sitemap 站点基础检查（可选）
-- `--fail-on-gate`：命中门槛失败时返回非 0 退出码
-- `--ai-remediation`：启用 AI 生成可执行 patch（可选）
-- `--ai-model`：AI 模型名，默认 `openai:gpt-4.1-mini`
-- `--output-root`：输出根目录，默认 `.outputs`
-- `--out`：覆盖默认输出文件路径
+  - `--urls`: URL text file.
+  - `--routes`: Route configuration file.
+  - `--origin`: Complete domain for relative input paths (Optional).
+  - `--rules`: Rule mapping file path (Optional, defaults to `rulemaps/seo-rule-map.latest.json`).
+  - `--project`: Project name (Optional).
+  - `--timeout-ms`: Crawl timeout (Optional).
+  - `--concurrency`: Concurrency (Optional).
+  - `--max-pages`: Maximum pages to check (Optional).
+  - `--min-pass-rate`: Override default pass rate threshold (Optional).
+  - `--user-agent`: Override default User-Agent (Optional).
+  - `--skip-host-audit`: Skip robots/sitemap site basic checks (Optional).
+  - `--fail-on-gate`: Return non-zero exit code on gate failure.
+  - `--ai-remediation`: Enable AI generation of executable patches (Optional).
+  - `--ai-model`: AI model name, defaults to `openai:gpt-4.1-mini`.
+  - `--output-root`: Output root directory, defaults to `.outputs`.
+  - `--out`: Override default output file path.
 
-## 默认输出
+## Default Outputs
 
 - `.outputs/<project>/routes.json`
 - `.outputs/<project>/urls.txt`
@@ -91,19 +91,19 @@ node ./seo-audit/dist/audit.js --routes seo-audit/examples/routes.sample.json --
 - `dist/generate.js`
 - `dist/audit.js`
 
-## 主要第三方依赖
+## Key Third-party Dependencies
 
-- `mri`：CLI 参数解析
-- `zod`：参数与数据结构校验
-- `cheerio`：HTML 解析
-- `normalize-url`：URL 归一化
-- `fast-glob`：路由文件扫描
-- `fast-xml-parser`：sitemap XML 解析
-- `robots-parser`：robots 规则解析
-- `p-map`：并发执行
-- `slugify`：项目 key 标准化
-- `url-template` / `path-to-regexp` / `fast-cartesian`：路由模板与参数展开
-- `lodash-es`：集合处理
-- `@babel/parser` + `@babel/traverse`：Egg 路由 AST 解析
-- `mdast-util-to-markdown` + `mdast-util-gfm`：Markdown 渲染
-- `langchain` / `@langchain/openai`：AI 修复建议生成
+- `mri`: CLI argument parsing.
+- `zod`: Argument and data structure validation.
+- `cheerio`: HTML parsing.
+- `normalize-url`: URL normalization.
+- `fast-glob`: Route file scanning.
+- `fast-xml-parser`: sitemap XML parsing.
+- `robots-parser`: robots rule parsing.
+- `p-map`: Concurrent execution.
+- `slugify`: Project key standardization.
+- `url-template` / `path-to-regexp` / `fast-cartesian`: Route template and parameter expansion.
+- `lodash-es`: Collection processing.
+- `@babel/parser` + `@babel/traverse`: Egg route AST parsing.
+- `mdast-util-to-markdown` + `mdast-util-gfm`: Markdown rendering.
+- `langchain` / `@langchain/openai`: AI remediation suggestion generation.

@@ -8,19 +8,19 @@ export function collectDuplicateContentViolations(context: CrossPageRuleContext)
   for (const pages of context.byTitle.values()) {
     if (pages.length < 2)
       continue
-    pushViolationForPages(violations, pages, 'SEO-CONTENT-004', 'title 在当前检查范围内重复')
+    pushViolationForPages(violations, pages, 'SEO-CONTENT-004', 'Duplicate title within the current check scope')
   }
 
   for (const pages of context.byDescription.values()) {
     if (pages.length < 2)
       continue
-    pushViolationForPages(violations, pages, 'SEO-CONTENT-005', 'description 在当前检查范围内重复')
+    pushViolationForPages(violations, pages, 'SEO-CONTENT-005', 'Duplicate description within the current check scope')
   }
 
   for (const pages of context.byFingerprint.values()) {
     if (pages.length < 2)
       continue
-    pushViolationForPages(violations, pages, 'SEO-CONTENT-006', '正文内容与其他页面高度重复')
+    pushViolationForPages(violations, pages, 'SEO-CONTENT-006', 'Main content is highly duplicate across other pages')
   }
 
   return violations

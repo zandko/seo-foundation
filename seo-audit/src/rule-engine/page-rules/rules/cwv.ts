@@ -9,15 +9,15 @@ export const cwvRules: PageRule = (context) => {
   const violations = []
 
   if (context.page.responseTimeMs > CWV_RESPONSE_TIME_THRESHOLD_MS)
-    violations.push(createPageViolation(context, 'SEO-CWV-001', 'P1', `响应耗时偏高（代理 LCP 风险）: ${context.page.responseTimeMs}ms`))
+    violations.push(createPageViolation(context, 'SEO-CWV-001', 'P1', `High response time (Proxy LCP risk): ${context.page.responseTimeMs}ms`))
 
   if (context.page.headBlockingScriptCount > 0)
-    violations.push(createPageViolation(context, 'SEO-CWV-002', 'P1', `head 存在阻塞脚本: ${context.page.headBlockingScriptCount}`))
+    violations.push(createPageViolation(context, 'SEO-CWV-002', 'P1', `Blocking scripts found in head: ${context.page.headBlockingScriptCount}`))
 
   if (context.page.imageCount > 0) {
     const missingDimensionRatio = context.page.imageMissingDimensionsCount / context.page.imageCount
     if (missingDimensionRatio > CWV_IMAGE_DIMENSION_MISSING_RATIO_THRESHOLD)
-      violations.push(createPageViolation(context, 'SEO-CWV-003', 'P1', '图片尺寸缺失比例偏高（代理 CLS 风险）'))
+      violations.push(createPageViolation(context, 'SEO-CWV-003', 'P1', 'High ratio of missing image dimensions (Proxy CLS risk)'))
   }
 
   return violations

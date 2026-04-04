@@ -15,9 +15,9 @@ export const mediaRules: PageRule = (context) => {
   const missingDimensionRatio = context.page.imageMissingDimensionsCount / imageCount
 
   if (missingAltRatio > MEDIA_IMAGE_ALT_MISSING_RATIO_THRESHOLD)
-    violations.push(createPageViolation(context, 'SEO-MEDIA-001', 'P1', '图片 alt 缺失比例过高'))
+    violations.push(createPageViolation(context, 'SEO-MEDIA-001', 'P1', 'High ratio of missing image alt tags'))
   if (missingDimensionRatio > MEDIA_IMAGE_DIMENSION_MISSING_RATIO_THRESHOLD)
-    violations.push(createPageViolation(context, 'SEO-MEDIA-002', 'P1', '图片尺寸缺失比例过高'))
+    violations.push(createPageViolation(context, 'SEO-MEDIA-002', 'P1', 'High ratio of missing image dimensions'))
 
   return violations
 }

@@ -7,7 +7,7 @@ export function renderHostAuditMarkdown(hostAudit: HostAuditResult): string {
   if (checks.length === 0)
     return ''
 
-  const nodes: Content[] = [createHeading(2, '站点基础检查')]
+  const nodes: Content[] = [createHeading(2, 'Site Basic Audit')]
 
   for (const item of checks) {
     nodes.push(createHeading(3, item.origin))

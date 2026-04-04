@@ -7,29 +7,29 @@ interface RuleMeta {
   snippetProfile?: SnippetProfile
 }
 
-const DEFAULT_RULE_GOAL = '按规则口径修复统一 SEO 输出逻辑。'
+const DEFAULT_RULE_GOAL = 'Fix unified SEO output logic according to the rule standard.'
 
 const RULE_META_REGISTRY: Readonly<Record<string, RuleMeta>> = {
-  'SEO-CONTRACT-001': { goal: '为每个页面输出非空 title。', snippetProfile: 'contractMeta' },
-  'SEO-CONTRACT-002': { goal: '为每个页面输出 canonical。', family: 'canonical', snippetProfile: 'canonical' },
-  'SEO-CONTRACT-003': { goal: '为索引页输出 description。', snippetProfile: 'contractMeta' },
+  'SEO-CONTRACT-001': { goal: 'Output a non-empty title for every page.', snippetProfile: 'contractMeta' },
+  'SEO-CONTRACT-002': { goal: 'Output a canonical URL for every page.', family: 'canonical', snippetProfile: 'canonical' },
+  'SEO-CONTRACT-003': { goal: 'Output a description for indexable pages.', snippetProfile: 'contractMeta' },
   'SEO-CONTRACT-004': { family: 'index', snippetProfile: 'index' },
-  'SEO-INDEX-003': { goal: '索引页移除 noindex。' },
-  'SEO-CANONICAL-003': { goal: 'canonical 与最终 URL 归一后一致。' },
-  'SEO-SCHEMA-002': { goal: '每条 schema 均包含 @context 与 @type。' },
-  'SEO-SCHEMA-005': { goal: 'schema 类型与 pageType 对齐。' },
-  'SEO-SCHEMA-009': { goal: 'JSON-LD 与 microdata 类型保持一致。' },
-  'SEO-SOCIAL-001': { goal: '补齐 og:title 与 og:description。' },
-  'SEO-SOCIAL-002': { goal: '补齐 twitter:card。' },
-  'SEO-CONTENT-001': { goal: '正文字数达到最低阈值。' },
-  'SEO-CONTENT-002': { goal: '页面仅保留一个主 H1。' },
-  'SEO-CONTENT-005': { goal: 'description 在检查集内唯一。' },
-  'SEO-MEDIA-001': { goal: '图片 alt 缺失比例不超过阈值。' },
-  'SEO-MEDIA-002': { goal: '图片尺寸缺失比例不超过阈值。', aliasOf: 'SEO-CWV-003' },
-  'SEO-I18N-003': { goal: 'hreflang 集合包含 self。' },
-  'SEO-CWV-001': { goal: '响应耗时控制在阈值内。' },
-  'SEO-CWV-002': { goal: 'head 不输出阻塞脚本。' },
-  'SEO-CWV-003': { goal: '图片输出尺寸或占位比。', family: 'media', snippetProfile: 'image' },
+  'SEO-INDEX-003': { goal: 'Remove noindex from indexable pages.' },
+  'SEO-CANONICAL-003': { goal: 'Ensure canonical matches the final URL after normalization.' },
+  'SEO-SCHEMA-002': { goal: 'Ensure every schema contains @context and @type.' },
+  'SEO-SCHEMA-005': { goal: 'Align schema type with pageType.' },
+  'SEO-SCHEMA-009': { goal: 'Ensure JSON-LD and microdata types are consistent.' },
+  'SEO-SOCIAL-001': { goal: 'Supplement missing og:title and og:description.' },
+  'SEO-SOCIAL-002': { goal: 'Supplement missing twitter:card.' },
+  'SEO-CONTENT-001': { goal: 'Meet the minimum word count threshold for body content.' },
+  'SEO-CONTENT-002': { goal: 'Retain exactly one primary H1 per page.' },
+  'SEO-CONTENT-005': { goal: 'Ensure description is unique within the check set.' },
+  'SEO-MEDIA-001': { goal: 'Keep missing image alt ratio below the threshold.' },
+  'SEO-MEDIA-002': { goal: 'Keep missing image dimension ratio below the threshold.', aliasOf: 'SEO-CWV-003' },
+  'SEO-I18N-003': { goal: 'Ensure hreflang set includes a self-reference.' },
+  'SEO-CWV-001': { goal: 'Keep response time within the threshold.' },
+  'SEO-CWV-002': { goal: 'Do not output blocking scripts in the head.' },
+  'SEO-CWV-003': { goal: 'Output image dimensions or placeholder aspect ratios.', family: 'media', snippetProfile: 'image' },
 }
 
 function normalizeRuleId(ruleId: string): string {

@@ -1,86 +1,87 @@
 # SEO Platform
 
-跨仓库统一的 SEO 工程基线，当前仅保留最新版本（v1.0）。
+A unified SEO engineering baseline across repositories, currently maintaining the latest version (v1.0).
 
-## 目标
+## Objectives
 
-- 统一规则：同一套规则覆盖所有页面类型
-- 可执行：规则可由脚本自动校验并产出报告
-- 可持续：失败结果可自动生成修复建议输入
+- **Unified Rules**: A single set of rules covering all page types.
+- **Executable**: Rules can be automatically verified by scripts to produce reports.
+- **Sustainable**: Failure results can automatically generate inputs for remediation suggestions.
 
-## 目录结构
+## Directory Structure
 
-- `standards/`：SEO 工程标准（仅 v1.0）
-- `rulemaps/v1.0/`：机器可读规则映射（YAML/JSON）
-- `frameworks/`：实现参考说明与示例
-- `seo-audit/`：URL-first SEO 审计工具（discover/generate/audit）
+- `standards/`: SEO engineering standards (v1.0 only).
+- `rulemaps/v1.0/`: Machine-readable rule mappings (YAML/JSON).
+- `frameworks/`: Implementation reference documentation and examples.
+- `seo-audit/`: URL-first SEO auditing tool (`discover`/`generate`/`audit`).
 
-## 架构边界
+## Architectural Boundaries
 
-1. `standards/`（规则定义层）
-- 职责：定义 MUST/SHOULD、缺陷等级、门禁阈值
-- 禁止：包含具体业务实现代码
+1.  **`standards/` (Rule Definition Layer)**
+    - **Responsibility**: Define `MUST`/`SHOULD` requirements, issue levels, and release gate thresholds.
+    - **Prohibited**: Do not include specific business implementation code.
 
-2. `rulemaps/`（规则映射层）
-- 职责：将规则 ID 结构化为机器可读配置
-- 禁止：写入业务逻辑与页面模板
+2.  **`rulemaps/` (Rule Mapping Layer)**
+    - **Responsibility**: Structure Rule IDs into machine-readable configurations.
+    - **Prohibited**: Do not include business logic or page templates.
 
-3. `frameworks/`（实现参考层）
-- 职责：提供可复用实现示例并映射到统一 SEO 输入契约
-- 禁止：重写规则定义
+3.  **`frameworks/` (Implementation Reference Layer)**
+    - **Responsibility**: Provide reusable implementation examples and map them to the unified SEO input contract.
+    - **Prohibited**: Do not rewrite rule definitions.
 
-4. `seo-audit/`（执行层）
-- 职责：执行 `discover/generate/audit` 并输出结构化结果
-- 禁止：耦合具体项目业务实现
+4.  **`seo-audit/` (Execution Layer)**
+    - **Responsibility**: Execute `discover`/`generate`/`audit` and output structured results.
+    - **Prohibited**: Do not couple with specific project business logic.
 
-## 核心数据流
+## Core Data Flows
 
-1. `discover`：扫描项目路由，生成 `routes.json`
-2. `generate`：展开路由参数，生成 `urls.txt`
-3. `audit`：抓取页面并按规则输出 `audit-report.json + action-plan.md`
+1.  `discover`: Scan project routes and generate `routes.json`.
+2.  `generate`: Expand route parameters and generate `urls.txt`.
+3.  `audit`: Crawl pages and output `audit-report.json` and `action-plan.md` based on rules.
 
-## 最小输入契约
+## Minimum Input Contract
 
 - `url`
-- `pageType`：`pdp | plp | brand | campaign | content | generic`
+- `pageType`: `pdp | plp | brand | campaign | content | generic`
 - `indexable`
 - `title`
 - `description`
 - `canonical`
 - `robots`
-- `schema`（可选，JSON-LD 数组）
+- `schema` (Optional, JSON-LD array)
 
-## 使用顺序
+## Usage Order
 
-1. 阅读 `standards/SEO-Archive-Catalog-v1.0.md`（归档总目录）
-2. 阅读 `standards/SEO-Archive-Spec-v1.0.md`（归档规范）
-3. 阅读 `standards/SEO-Engineering-Standard-v1.0.md`（执行标准）
-4. 阅读 `standards/SEO-Rule-Handbook-v1.0.md`（完整规则说明）
-5. 阅读 `standards/SEO-Glossary-v1.0.md`（术语口径统一）
-6. 阅读 `standards/SEO-Release-Checklist-v1.0.md`（发布前一页清单）
-7. 阅读 `standards/SEO-Failure-Examples-by-PageType-v1.0.md`（按页面类型对照修复）
-8. 阅读 `rulemaps/v1.0/README.md` 与 `rulemaps/v1.0/SEO-Rule-Interpretation-v1.0.md`（规则判定口径）
-9. 先看 `frameworks/README.md`，再按对应目录阅读 `frameworks/<stack>/README.md`
-10. 如需 URL-first（一条命令），执行 `pnpm seo:audit --routes <routes.json> --origin <domain>`（默认归档到 `.outputs/`）
-11. 如需拆成两步，可先执行 `pnpm seo:generate --routes <routes.json> --origin <domain>`
-12. 再执行 `pnpm seo:audit --urls .outputs/<project>/urls.txt`
-13. 详细参数与示例见 `seo-audit/README.md`
+1.  Read `standards/SEO-Archive-Catalog-v1.0.md` (Archive Index).
+2.  Read `standards/SEO-Archive-Spec-v1.0.md` (Archive Specification).
+3.  Read `standards/SEO-Engineering-Standard-v1.0.md` (Execution Standard).
+4.  Read `standards/SEO-Rule-Handbook-v1.0.md` (Full Rule Descriptions).
+5.  Read `standards/SEO-Glossary-v1.0.md` (Unified Terminology).
+6.  Read `standards/SEO-Release-Checklist-v1.0.md` (Pre-release One-Pager).
+7.  Read `standards/SEO-Failure-Examples-by-PageType-v1.0.md` (Remediation Examples).
+8.  Read `rulemaps/v1.0/README.md` and `rulemaps/v1.0/SEO-Rule-Interpretation-v1.0.md` (Evaluation Criteria).
+9.  Read `frameworks/README.md`, then refer to `frameworks/<stack>/README.md`.
+10. For URL-first (one command), run: `pnpm seo:audit --routes <routes.json> --origin <domain>` (Defaults to `.outputs/`).
+11. To run in two steps:
+    - First: `pnpm seo:generate --routes <routes.json> --origin <domain>`.
+    - Then: `pnpm seo:audit --urls .outputs/<project>/urls.txt`.
+12. See `seo-audit/README.md` for detailed parameters and examples.
 
-## 快速命令
+## Quick Command
 
 ```bash
 pnpm seo:audit --routes seo-audit/examples/routes.sample.json \
   --origin https://www.your-domain.com
 ```
 
-## 当前默认版本
+## Current Default Version
 
-- 标准：`v1.0`
-- 规则映射：`rulemaps/v1.0/SEO-Rule-Map-v1.0.yaml`
-- 阈值：`P0 = 0` 且 `passRate >= 99.5%`
+- **Standard**: `v1.0`
+- **Rule Mapping**: `rulemaps/v1.0/SEO-Rule-Map-v1.0.yaml`
+- **Thresholds**: `P0 = 0` and `passRate >= 99.5%`
 
-## 工具入口（初版）
+## Tool Entry (Initial Version)
 
-- URL-first 审计器：`seo-audit`
+- **URL-first Auditor**: `seo-audit`
 
-推荐从 `seo-audit/examples/` 复制一份配置作为项目起点。
+Recommended starting point: Copy a configuration from `seo-audit/examples/`.

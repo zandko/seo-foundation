@@ -33,7 +33,7 @@ function toTaskJsonItem(details: RuleTaskDetails): TaskJsonItem {
 }
 
 export function renderTaskJsonSection(context: ActionPlanContext): Content[] {
-  const nodes: Content[] = [createHeading(2, '任务 JSON（可直接给脚本/工单系统）')]
+  const nodes: Content[] = [createHeading(2, 'Task JSON (For Scripts/Ticket Systems)')]
 
   if (context.ruleTasks.length === 0) {
     nodes.push(createCodeBlock('json', '[]'))

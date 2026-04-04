@@ -6,7 +6,7 @@ export const redirectRules: PageRule = (context) => {
   const violations = []
 
   if (context.page.redirectCount > 2)
-    violations.push(createPageViolation(context, 'SEO-REDIRECT-001', 'P1', `重定向跳数过多: ${context.page.redirectCount}`))
+    violations.push(createPageViolation(context, 'SEO-REDIRECT-001', 'P1', `Excessive redirection hops: ${context.page.redirectCount}`))
 
   const hasProtocolDowngrade = context.page.redirectChain.some((hop) => {
     const from = urlProtocol(hop.from)
@@ -14,7 +14,7 @@ export const redirectRules: PageRule = (context) => {
     return from === 'https:' && to === 'http:'
   })
   if (hasProtocolDowngrade)
-    violations.push(createPageViolation(context, 'SEO-REDIRECT-002', 'P1', '重定向链存在 https -> http 降级'))
+    violations.push(createPageViolation(context, 'SEO-REDIRECT-002', 'P1', 'Redirection chain contains https -> http protocol downgrade'))
 
   return violations
 }

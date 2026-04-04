@@ -2,15 +2,15 @@ import { resolveRuleFamily } from './rule-profile'
 import type { RuleFamily } from './taxonomy'
 
 const MODULE_BY_RULE_FAMILY: Readonly<Record<RuleFamily, string>> = {
-  schema: '统一 schema 构造器（SEO helper/composable）',
-  canonical: '统一 canonical 生成器 + Head 输出入口',
-  social: '统一社交 meta 生成器',
-  content: '页面模板主内容区 + SEO metadata builder',
-  media: '图片组件封装层（Image/Card/Banner）',
-  i18n: '多语言链接生成器（canonical/hreflang 同源）',
-  index: 'robots 与响应头统一策略',
-  cwv: '渲染性能基线（首屏脚本与缓存层）',
-  default: '统一 SEO 入口（helper/composable/generateMetadata）',
+  schema: 'Unified schema constructor (SEO helper/composable)',
+  canonical: 'Unified canonical generator + Head output entry point',
+  social: 'Unified social meta generator',
+  content: 'Page template main content area + SEO metadata builder',
+  media: 'Image component encapsulation layer (Image/Card/Banner)',
+  i18n: 'Multilingual link generator (canonical/hreflang same source)',
+  index: 'Unified robots and response header strategy',
+  cwv: 'Rendering performance baseline (First-screen scripts and caching layer)',
+  default: 'Unified SEO entry point (helper/composable/generateMetadata)',
 }
 
 export function moduleByRule(ruleId: string): string {

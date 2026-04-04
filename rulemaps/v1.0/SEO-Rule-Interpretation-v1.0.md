@@ -1,17 +1,17 @@
-# SEO Rule Interpretation v1.0（判定口径）
+# SEO Rule Interpretation v1.0 (Evaluation Criteria)
 
-## 1. 目的
+## 1. Purpose
 
-这份文档用于把 Rule ID 变成可直接执行的判定口径，避免“同一规则多种理解”。
+This document is used to convert Rule IDs into directly executable evaluation criteria, avoiding "multiple interpretations of the same rule."
 
-包含四类信息：
-- 触发条件（什么时候检查）
-- 通过条件（怎样算通过）
-- 边界说明（常见误判与例外）
+It contains four types of information:
+- **Trigger Condition** (When to check)
+- **Success Criteria** (What counts as a pass)
+- **Boundary Definitions** (Common misjudgments and exceptions)
 
-## 2. 统一输入字段
+## 2. Unified Input Fields
 
-必备字段：
+**Mandatory Fields**:
 - `url`
 - `pageType`
 - `indexable`
@@ -21,376 +21,376 @@
 - `statusCode`
 - `contentType`
 
-条件必备：
-- 当 `indexable=true` 时：`description` 必须非空
-- 当 `indexable=true` 且 `pageType!=generic` 时：应有 `schema`
-- 当进行索引信号检查时：建议提供 `xRobotsTag`、`canonicalCount`、`jsonldParseErrorCount`
-- 当存在结构化数据时：建议同时提供 `jsonldTypes`、`microdataTypes`
-- 当进行跳转与性能检查时：建议提供 `redirectCount`、`redirectChain`、`responseTimeMs`、`headBlockingScriptCount`
+**Conditionally Mandatory**:
+- When `indexable=true`: `description` must be non-empty.
+- When `indexable=true` and `pageType!=generic`: `schema` should be present.
+- When performing index signal checks: Providing `xRobotsTag`, `canonicalCount`, and `jsonldParseErrorCount` is recommended.
+- When structured data exists: Providing `jsonldTypes` and `microdataTypes` is recommended.
+- When performing redirection and performance checks: Providing `redirectCount`, `redirectChain`, `responseTimeMs`, and `headBlockingScriptCount` is recommended.
 
-治理辅助字段（用于渲染规则）：
-- `renderMode`：`ssr | prerender | hybrid | csr-only`
+**Governance Auxiliary Fields** (used for rendering rules):
+- `renderMode`: `ssr | prerender | hybrid | csr-only`
 
-## 3. pageType 与 schema 期望映射
+## 3. Expected Mapping: pageType and schema
 
-| pageType | 期望 schema `@type` |
+| pageType | Expected schema `@type` |
 | --- | --- |
 | `pdp` | `Product` |
 | `plp` | `CollectionPage` + `BreadcrumbList` |
 | `brand` | `WebPage` + `BreadcrumbList` |
 | `campaign` | `WebPage` |
 | `content` | `Article`/`BlogPosting` + `BreadcrumbList` |
-| `generic` | 不强制 |
+| `generic` | Not mandatory |
 
-## 4. 规则逐条判定
+## 4. Rule-by-Rule Evaluation
 
 ### SEO-CONTRACT-001
-- 触发条件：任意页面
-- 通过条件：`title` 去空白后长度 > 0
-- 边界说明：模板默认 title 允许，但空字符串和纯空白都不通过
-- 常见失败：标题在 CSR 阶段才补齐
+- **Trigger Condition**: Any page.
+- **Success Criteria**: `title` length > 0 after trimming whitespace.
+- **Boundary Definitions**: Template default titles are allowed, but empty strings and pure whitespace fail.
+- **Common Failure**: Titles are only supplemented during the CSR phase.
 
 ### SEO-CONTRACT-002
-- 触发条件：任意页面
-- 通过条件：`canonical` 非空
-- 边界说明：非空不代表合法，绝对 URL 由 `SEO-CANONICAL-001` 继续约束
-- 常见失败：未配置域名时 canonical 为空
+- **Trigger Condition**: Any page.
+- **Success Criteria**: `canonical` is non-empty.
+- **Boundary Definitions**: Non-empty does not mean valid; absolute URLs are further constrained by `SEO-CANONICAL-001`.
+- **Common Failure**: `canonical` is empty when the domain is not configured.
 
 ### SEO-CONTRACT-003
-- 触发条件：`indexable=true`
-- 通过条件：`description` 去空白后长度 > 0
-- 边界说明：`indexable=false` 页面不强制 description
-- 常见失败：PLP/活动页仅模板占位，未落具体文案
+- **Trigger Condition**: `indexable=true`.
+- **Success Criteria**: `description` length > 0 after trimming whitespace.
+- **Boundary Definitions**: `description` is not mandatory for `indexable=false` pages.
+- **Common Failure**: PLP/Campaign pages have only template placeholders without specific copy.
 
 ### SEO-CONTRACT-004
-- 触发条件：任意页面
-- 通过条件：`robots` 不同时包含 `index` 与 `noindex`
-- 边界说明：大小写不敏感；逗号分隔后再判定冲突
-- 常见失败：拼接规则叠加导致 `index,noindex,follow`
+- **Trigger Condition**: Any page.
+- **Success Criteria**: `robots` does not contain both `index` and `noindex` simultaneously.
+- **Boundary Definitions**: Case-insensitive; conflicts are determined after comma-splitting.
+- **Common Failure**: Rule stacking results in `index,noindex,follow`.
 
 ### SEO-CONTRACT-005
-- 触发条件：任意页面
-- 通过条件：`pageType` 在枚举内（`pdp|plp|brand|campaign|content|generic`）
-- 边界说明：新页面类型必须先入枚举，再上线
-- 常见失败：业务自定义 `pageType=topic` 直接入参
+- **Trigger Condition**: Any page.
+- **Success Criteria**: `pageType` is within the enumeration (`pdp|plp|brand|campaign|content|generic`).
+- **Boundary Definitions**: New page types must be added to the enumeration before going live.
+- **Common Failure**: Business custom `pageType=topic` is passed directly.
 
 ### SEO-CANONICAL-001
-- 触发条件：存在 canonical
-- 通过条件：canonical 为 `http/https` 绝对 URL
-- 边界说明：相对路径即使可访问也不通过
-- 常见失败：`/product/123`、`//example.com/a`
+- **Trigger Condition**: canonical exists.
+- **Success Criteria**: canonical is an `http/https` absolute URL.
+- **Boundary Definitions**: Relative paths fail even if accessible.
+- **Common Failure**: `/product/123`, `//example.com/a`.
 
 ### SEO-CANONICAL-002
-- 触发条件：存在 canonical
-- 通过条件：不包含 `utm_*`、`spm`、`from` 参数
-- 边界说明：业务必要参数应体现在页面 URL 设计，不应落到 canonical
-- 常见失败：`?utm_source=...` 直接透传到 canonical
+- **Trigger Condition**: canonical exists.
+- **Success Criteria**: Does not contain `utm_*`, `spm`, `from` parameters.
+- **Boundary Definitions**: Business-necessary parameters should be reflected in the page URL design, not in the canonical.
+- **Common Failure**: `?utm_source=...` is passed directly to the canonical.
 
 ### SEO-CANONICAL-003
-- 触发条件：canonical 与 finalUrl 均可归一化
-- 通过条件：normalize(canonical) 与 normalize(finalUrl) 一致
-- 边界说明：忽略 query 与末尾 `/` 后仍应指向相同路径
-- 常见失败：canonical 指向旧页面路径
+- **Trigger Condition**: Both canonical and finalUrl are normalizable.
+- **Success Criteria**: normalize(canonical) is consistent with normalize(finalUrl).
+- **Boundary Definitions**: Should point to the same path after ignoring query and trailing `/`.
+- **Common Failure**: canonical points to an old page path.
 
 ### SEO-CANONICAL-004
-- 触发条件：存在 canonical 标签
-- 通过条件：canonical 标签数量 <= 1
-- 边界说明：重复 canonical 视为信号冲突
-- 常见失败：layout 和 page 同时注入 canonical
+- **Trigger Condition**: canonical tag exists.
+- **Success Criteria**: Number of canonical tags <= 1.
+- **Boundary Definitions**: Duplicate canonicals are treated as signal conflicts.
+- **Common Failure**: Layout and page both inject canonical.
 
 ### SEO-CANONICAL-005
-- 触发条件：`indexable=true` 且 URL 存在查询参数
-- 通过条件：canonical 不包含 query 参数
-- 边界说明：参数索引页建议收敛到无参数主地址
-- 常见失败：canonical 直接透传筛选参数
+- **Trigger Condition**: `indexable=true` and query parameters exist in URL.
+- **Success Criteria**: canonical does not include query parameters.
+- **Boundary Definitions**: Parameterized index pages are recommended to converge to the parameter-free main address.
+- **Common Failure**: canonical passes through filter parameters directly.
 
 ### SEO-CANONICAL-006
-- 触发条件：`indexable=true` 且仅分页参数且 `page>1`
-- 通过条件：canonical 包含当前页码参数
-- 边界说明：仅适用于纯分页参数页（不含筛选/排序参数）
-- 常见失败：`?page=2/3` 的 canonical 全部指向第一页
+- **Trigger Condition**: `indexable=true` with only pagination parameters and `page>1`.
+- **Success Criteria**: canonical includes the current page number parameter.
+- **Boundary Definitions**: Applies only to pure pagination parameter pages (no filter/sort parameters).
+- **Common Failure**: canonicals for `?page=2/3` all point to the first page.
 
 ### SEO-INDEX-001
-- 触发条件：任意页面
-- 通过条件：状态码必须为 `200`
-- 边界说明：3xx/4xx/5xx 都不通过
-- 常见失败：未收敛的跳转链或错误页
+- **Trigger Condition**: Any page.
+- **Success Criteria**: Status code must be `200`.
+- **Boundary Definitions**: 3xx/4xx/5xx all fail.
+- **Common Failure**: Unconverged redirection chains or error pages.
 
 ### SEO-INDEX-002
-- 触发条件：任意页面
-- 通过条件：`content-type` 包含 HTML 类型
-- 边界说明：JSON/纯文本不属于索引页可抓取内容
-- 常见失败：网关错误页返回非 HTML
+- **Trigger Condition**: Any page.
+- **Success Criteria**: `content-type` contains HTML type.
+- **Boundary Definitions**: JSON/plain text are not crawlable content for index pages.
+- **Common Failure**: Gateway error pages return non-HTML content.
 
 ### SEO-INDEX-003
-- 触发条件：`indexable=true`
-- 通过条件：`meta robots` 与 `X-Robots-Tag` 均不含 `noindex`
-- 边界说明：任一位置出现 `noindex` 即失败
-- 常见失败：响应头误下发 noindex
+- **Trigger Condition**: `indexable=true`.
+- **Success Criteria**: Neither `meta robots` nor `X-Robots-Tag` contains `noindex`.
+- **Boundary Definitions**: Failure if `noindex` appears in either location.
+- **Common Failure**: Response header incorrectly issues noindex.
 
 ### SEO-INDEX-004
-- 触发条件：检测到 `meta http-equiv=refresh`
-- 通过条件：页面不使用 meta refresh
-- 边界说明：应优先使用服务端重定向
-- 常见失败：历史模板残留 refresh 跳转
+- **Trigger Condition**: `meta http-equiv=refresh` detected.
+- **Success Criteria**: Page does not use meta refresh.
+- **Boundary Definitions**: Server-side redirection should be preferred.
+- **Common Failure**: Residual refresh redirects in legacy templates.
 
 ### SEO-INDEX-005
-- 触发条件：`indexable=true` 且存在非分页 query 参数
-- 通过条件：页面 noindex，或 canonical 收敛到无参主地址
-- 边界说明：用于控制筛选/排序组合页索引膨胀
-- 常见失败：筛选页可索引且 canonical 仍保留筛选参数
+- **Trigger Condition**: `indexable=true` and existence of non-pagination query parameters.
+- **Success Criteria**: Page is noindex, or canonical converges to the parameter-free main address.
+- **Boundary Definitions**: Used to control index bloating of filter/sort combination pages.
+- **Common Failure**: Filter page is indexable and canonical retains filter parameters.
 
 ### SEO-SCHEMA-006
-- 触发条件：存在 JSON-LD script
-- 通过条件：`jsonld_parse_error_count = 0`
-- 边界说明：任何 JSON-LD 语法错误都应视为失败
-- 常见失败：JSON-LD 串拼接导致非法 JSON
+- **Trigger Condition**: JSON-LD script exists.
+- **Success Criteria**: `jsonld_parse_error_count = 0`.
+- **Boundary Definitions**: Any JSON-LD syntax error is treated as a failure.
+- **Common Failure**: Illegal JSON caused by JSON-LD string concatenation.
 
 ### SEO-SCHEMA-007
-- 触发条件：`indexable=true` 且存在 schema
-- 通过条件：primary entity 覆盖 pageType 核心字段
-- 边界说明：核心字段应以业务可解释值输出，不可空壳
-- 常见失败：Product 缺 offers.priceCurrency；Article 缺 datePublished
+- **Trigger Condition**: `indexable=true` and schema exists.
+- **Success Criteria**: Primary entity covers core fields of the pageType.
+- **Boundary Definitions**: Core fields should be output with business-interpretable values, not empty shells.
+- **Common Failure**: Product missing `offers.priceCurrency`; Article missing `datePublished`.
 
 ### SEO-SCHEMA-008
-- 触发条件：存在 microdata `itemscope`
-- 通过条件：每个 itemscope 节点应声明 itemtype
-- 边界说明：itemtype 缺失会降低结构化语义可解释性
-- 常见失败：仅写 itemscope/itemprop，未写 itemtype
+- **Trigger Condition**: microdata `itemscope` exists.
+- **Success Criteria**: Each itemscope node should declare an itemtype.
+- **Boundary Definitions**: Missing itemtype reduces structured semantic interpretability.
+- **Common Failure**: Writing only itemscope/itemprop without itemtype.
 
 ### SEO-SCHEMA-009
-- 触发条件：页面同时存在 JSON-LD 与 microdata
-- 通过条件：两者至少存在一个重叠类型信号
-- 边界说明：避免同页输出互相冲突的结构化类型
-- 常见失败：JSON-LD 为 Product，microdata 为 Article
+- **Trigger Condition**: Both JSON-LD and microdata exist on the page.
+- **Success Criteria**: At least one overlapping type signal exists between the two.
+- **Boundary Definitions**: Avoid outputting conflicting structured types on the same page.
+- **Common Failure**: JSON-LD is Product, while microdata is Article.
 
 ### SEO-SOCIAL-001
-- 触发条件：`indexable=true`
-- 通过条件：`og:title` 与 `og:description` 非空
-- 边界说明：建议与页面 title/description 同步语义
-- 常见失败：仅基础 meta，无 og 字段
+- **Trigger Condition**: `indexable=true`.
+- **Success Criteria**: `og:title` and `og:description` are non-empty.
+- **Boundary Definitions**: Recommended to sync semantics with page title/description.
+- **Common Failure**: Only basic meta, no og fields.
 
 ### SEO-SOCIAL-002
-- 触发条件：`indexable=true`
-- 通过条件：`twitter:card` 非空
-- 边界说明：建议与 OG 信息一并输出
-- 常见失败：twitter 卡片字段缺失
+- **Trigger Condition**: `indexable=true`.
+- **Success Criteria**: `twitter:card` is non-empty.
+- **Boundary Definitions**: Recommended to be output along with OG information.
+- **Common Failure**: Twitter card fields missing.
 
 ### SEO-CONTENT-001
-- 触发条件：`indexable=true`
-- 通过条件：`wordCount >= 80`
-- 边界说明：信息量阈值可按业务类型调整
-- 常见失败：正文薄弱，仅模板壳
+- **Trigger Condition**: `indexable=true`.
+- **Success Criteria**: `wordCount >= 80`.
+- **Boundary Definitions**: Information volume threshold can be adjusted by business type.
+- **Common Failure**: Weak body content, only template shell.
 
 ### SEO-CONTENT-002
-- 触发条件：任意页面
-- 通过条件：`h1Count >= 1`
-- 边界说明：至少一个主标题
-- 常见失败：缺少 H1
+- **Trigger Condition**: Any page.
+- **Success Criteria**: `h1Count >= 1`.
+- **Boundary Definitions**: At least one main heading.
+- **Common Failure**: Missing H1.
 
 ### SEO-CONTENT-003
-- 触发条件：任意页面
-- 通过条件：`h1Count <= 1`
-- 边界说明：多个 H1 会分散主题信号
-- 常见失败：组件重复输出 H1
+- **Trigger Condition**: Any page.
+- **Success Criteria**: `h1Count <= 1`.
+- **Boundary Definitions**: Multiple H1s disperse topic signals.
+- **Common Failure**: Components repeat H1 output.
 
 ### SEO-CONTENT-004
-- 触发条件：当前检查集存在重复 title
-- 通过条件：title 在检查集内唯一
-- 边界说明：重复 title 会降低页面区分度
-- 常见失败：模板标题未注入差异化变量
+- **Trigger Condition**: Duplicate titles exist in the current check set.
+- **Success Criteria**: title is unique within the check set.
+- **Boundary Definitions**: Duplicate titles decrease page distinctiveness.
+- **Common Failure**: Template titles do not inject differentiation variables.
 
 ### SEO-CONTENT-005
-- 触发条件：当前检查集存在重复 description
-- 通过条件：description 在检查集内唯一
-- 边界说明：重复 description 会降低摘要质量
-- 常见失败：多个页面共用同一 description
+- **Trigger Condition**: Duplicate descriptions exist in the current check set.
+- **Success Criteria**: description is unique within the check set.
+- **Boundary Definitions**: Duplicate descriptions decrease snippet quality.
+- **Common Failure**: Multiple pages share the same description.
 
 ### SEO-CONTENT-006
-- 触发条件：当前检查集正文指纹重复
-- 通过条件：正文指纹在检查集内唯一
-- 边界说明：高重复内容会削弱索引质量
-- 常见失败：模板壳页正文几乎一致
+- **Trigger Condition**: Main content fingerprint duplication in the current check set.
+- **Success Criteria**: Main content fingerprint is unique within the check set.
+- **Boundary Definitions**: High duplicate content weakens index quality.
+- **Common Failure**: Template shell pages have almost identical main content.
 
 ### SEO-CONTENT-007
-- 触发条件：页面存在内部链接且目标在检查集内
-- 通过条件：目标页面状态码健康（非 4xx/5xx/抓取失败）
-- 边界说明：检查集外链接不纳入该条规则
-- 常见失败：内部链接指向 404 或抓取失败页面
+- **Trigger Condition**: Internal links exist on the page and targets are within the check set.
+- **Success Criteria**: Target page status codes are healthy (non-4xx/5xx/crawl failed).
+- **Boundary Definitions**: Links outside the check set are not included in this rule.
+- **Common Failure**: Internal links point to 404 or crawl failed pages.
 
 ### SEO-MEDIA-001
-- 触发条件：`imageCount > 0`
-- 通过条件：`imageMissingAltRatio <= 0.2`
-- 边界说明：建议关键图片 alt 覆盖率 100%
-- 常见失败：批量图片 alt 为空
+- **Trigger Condition**: `imageCount > 0`.
+- **Success Criteria**: `imageMissingAltRatio <= 0.2`.
+- **Boundary Definitions**: Recommended alt coverage for critical images is 100%.
+- **Common Failure**: Batch image alt tags are empty.
 
 ### SEO-MEDIA-002
-- 触发条件：`imageCount > 0`
-- 通过条件：`imageMissingDimensionsRatio <= 0.5`
-- 边界说明：缺少尺寸会影响稳定渲染
-- 常见失败：图片未输出 width/height
+- **Trigger Condition**: `imageCount > 0`.
+- **Success Criteria**: `imageMissingDimensionsRatio <= 0.5`.
+- **Boundary Definitions**: Missing dimensions affect rendering stability.
+- **Common Failure**: Images do not output width/height.
 
 ### SEO-I18N-001
-- 触发条件：存在 hreflang
-- 通过条件：hreflang 语言码合法（含 `x-default`）
-- 边界说明：语言码建议符合 ISO 规范
-- 常见失败：`hreflang="cn_en"` 等非法格式
+- **Trigger Condition**: hreflang exists.
+- **Success Criteria**: hreflang language code is valid (includes `x-default`).
+- **Boundary Definitions**: Language codes are recommended to comply with ISO standards.
+- **Common Failure**: Illegal formats like `hreflang="cn_en"`.
 
 ### SEO-I18N-002
-- 触发条件：存在 hreflang
-- 通过条件：hreflang href 为绝对 URL
-- 边界说明：相对路径不作为 hreflang 目标
-- 常见失败：`href="/en/product/1"`
+- **Trigger Condition**: hreflang exists.
+- **Success Criteria**: hreflang href is an absolute URL.
+- **Boundary Definitions**: Relative paths are not used as hreflang targets.
+- **Common Failure**: `href="/en/product/1"`.
 
 ### SEO-I18N-003
-- 触发条件：存在 hreflang
-- 通过条件：hreflang 集合包含当前页面 self URL
-- 边界说明：缺少 self 会削弱语言版本互证
-- 常见失败：当前语言页面未出现在 hreflang 列表
+- **Trigger Condition**: hreflang exists.
+- **Success Criteria**: hreflang set includes the current page self URL.
+- **Boundary Definitions**: Missing self weakens language version cross-verification.
+- **Common Failure**: The current language page does not appear in the hreflang list.
 
 ### SEO-I18N-004
-- 触发条件：存在 hreflang 且 canonical 可比较
-- 通过条件：hreflang 集合覆盖 canonical URL
-- 边界说明：canonical 与 hreflang 不一致会引发信号冲突
-- 常见失败：canonical 指向地址未在 hreflang 中声明
+- **Trigger Condition**: hreflang exists and canonical is comparable.
+- **Success Criteria**: hreflang set covers the canonical URL.
+- **Boundary Definitions**: Inconsistency between canonical and hreflang triggers signal conflicts.
+- **Common Failure**: address pointed to by canonical is not declared in hreflang.
 
 ### SEO-SCHEMA-001
-- 触发条件：`indexable=true` 且 `pageType!=generic`
-- 通过条件：`schema` 至少一条
-- 边界说明：`generic` 页面不强制 schema
-- 常见失败：仅在前端交互后注入 schema，首屏无结构化数据
+- **Trigger Condition**: `indexable=true` and `pageType!=generic`.
+- **Success Criteria**: At least one `schema` exists.
+- **Boundary Definitions**: schema is not mandatory for `generic` pages.
+- **Common Failure**: schema is only injected after frontend interaction; no structured data on first screen.
 
 ### SEO-SCHEMA-002
-- 触发条件：存在 schema
-- 通过条件：每条 schema 都包含 `@context` 与 `@type`
-- 边界说明：数组中任意一条缺字段都算失败
-- 常见失败：只给 `@type`，漏 `@context`
+- **Trigger Condition**: schema exists.
+- **Success Criteria**: Every schema contains `@context` and `@type`.
+- **Boundary Definitions**: Failure if any entry in the array is missing fields.
+- **Common Failure**: Providing only `@type` and omitting `@context`.
 
 ### SEO-SCHEMA-004
-- 触发条件：存在 schema
-- 通过条件：`@context === "https://schema.org"`
-- 边界说明：`http://schema.org` 不通过
-- 常见失败：老模板沿用 `http` context
+- **Trigger Condition**: schema exists.
+- **Success Criteria**: `@context === "https://schema.org"`.
+- **Boundary Definitions**: `http://schema.org` fails.
+- **Common Failure**: Legacy templates continue to use `http` context.
 
 ### SEO-SCHEMA-005
-- 触发条件：`indexable=true` 且存在 schema
-- 通过条件：schema `@type` 覆盖 pageType 期望映射
-- 边界说明：允许附加更多类型，但核心类型不能缺
-- 常见失败：PLP 缺 `BreadcrumbList`；content 缺 `Article/BlogPosting`
+- **Trigger Condition**: `indexable=true` and schema exists.
+- **Success Criteria**: schema `@type` covers the expected mapping of the pageType.
+- **Boundary Definitions**: Additional types are allowed, but core types must be present.
+- **Common Failure**: PLP missing `BreadcrumbList`; content missing `Article/BlogPosting`.
 
 ### SEO-CWV-001
-- 触发条件：可获取页面响应耗时
-- 通过条件：`responseTimeMs <= 1200`
-- 边界说明：实验室代理指标，不替代真实 CrUX
-- 常见失败：首包响应偏慢导致关键内容出现延迟
+- **Trigger Condition**: Page response time is available.
+- **Success Criteria**: `responseTimeMs <= 1200`.
+- **Boundary Definitions**: Lab proxy metric; does not replace real CrUX.
+- **Common Failure**: Slow first byte response causes delays in critical content appearing.
 
 ### SEO-CWV-002
-- 触发条件：可解析 head 脚本
-- 通过条件：`headBlockingScriptCount = 0`
-- 边界说明：阻塞脚本越多，交互准备越慢
-- 常见失败：head 同步脚本未加 defer/async/module
+- **Trigger Condition**: Head scripts are parsable.
+- **Success Criteria**: `headBlockingScriptCount = 0`.
+- **Boundary Definitions**: More blocking scripts result in slower interaction readiness.
+- **Common Failure**: Sync scripts in head without defer/async/module.
 
 ### SEO-CWV-003
-- 触发条件：`imageCount > 0`
-- 通过条件：`imageMissingDimensionsRatio <= 0.2`
-- 边界说明：用于代理 CLS 风险，和媒体规则互补
-- 常见失败：大量图片缺 width/height
+- **Trigger Condition**: `imageCount > 0`.
+- **Success Criteria**: `imageMissingDimensionsRatio <= 0.2`.
+- **Boundary Definitions**: Used to proxy CLS risk; complements media rules.
+- **Common Failure**: Large number of images missing width/height.
 
 ### SEO-REDIRECT-001
-- 触发条件：存在重定向链
-- 通过条件：`redirectCount <= 2`
-- 边界说明：跳数越多，抓取与体验成本越高
-- 常见失败：历史 URL 多级串联跳转
+- **Trigger Condition**: Redirection chain exists.
+- **Success Criteria**: `redirectCount <= 2`.
+- **Boundary Definitions**: More hops increase crawling and experience costs.
+- **Common Failure**: Multi-level sequential redirects of historical URLs.
 
 ### SEO-REDIRECT-002
-- 触发条件：存在重定向链
-- 通过条件：重定向链不出现 `https -> http`
-- 边界说明：协议降级会影响安全与规范化信号
-- 常见失败：网关配置错误导致回落 http
+- **Trigger Condition**: Redirection chain exists.
+- **Success Criteria**: Redirection chain does not contain `https -> http`.
+- **Boundary Definitions**: Protocol downgrade affects security and normalization signals.
+- **Common Failure**: Gateway misconfiguration leading to fallback to http.
 
 ### SEO-NORMALIZE-001
-- 触发条件：`indexable=true`
-- 通过条件：最终 URL 协议为 `https`
-- 边界说明：索引页建议统一收敛到 https
-- 常见失败：可索引页面仍返回 http
+- **Trigger Condition**: `indexable=true`.
+- **Success Criteria**: Final URL protocol is `https`.
+- **Boundary Definitions**: Indexable pages recommended to converge uniformly to https.
+- **Common Failure**: Indexable pages still return http.
 
 ### SEO-NORMALIZE-002
-- 触发条件：同 apex host 出现 www 与非 www 混用
-- 通过条件：同站点仅保留一种主域形态
-- 边界说明：避免主域权重分散
-- 常见失败：www 和根域混合可索引
+- **Trigger Condition**: Mix of www and non-www exists for the same apex host.
+- **Success Criteria**: Only one main domain format is retained for the same site.
+- **Boundary Definitions**: Avoid dispersing main domain authority.
+- **Common Failure**: Mix of www and root domain are indexable.
 
 ### SEO-NORMALIZE-003
-- 触发条件：同路径存在 http 与 https 双版本
-- 通过条件：仅保留一个协议版本
-- 边界说明：避免重复抓取与重复索引
-- 常见失败：http/https 同时可访问
+- **Trigger Condition**: Both http and https versions exist for the same path.
+- **Success Criteria**: Only one protocol version is retained.
+- **Boundary Definitions**: Avoid duplicate crawling and duplicate indexing.
+- **Common Failure**: Both http/https are simultaneously accessible.
 
 ### SEO-HOST-001
-- 触发条件：单次审计站点基础检查
-- 通过条件：robots.txt 可访问
-- 边界说明：robots 不可达会影响抓取规则解析
-- 常见失败：robots.txt 404/超时
+- **Trigger Condition**: Site basic check during a single audit.
+- **Success Criteria**: robots.txt is accessible.
+- **Boundary Definitions**: Unreachable robots.txt affects crawl rule parsing.
+- **Common Failure**: robots.txt 404 or timeout.
 
 ### SEO-HOST-002
-- 触发条件：单次审计站点基础检查
-- 通过条件：sitemap 可访问
-- 边界说明：sitemap 不可达会影响 URL 发现效率
-- 常见失败：sitemap.xml 404/超时
+- **Trigger Condition**: Site basic check during a single audit.
+- **Success Criteria**: sitemap is accessible.
+- **Boundary Definitions**: Unreachable sitemap affects URL discovery efficiency.
+- **Common Failure**: sitemap.xml 404 or timeout.
 
 ### SEO-HOST-003
-- 触发条件：单次审计站点基础检查
-- 通过条件：不存在 `User-agent:* + Disallow:/`
-- 边界说明：全站禁抓会直接阻断收录
-- 常见失败：生产 robots 误配全站禁抓
+- **Trigger Condition**: Site basic check during a single audit.
+- **Success Criteria**: `User-agent:* + Disallow:/` does not exist.
+- **Boundary Definitions**: Site-wide blocking directly halts indexing.
+- **Common Failure**: Production robots mistakenly configured with site-wide blocking.
 
 ### SEO-HOST-004
-- 触发条件：单次审计站点基础检查
-- 通过条件：robots 不屏蔽关键静态目录
-- 边界说明：静态资源禁抓可能影响渲染理解
-- 常见失败：Disallow 阻断 `_next/_nuxt/static/assets`
+- **Trigger Condition**: Site basic check during a single audit.
+- **Success Criteria**: robots does not block critical static directories.
+- **Boundary Definitions**: Blocking static resources might affect rendering understanding.
+- **Common Failure**: Disallow blocking `_next/_nuxt/static/assets`.
 
 ### SEO-HOST-005
-- 触发条件：sitemap 可访问
-- 通过条件：sitemap 为合法 XML（urlset/sitemapindex）
-- 边界说明：非法结构会影响 sitemap 消费
-- 常见失败：sitemap 返回非 XML
+- **Trigger Condition**: sitemap is accessible.
+- **Success Criteria**: sitemap is valid XML (urlset/sitemapindex).
+- **Boundary Definitions**: Illegal structure affects sitemap consumption.
+- **Common Failure**: sitemap returns non-XML.
 
 ### SEO-HOST-006
-- 触发条件：sitemap 可访问且存在检查样本
-- 通过条件：`sitemapCoverageRatio >= 0.3`
-- 边界说明：覆盖率偏低说明关键页未纳入
-- 常见失败：仅首页进入 sitemap
+- **Trigger Condition**: sitemap is accessible and check samples exist.
+- **Success Criteria**: `sitemapCoverageRatio >= 0.3`.
+- **Boundary Definitions**: Low coverage indicates critical pages are not included.
+- **Common Failure**: Only the homepage enters the sitemap.
 
 ### SEO-RENDER-001
-- 触发条件：提供 `renderMode`
-- 通过条件：`renderMode != "csr-only"`
-- 边界说明：关键 SEO 标签必须 SSR/prerender 可见
-- 常见失败：HTML 首包无 title/meta/canonical，客户端再补
+- **Trigger Condition**: `renderMode` is provided.
+- **Success Criteria**: `renderMode != "csr-only"`.
+- **Boundary Definitions**: Critical SEO tags must be visible via SSR/prerender.
+- **Common Failure**: HTML first byte has no title/meta/canonical; supplemented later by the client.
 
 ### SEO-GATE-001
-- 触发条件：门禁汇总阶段
-- 通过条件：有效 `P0=0`
-- 边界说明：发布前必须清零有效 P0
-- 常见失败：以原始明细替代有效汇总，导致判定偏差
+- **Trigger Condition**: Gate aggregation stage.
+- **Success Criteria**: Active `P0=0`.
+- **Boundary Definitions**: Active P0s must be cleared before release.
+- **Common Failure**: Using raw details instead of effective summaries, leading to judgment bias.
 
 ### SEO-GATE-002
-- 触发条件：门禁汇总阶段
-- 通过条件：`passRate >= 99.5%`
-- 边界说明：`passRate` 以页面维度计算；单页多违规仍记 1 个失败页
-- 常见失败：只修高频规则但未修分散长尾，导致通过率仍不足
+- **Trigger Condition**: Gate aggregation stage.
+- **Success Criteria**: `passRate >= 99.5%`.
+- **Boundary Definitions**: `passRate` is calculated per page; a single page with multiple violations still counts as 1 failed page.
+- **Common Failure**: Fixing only high-frequency rules but failing to fix dispersed long-tail issues, resulting in insufficient pass rate.
 
-## 5. 常见边界误解（统一口径）
+## 5. Common Boundary Misunderstandings (Unified Standards)
 
-- “canonical 非空就行”：错误，还必须是绝对 URL 且无追踪参数
-- “schema 有一条就行”：错误，仍需满足 `@context/@type` 与 pageType 类型匹配
-- “页面可用 CSR 补 SEO 标签”：错误，关键标签必须 SSR/prerender 可见
+- "Non-empty canonical is enough": **Incorrect**. It must also be an absolute URL and contain no tracking parameters.
+- "One schema is enough": **Incorrect**. It must still satisfy `@context/@type` and match the pageType.
+- "SEO tags can be supplemented with CSR": **Incorrect**. Critical tags must be visible via SSR/prerender.
 
-## 6. 归档结论
+## 6. Archive Conclusion
 
-`rulemaps/v1.0` 可作为当前 SEO 结构化体系的规则基线。  
-后续新增规则时，需同步更新：
+`rulemaps/v1.0` serves as the rule baseline for the current SEO structured system.
+When adding new rules in the future, the following must be updated synchronously:
 - `SEO-Rule-Map-v1.0.yaml`
 - `SEO-Rule-Map-v1.0.json`
-- 本文档（判定口径）
-- `standards/SEO-Rule-Handbook-v1.0.md`（规则手册）
+- This document (Evaluation Criteria)
+- `standards/SEO-Rule-Handbook-v1.0.md` (Rule Handbook)

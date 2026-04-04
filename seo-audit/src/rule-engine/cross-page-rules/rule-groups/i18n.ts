@@ -25,10 +25,10 @@ export function collectI18nViolations(context: CrossPageRuleContext): Violation[
       const href = entry.href.trim()
 
       if (!isValidHreflangCode(lang))
-        violations.push(createCrossPageViolation('SEO-I18N-001', `hreflang 语法非法: ${lang || '(empty)'}`, page))
+        violations.push(createCrossPageViolation('SEO-I18N-001', `Invalid hreflang syntax: ${lang || '(empty)'}`, page))
 
       if (!isAbsoluteUrl(href)) {
-        violations.push(createCrossPageViolation('SEO-I18N-002', `hreflang href 不是绝对 URL: ${href || '(empty)'}`, page))
+        violations.push(createCrossPageViolation('SEO-I18N-002', `hreflang href is not an absolute URL: ${href || '(empty)'}`, page))
         continue
       }
 
@@ -40,10 +40,10 @@ export function collectI18nViolations(context: CrossPageRuleContext): Violation[
     }
 
     if (!hasSelf && selfKey)
-      violations.push(createCrossPageViolation('SEO-I18N-003', 'hreflang 缺少 self 引用', page))
+      violations.push(createCrossPageViolation('SEO-I18N-003', 'hreflang is missing a self-reference', page))
 
     if (canonicalKey && hrefKeys.size > 0 && !hrefKeys.has(canonicalKey))
-      violations.push(createCrossPageViolation('SEO-I18N-004', 'hreflang 未覆盖 canonical URL', page))
+      violations.push(createCrossPageViolation('SEO-I18N-004', 'hreflang does not cover the canonical URL', page))
   }
 
   return violations

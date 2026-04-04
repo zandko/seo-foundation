@@ -20,7 +20,7 @@ export function renderSummarySection(context: ActionPlanContext): Content[] {
   return [
     createHeading(1, 'SEO Audit Actions'),
     createBulletList(summaryItems),
-    createHeading(2, '维度分布'),
+    createHeading(2, 'Dimension Distribution'),
     createBulletList(dimensionItems),
   ]
 }

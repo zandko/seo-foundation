@@ -28,22 +28,22 @@ export const schemaRules: PageRule = (context) => {
   const violations = []
 
   if (context.indexable && context.pageType !== 'generic' && !context.hasStructuredData)
-    violations.push(createPageViolation(context, 'SEO-SCHEMA-001', 'P1', `${context.pageType} 缺少 schema`))
+    violations.push(createPageViolation(context, 'SEO-SCHEMA-001', 'P1', `${context.pageType} is missing schema`))
 
   if (context.page.jsonldParseErrorCount > 0)
-    violations.push(createPageViolation(context, 'SEO-SCHEMA-006', 'P1', `JSON-LD 解析失败数量: ${context.page.jsonldParseErrorCount}`))
+    violations.push(createPageViolation(context, 'SEO-SCHEMA-006', 'P1', `Number of JSON-LD parse errors: ${context.page.jsonldParseErrorCount}`))
 
   for (let index = 0; index < context.schemaList.length; index += 1) {
     const schema = asSchemaObject(context.schemaList[index])
     const schemaContext = typeof schema['@context'] === 'string' ? schema['@context'].trim() : ''
 
     if (!nonEmpty(schema['@context']) || !nonEmpty(schema['@type'])) {
-      violations.push(createPageViolation(context, 'SEO-SCHEMA-002', 'P0', `第 ${index + 1} 条 schema 缺少 @context/@type`))
+      violations.push(createPageViolation(context, 'SEO-SCHEMA-002', 'P0', `Schema #${index + 1} is missing @context/@type`))
       continue
     }
 
     if (schemaContext !== 'https://schema.org')
-      violations.push(createPageViolation(context, 'SEO-SCHEMA-004', 'P0', `第 ${index + 1} 条 schema 的 @context 必须为 https://schema.org`))
+      violations.push(createPageViolation(context, 'SEO-SCHEMA-004', 'P0', `@context for schema #${index + 1} must be https://schema.org`))
   }
 
   const expectedTypes = getPageSchemaTypes(context.pageType)
@@ -55,7 +55,7 @@ export const schemaRules: PageRule = (context) => {
     const missing = expectedTypes.filter(type => !actualTypes.has(type.toLowerCase()))
 
     if (missing.length > 0)
-      violations.push(createPageViolation(context, 'SEO-SCHEMA-005', 'P1', `${context.pageType} 缺少预期 schema 类型: ${missing.join(', ')}`))
+      violations.push(createPageViolation(context, 'SEO-SCHEMA-005', 'P1', `${context.pageType} is missing expected schema types: ${missing.join(', ')}`))
   }
 
   if (context.indexable && context.schemaList.length > 0) {
@@ -65,17 +65,17 @@ export const schemaRules: PageRule = (context) => {
     if (missingKeys.length > 0) {
       const preview = missingKeys.slice(0, 5).join(', ')
       const suffix = missingKeys.length > 5 ? ' ...' : ''
-      violations.push(createPageViolation(context, 'SEO-SCHEMA-007', 'P1', `JSON-LD 关键字段缺失: ${preview}${suffix}`))
+      violations.push(createPageViolation(context, 'SEO-SCHEMA-007', 'P1', `Missing critical JSON-LD fields: ${preview}${suffix}`))
     }
   }
 
   if (context.page.microdataMissingTypeCount > 0)
-    violations.push(createPageViolation(context, 'SEO-SCHEMA-008', 'P1', 'microdata 存在 itemscope 但缺少 itemtype'))
+    violations.push(createPageViolation(context, 'SEO-SCHEMA-008', 'P1', 'Microdata has itemscope but is missing itemtype'))
 
   const jsonldTypes = collectSchemaTypeList(context.page.jsonldTypes, { lowercase: true })
   const microdataTypes = collectSchemaTypeList(context.page.microdataTypes, { lowercase: true })
   if (!hasSchemaTypeOverlap(jsonldTypes, microdataTypes))
-    violations.push(createPageViolation(context, 'SEO-SCHEMA-009', 'P1', 'JSON-LD 与 microdata 的类型信号不一致'))
+    violations.push(createPageViolation(context, 'SEO-SCHEMA-009', 'P1', 'Inconsistent type signals between JSON-LD and microdata'))
 
   return violations
 }

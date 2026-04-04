@@ -1,4 +1,4 @@
-# SEO 归档目录 v1.0
+# SEO Archive Catalog v1.0
 
 ## Document Control
 
@@ -6,7 +6,7 @@
 | --- | --- |
 | Document ID | SEO-ARCH-CAT-v1.0 |
 | Version | v1.0 |
-| Status | 正式版 |
+| Status | Official Version |
 | Effective Date | 2026-04-03 |
 | Last Updated | 2026-04-03 |
 | Archive Class | SEO-Archive |
@@ -17,35 +17,35 @@
 
 | Version | Date | Change Type | Notes |
 | --- | --- | --- | --- |
-| v1.0 | 2026-04-03 | Initial | 正式归档版本 |
+| v1.0 | 2026-04-03 | Initial | Official Archive Version |
 
-说明：本目录用于归档检索，不定义新规则。
+**Note**: This catalog is for archive search purposes and does not define new rules.
 
-## 1. 归档清单（标准层）
+## 1. Archive List (Standard Layer)
 
-| 文档ID | 层级 | 文件 | 职责 |
+| Document ID | Level | File | Responsibility |
 | --- | --- | --- | --- |
-| SEO-STD-v1.0 | L1 | `standards/SEO-Engineering-Standard-v1.0.md` | 执行标准、通过条件 |
-| SEO-RULE-HB-v1.0 | L2 | `standards/SEO-Rule-Handbook-v1.0.md` | 逐条规则定义 |
-| SEO-REL-CK-v1.0 | L3 | `standards/SEO-Release-Checklist-v1.0.md` | 发布前必查清单 |
-| SEO-FAIL-EX-v1.0 | L4 | `standards/SEO-Failure-Examples-by-PageType-v1.0.md` | 失败与正确样例 |
-| SEO-GLOSSARY-v1.0 | 支撑 | `standards/SEO-Glossary-v1.0.md` | 术语定义与口径统一 |
-| SEO-ARCH-SPEC-v1.0 | 管理 | `standards/SEO-Archive-Spec-v1.0.md` | 归档规范 |
+| SEO-STD-v1.0 | L1 | `standards/SEO-Engineering-Standard-v1.0.md` | Execution standard, success criteria |
+| SEO-RULE-HB-v1.0 | L2 | `standards/SEO-Rule-Handbook-v1.0.md` | Detailed rule definitions |
+| SEO-REL-CK-v1.0 | L3 | `standards/SEO-Release-Checklist-v1.0.md` | Pre-release checklist |
+| SEO-FAIL-EX-v1.0 | L4 | `standards/SEO-Failure-Examples-by-PageType-v1.0.md` | Failure and correct examples |
+| SEO-GLOSSARY-v1.0 | Support | `standards/SEO-Glossary-v1.0.md` | Glossary definitions and unified terminology |
+| SEO-ARCH-SPEC-v1.0 | Management | `standards/SEO-Archive-Spec-v1.0.md` | Archive specification |
 
-## 2. 归档清单（规则映射层）
+## 2. Archive List (Rule Mapping Layer)
 
-| 文档ID | 层级 | 文件 | 职责 |
+| Document ID | Level | File | Responsibility |
 | --- | --- | --- | --- |
-| SEO-RULEMAP-YAML-v1.0 | L5 | `rulemaps/v1.0/SEO-Rule-Map-v1.0.yaml` | 机器可读规则定义（YAML） |
-| SEO-RULEMAP-JSON-v1.0 | L5 | `rulemaps/v1.0/SEO-Rule-Map-v1.0.json` | 机器可读规则定义（JSON，单一真源） |
+| SEO-RULEMAP-YAML-v1.0 | L5 | `rulemaps/v1.0/SEO-Rule-Map-v1.0.yaml` | Machine-readable rule definitions (YAML) |
+| SEO-RULEMAP-JSON-v1.0 | L5 | `rulemaps/v1.0/SEO-Rule-Map-v1.0.json` | Machine-readable rule definitions (JSON, Single Source of Truth) |
 
-## 3. 当前默认执行版本
+## 3. Current Default Execution Version
 
-- 标准：`v1.0`
-- 规则映射：`v1.0`
-- 通过门槛：`P0=0` 且 `passRate>=99.5%`
+- Standard: `v1.0`
+- Rule Mapping: `v1.0`
+- Pass Threshold: `P0=0` and `passRate>=99.5%`
 
-## 4. 读取顺序（归档建议）
+## 4. Reading Order (Archive Recommendation)
 
 1. `SEO-Archive-Spec-v1.0.md`
 2. `SEO-Engineering-Standard-v1.0.md`

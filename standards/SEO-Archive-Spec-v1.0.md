@@ -1,4 +1,4 @@
-# SEO 文档归档规范 v1.0
+# SEO Document Archive Specification v1.0
 
 ## Document Control
 
@@ -6,7 +6,7 @@
 | --- | --- |
 | Document ID | SEO-ARCH-SPEC-v1.0 |
 | Version | v1.0 |
-| Status | 正式版 |
+| Status | Official Version |
 | Effective Date | 2026-04-03 |
 | Last Updated | 2026-04-03 |
 | Archive Class | SEO-Archive |
@@ -17,27 +17,27 @@
 
 | Version | Date | Change Type | Notes |
 | --- | --- | --- | --- |
-| v1.0 | 2026-04-03 | Initial | 正式归档版本 |
+| v1.0 | 2026-04-03 | Initial | Official Archive Version |
 
-用途：定义 SEO 基建文档的归档结构、优先级与版本冻结规则。
+**Purpose**: Defines the archive structure, priorities, and version freezing rules for SEO infrastructure documentation.
 
-## 1. 归档目标
+## 1. Archive Objectives
 
-- 保证同一版本的标准、规则、示例、清单可追溯且一致。
-- 保证任何读取者在不依赖上下文的情况下可复现同一规则口径。
-- 保证历史版本可并存，且不污染当前默认版本。
+- Ensure that standards, rules, examples, and checklists for the same version are traceable and consistent.
+- Ensure that any reader can reproduce the same rule standard without relying on additional context.
+- Ensure that historical versions can coexist without contaminating the current default version.
 
-## 2. 归档层级（权威顺序）
+## 2. Archive Hierarchy (Order of Authority)
 
-1. L1：执行标准（标准约束与通过条件）
-2. L2：规则手册（逐条规则定义）
-3. L3：发布清单（发布前快速核对）
-4. L4：失败示例库（错误与正确样例）
-5. L5：机器规则映射（YAML/JSON）
+1. **L1: Execution Standard** (Standard Constraints and Success Criteria)
+2. **L2: Rule Handbook** (Detailed Rule Definitions)
+3. **L3: Release Checklist** (Pre-release Quick Check)
+4. **L4: Failure Example Library** (Failure and Correct Examples)
+5. **L5: Machine Rule Mapping** (YAML/JSON)
 
-规则冲突时，按层级优先级处理：`L1 > L2 > L3 > L4 > L5`。
+In case of rule conflicts, handle according to hierarchy priority: `L1 > L2 > L3 > L4 > L5`.
 
-## 3. v1.0 归档最小集合（必须齐全）
+## 3. v1.0 Minimum Archive Set (Must Be Complete)
 
 - `standards/SEO-Engineering-Standard-v1.0.md`
 - `standards/SEO-Rule-Handbook-v1.0.md`
@@ -47,28 +47,28 @@
 - `rulemaps/v1.0/SEO-Rule-Map-v1.0.yaml`
 - `rulemaps/v1.0/SEO-Rule-Map-v1.0.json`
 
-## 4. 命名与版本规则
+## 4. Naming & Versioning Rules
 
-- 文件名必须包含版本号后缀（如 `-v1.0`）。
-- 标准文档与规则映射版本号必须一致。
-- 仅一个默认版本可作为当前执行版本；旧版本只读归档。
+- Filenames must include the version number suffix (e.g., `-v1.0`).
+- Version numbers for standard documents and rule mappings must be identical.
+- Only one default version can serve as the current execution version; older versions are read-only archives.
 
-## 5. 版本冻结规则
+## 5. Version Freezing Rules
 
-- 一旦对外宣贯为“正式版”，该版本视为冻结。
-- 冻结后仅允许两类修改：
-- 明确的勘误（错字、错误链接、格式错误）
-- 不改变语义的表述优化
-- 任何规则语义变化必须创建新版本（如 `v1.4`）。
+- Once announced externally as an "Official Version," that version is considered frozen.
+- After freezing, only two types of modifications are allowed:
+  - Explicit errata (typos, broken links, formatting errors).
+  - Expression optimizations that do not change semantics.
+- Any change in rule semantics must result in a new version (e.g., `v1.1`).
 
-## 6. 归档一致性检查项
+## 6. Archive Consistency Checklist
 
-- 规则 ID 在 L1/L2/L5 全量一致。
-- 严重级别与 blocking 在 L1/L2/L5 一致。
-- 发布门槛（`P0`、`passRate`）在 L1/L3 一致。
-- `pageType -> schema` 映射在 L1/L2/L4 一致。
+- Rule IDs are fully consistent across L1/L2/L5.
+- Severity levels and blocking status are consistent across L1/L2/L5.
+- Release thresholds (`P0`, `passRate`) are consistent across L1/L3.
+- `pageType -> schema` mappings are consistent across L1/L2/L4.
 
-## 7. 归档入口
+## 7. Archive Entry Points
 
-- 归档目录：`standards/SEO-Archive-Catalog-v1.0.md`
-- 标准正文：`standards/SEO-Engineering-Standard-v1.0.md`
+- Archive Catalog: `standards/SEO-Archive-Catalog-v1.0.md`
+- Standard Body: `standards/SEO-Engineering-Standard-v1.0.md`

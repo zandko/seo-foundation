@@ -21,7 +21,7 @@ export function renderCommandsSection(context: ActionPlanContext): Content[] {
   const ruleCommands = flatMap(topRuleIds, ruleId => verifyCommandsByRule(ruleId))
   const commands = uniq([...BASELINE_COMMANDS, ...ruleCommands])
   return [
-    createHeading(2, '执行命令（直接复制）'),
+    createHeading(2, 'Execution Commands (Copy Directly)'),
     createBulletList(commands.map(command => `\`${command}\``)),
   ]
 }

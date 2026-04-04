@@ -6,37 +6,37 @@ export const HOST_RULES: readonly HostRuleDefinition[] = [
     ruleId: 'SEO-HOST-001',
     severity: 'P1',
     when: check => !check.robots.ok,
-    message: () => 'robots.txt 不可访问',
+    message: () => 'robots.txt is inaccessible',
   },
   {
     ruleId: 'SEO-HOST-002',
     severity: 'P1',
     when: check => !check.sitemap.ok,
-    message: () => 'sitemap 不可访问',
+    message: () => 'sitemap is inaccessible',
   },
   {
     ruleId: 'SEO-HOST-003',
     severity: 'P0',
     when: check => check.robots.hasGlobalDisallow,
-    message: () => 'robots.txt 存在全站 Disallow: /',
+    message: () => 'robots.txt contains site-wide Disallow: /',
   },
   {
     ruleId: 'SEO-HOST-004',
     severity: 'P1',
     when: check => check.robots.blocksStatic,
-    message: () => 'robots.txt 可能屏蔽静态资源',
+    message: () => 'robots.txt might block static resources',
   },
   {
     ruleId: 'SEO-HOST-005',
     severity: 'P1',
     when: check => check.sitemap.ok && !check.sitemap.isXml,
-    message: () => 'sitemap 不是合法 XML',
+    message: () => 'sitemap is not valid XML',
   },
   {
     ruleId: 'SEO-HOST-006',
     severity: 'P1',
     when: check => check.sitemap.ok && check.sitemap.coverageRatio < HOST_SITEMAP_MIN_COVERAGE_RATIO,
-    message: check => `sitemap 覆盖率偏低: ${(check.sitemap.coverageRatio * 100).toFixed(2)}%`,
+    message: check => `Low sitemap coverage: ${(check.sitemap.coverageRatio * 100).toFixed(2)}%`,
   },
 ]
 

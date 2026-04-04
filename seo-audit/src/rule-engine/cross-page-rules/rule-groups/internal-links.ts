@@ -12,7 +12,7 @@ export function collectInternalLinkViolations(context: CrossPageRuleContext): Vi
       if (!target)
         continue
       if (target.statusCode >= 400 || target.statusCode === 0)
-        violations.push(createCrossPageViolation('SEO-CONTENT-007', `内部链接目标异常: ${link}`, page))
+        violations.push(createCrossPageViolation('SEO-CONTENT-007', `Anomalous internal link target: ${link}`, page))
     }
   }
 

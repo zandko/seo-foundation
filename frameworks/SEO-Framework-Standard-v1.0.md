@@ -1,17 +1,17 @@
 # SEO Framework Standard v1.0
 
-## 1. 范围
+## 1. Scope
 
-仅适用于：
-- Nuxt（2/3/4）
-- Next.js（12/13/14+）
+**Applies only to**:
+- Nuxt (2/3/4)
+- Next.js (12/13/14+)
 - Egg
 
-目标：三框架统一 SEO 产物，不统一框架语法。
+**Goal**: Unified SEO output across three frameworks without unifying framework syntax.
 
-## 2. 统一输入契约（必须）
+## 2. Unified Input Contract (Mandatory)
 
-每个页面在进入 SEO 逻辑前，必须具备以下字段：
+Every page must have the following fields before entering SEO logic:
 - `url`
 - `pageType`
 - `indexable`
@@ -21,46 +21,46 @@
 - `robots`
 - `schema`
 
-## 3. 统一输出目标（必须）
+## 3. Unified Output Goal (Mandatory)
 
-页面最终 HTML/head 必须体现：
+The final HTML/head of the page must reflect:
 - `<title>`
 - `meta[name="description"]`
 - `link[rel="canonical"]`
 - `meta[name="robots"]`
-- `script[type="application/ld+json"]`（按规则需要时）
+- `script[type="application/ld+json"]` (when required by rules)
 
-## 4. 标准化落点
+## 4. Standardized Integration Points
 
 ### Nuxt
-- 统一落在 composable（如 `usePageSeo`）
-- 页面只传入业务数据，不拼 SEO 规则
-- 版本差异参考 `frameworks/nuxt/examples/v2|v3|v4`
+- Standardized implementation in a composable (e.g., `usePageSeo`).
+- Pages pass only business data and do not include SEO rule logic.
+- Reference version differences: `frameworks/nuxt/examples/v2|v3|v4`.
 
 ### Next.js
-- 统一落在 SEO 构造函数 + `generateMetadata`
-- 页面只消费构造结果
-- 版本差异参考 `frameworks/nextjs/examples/v12|v13|v14`
+- Standardized implementation in an SEO constructor + `generateMetadata`.
+- Pages consume only the construction results.
+- Reference version differences: `frameworks/nextjs/examples/v12|v13|v14`.
 
 ### Egg
-- 统一落在 `helper.renderSeo(input)`
-- 模板只渲染 helper 结果
-- 推荐示例：`frameworks/egg/examples/v2/shared/seo-helper.example.js`
+- Standardized implementation in `helper.renderSeo(input)`.
+- Templates only render the results from the helper.
+- Recommended example: `frameworks/egg/examples/v2/shared/seo-helper.example.js`.
 
-## 5. 差异边界
+## 5. Boundary of Differences
 
-允许差异：
-- API 名称和函数签名
-- head 写法与模板语法
+**Allowed Differences**:
+- API names and function signatures.
+- Head syntax and template syntax.
 
-禁止差异：
-- 字段口径变化
-- 规则判定口径变化
-- 页面自行绕过统一 helper/composable
+**Prohibited Differences**:
+- Changes in field definitions.
+- Changes in rule evaluation criteria.
+- Pages bypassing the unified helper/composable.
 
-## 6. 发布口径（统一）
+## 6. Release Criteria (Unified)
 
 - `P0 = 0`
 - `passRate >= 99.5%`
 
-不采用豁免机制，统一按规则修复后发布。
+No waiver mechanism is adopted; releases must follow rule-based remediation.

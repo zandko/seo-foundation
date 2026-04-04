@@ -1,35 +1,31 @@
-# Nuxt 接入模块
+# Nuxt Integration Module
 
-统一标准基线：`frameworks/SEO-Framework-Standard-v1.0.md`
+**Unified Standard Baseline**: `frameworks/SEO-Framework-Standard-v1.0.md`
 
-## 适用版本
+## Supported Versions
+- Nuxt 2 (pages + `head()`)
+- Nuxt 3 (`useSeoMeta` / `useHead`)
+- Nuxt 4 (Composition API continuation, recommended unified composable)
 
-- Nuxt 2（pages + `head()`）
-- Nuxt 3（`useSeoMeta` / `useHead`）
-- Nuxt 4（组合式 API 延续，建议统一 composable）
+## Standardized Integration Points
+- Rules are encapsulated within a unified composable like `usePageSeo` or a helper.
+- Page layers pass only business fields and do not include SEO rule logic.
+- Must eventually output unified fields: `url/pageType/indexable/title/description/canonical/robots/schema`.
+- For Nuxt 3/4, prefer `useServerSeoMeta` + `useHead`.
 
-## 标准化落点
+## Version Examples
+- Nuxt 2: `examples/v2/shared/seoHead.example.js`
+- Nuxt 3: `examples/v3/shared/usePageSeo.example.ts`
+- Nuxt 4: `examples/v4/shared/usePageSeo.example.ts`
 
-- 统一在 `usePageSeo` 这类 composable 或 helper 内聚规则
-- 页面层只传业务字段，不拼 SEO 规则
-- 最终必须输出统一字段：`url/pageType/indexable/title/description/canonical/robots/schema`
-- Nuxt 3/4 建议优先 `useServerSeoMeta` + `useHead`
-
-## 版本示例
-
-- Nuxt 2：`examples/v2/shared/seoHead.example.js`
-- Nuxt 3：`examples/v3/shared/usePageSeo.example.ts`
-- Nuxt 4：`examples/v4/shared/usePageSeo.example.ts`
-
-电商页面模板（每个版本均包含）：
+**E-commerce Page Templates (Included for each version)**:
 - `examples/<version>/pdp/page.example.vue`
 - `examples/<version>/plp/page.example.vue`
 - `examples/<version>/brand/page.example.vue`
 - `examples/<version>/campaign/page.example.vue`
 - `examples/<version>/content/page.example.vue`
 
-## 最小约束
-
-- 索引页（`indexable=true`）不得缺 `title/description/canonical/robots`
-- `canonical` 必须绝对 URL，且不带 `utm_*`/`spm`/`from`
-- 非 `generic` 且可索引页应输出 schema
+## Minimum Constraints
+- Index pages (`indexable=true`) must not miss `title/description/canonical/robots`.
+- `canonical` must be an absolute URL and must not contain `utm_*`/`spm`/`from`.
+- Non-`generic` and indexable pages should output schema.

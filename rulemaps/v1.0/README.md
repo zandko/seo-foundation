@@ -1,28 +1,28 @@
-# Rulemaps v1.0（SEO）
+# Rulemaps v1.0 (SEO)
 
-本目录是 SEO 规则的机器映射与判定口径归档，目标是让规则“可读、可对照、可复用”。
+This directory serves as the archive for SEO rule machine mappings and evaluation criteria. The goal is to make rules "readable, verifiable, and reusable."
 
-## 文件说明
+## File Descriptions
 
-- `SEO-Rule-Map-v1.0.yaml`：规则主映射（含阈值、Rule ID、严重级别、阻断属性、判定口径字段）
-- `SEO-Rule-Map-v1.0.json`：机器消费 JSON（单一真源）
-- `SEO-Page-Input-Schema-v1.0.json`：统一输入契约（JSON Schema）
-- `SEO-Standard-Manifest-v1.0.json`：标准版本、阈值、字段声明
-- `SEO-Rule-Interpretation-v1.0.md`：完整判定口径（触发条件、通过条件、边界说明）
+- `SEO-Rule-Map-v1.0.yaml`: Main rule mapping (includes thresholds, Rule IDs, severity, blocking status, and evaluation criteria fields).
+- `SEO-Rule-Map-v1.0.json`: Machine-consumable JSON (Single Source of Truth).
+- `SEO-Page-Input-Schema-v1.0.json`: Unified Input Contract (JSON Schema).
+- `SEO-Standard-Manifest-v1.0.json`: Standard versions, thresholds, and field declarations.
+- `SEO-Rule-Interpretation-v1.0.md`: Full evaluation criteria (trigger conditions, success criteria, and boundary definitions).
 
-## 使用方式（文档侧）
+## Usage (Documentation)
 
-1. 先读 `SEO-Rule-Map-v1.0.yaml` 看规则总表与阈值
-2. 再读 `SEO-Rule-Interpretation-v1.0.md` 看逐条判定口径
-3. 接入项目时，按 `frameworks/` 里的对应示例目录落地
+1. Read `SEO-Rule-Map-v1.0.yaml` for the general rule table and thresholds.
+2. Read `SEO-Rule-Interpretation-v1.0.md` for detailed evaluation criteria per rule.
+3. When integrating into a project, follow the corresponding example directory in `frameworks/`.
 
-## 单一真源（SSOT）
+## Single Source of Truth (SSOT)
 
-- 机器消费真源：`rulemaps/v1.0/SEO-Rule-Map-v1.0.json`
-- 最新入口：`rulemaps/seo-rule-map.latest.json`
+- Machine-consumable source: `rulemaps/v1.0/SEO-Rule-Map-v1.0.json`.
+- Latest entry point: `rulemaps/seo-rule-map.latest.json`.
 
-## 本版约束
+## Version Constraints
 
-- 仅聚焦 SEO 页面输出质量，不扩展角色、流程、排期管理
-- 统一字段口径：`url pageType indexable title description canonical robots schema`
-- 发布门槛：`P0 = 0` 且 `passRate >= 99.5%`
+- Focuses only on SEO page output quality; does not include role, process, or schedule management.
+- Unified Field Definitions: `url pageType indexable title description canonical robots schema`.
+- Release Thresholds: `P0 = 0` and `passRate >= 99.5%`.

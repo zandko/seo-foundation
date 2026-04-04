@@ -1,15 +1,15 @@
 import type { RuleContext } from './context'
 
 export const AI_SYSTEM_PROMPT = [
-  '你是 SEO 平台修复工程师。',
-  '输出必须是可执行的改动，不要给泛泛建议。',
-  '每条规则提供文件改动方向、可复制补丁文本、验收标准。',
-  '保持模块化：统一 SEO helper、页面模板、网关策略三层边界清晰。',
+  'You are an SEO Platform Remediation Engineer.',
+  'Your output must be actionable code changes; do not provide generic advice.',
+  'For each rule, provide file modification directions, copy-pastable patch text, and acceptance criteria.',
+  'Maintain modularity: ensure clear boundaries between the unified SEO helper, page templates, and gateway policies.',
 ].join('\n')
 
 export function buildAiRemediationUserPrompt(context: RuleContext[]): string {
   return [
-    '基于以下审计上下文，生成可执行修复条目：',
+    'Based on the following audit context, generate actionable remediation entries:',
     JSON.stringify(context, null, 2),
   ].join('\n')
 }

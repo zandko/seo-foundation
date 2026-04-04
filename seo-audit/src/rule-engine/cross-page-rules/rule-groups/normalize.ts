@@ -8,13 +8,13 @@ export function collectNormalizeViolations(context: CrossPageRuleContext): Viola
   for (const item of context.byApexHost.values()) {
     if (item.modes.size < 2)
       continue
-    pushViolationForPages(violations, item.pages, 'SEO-NORMALIZE-002', '同站点存在 www 与非 www 混用')
+    pushViolationForPages(violations, item.pages, 'SEO-NORMALIZE-002', 'Mixing www and non-www versions within the same site')
   }
 
   for (const item of context.byNormalizedWithoutProtocol.values()) {
     if (item.protocols.size < 2)
       continue
-    pushViolationForPages(violations, item.pages, 'SEO-NORMALIZE-003', '同一路径存在 http 与 https 混用')
+    pushViolationForPages(violations, item.pages, 'SEO-NORMALIZE-003', 'Mixing HTTP and HTTPS protocols for the same path')
   }
 
   return violations

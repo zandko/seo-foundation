@@ -8,7 +8,7 @@ const CANONICAL_SNIPPET = [
   '  return `${url.protocol}//${url.host}${path}`',
   '}',
   '',
-  '// 页面层只消费，不再自行拼 canonical',
+  '// Consume at the page layer; do not concatenate canonical manually.',
   'const canonical = buildCanonical(finalUrl)',
 ].join('\n')
 
@@ -75,7 +75,7 @@ const CONTENT_SNIPPET = [
   '  return `<h1>${title}</h1>`',
   '}',
   '',
-  '// 页面模板中仅调用一次 renderMainTitle',
+  '// Call renderMainTitle exactly once in the page template.',
 ].join('\n')
 
 const INDEX_SNIPPET = [
@@ -83,7 +83,7 @@ const INDEX_SNIPPET = [
   "  return indexable ? 'index,follow,max-image-preview:large' : 'noindex,nofollow'",
   '}',
   '',
-  '// 同步响应头',
+  '// Synchronize response headers.',
   '// X-Robots-Tag: index,follow',
 ].join('\n')
 
@@ -91,7 +91,7 @@ const CWV_SNIPPET = [
   '<script src="/vendor.js" defer></script>',
   '<script type="module" src="/app.js"></script>',
   '',
-  '// 移除 head 中同步阻塞脚本',
+  '// Remove synchronous blocking scripts from the head.',
 ].join('\n')
 
 export const SNIPPET_BY_PROFILE: Readonly<Record<SnippetProfile, string>> = {

@@ -1,4 +1,4 @@
-# SEO 规则失败示例库 v1.0（按页面类型）
+# SEO Rule Failure Example Library v1.0 (by Page Type)
 
 ## Document Control
 
@@ -6,32 +6,32 @@
 | --- | --- |
 | Document ID | SEO-FAIL-EX-v1.0 |
 | Version | v1.0 |
-| Status | 正式版 |
+| Status | Official Version |
 | Effective Date | 2026-04-03 |
 | Last Updated | 2026-04-03 |
 | Archive Class | SEO-Standards |
-| Authority Level | L4（失败示例库） |
+| Authority Level | L4 (Failure Example Library) |
 | Approval Status | Approved for Archive |
 
 ## Revision History
 
 | Version | Date | Change Type | Notes |
 | --- | --- | --- | --- |
-| v1.0 | 2026-04-03 | Initial | 正式归档版本 |
+| v1.0 | 2026-04-03 | Initial | Official Archive Version |
 
-目标：给研发和评审一个“看样例就知道哪里错”的参考库。  
-说明：以下示例聚焦最常见规则失败，字段为最小演示集。
+**Goal**: To provide developers and reviewers with a reference library where "seeing the example reveals the error."  
+**Note**: The following examples focus on the most common rule failures; fields are reduced to the minimum required for demonstration.
 
-## 示例适用边界
+## Applicability of Examples
 
-- 本文档示例用于规则理解与评审对齐，不等价于全部业务场景。
-- 若示例与执行标准/规则手册冲突，以执行标准和规则手册为准。
-- 示例中的文案和 URL 为演示数据，生产环境需替换为真实业务值。
-- 示例 JSON 仅展示与规则相关字段，业务扩展字段可按项目自行增加。
+- These examples are for rule understanding and review alignment; they are not exhaustive of all business scenarios.
+- If an example conflicts with the Execution Standard or Rule Handbook, the Execution Standard and Rule Handbook take precedence.
+- Copy and URLs in the examples are demonstration data; real business values should be used in production.
+- JSON examples only show fields relevant to the rule; project-specific business extension fields can be added as needed.
 
-## 1. `pdp`（商品详情页）
+## 1. `pdp` (Product Detail Page)
 
-### 错误示例 A：canonical 非绝对 URL（`SEO-CANONICAL-001`）
+### Failure Example A: canonical is not an absolute URL (`SEO-CANONICAL-001`)
 
 ```json
 {
@@ -46,7 +46,7 @@
 }
 ```
 
-### 错误示例 B：schema 缺 `@type`（`SEO-SCHEMA-002`）
+### Failure Example B: schema is missing `@type` (`SEO-SCHEMA-002`)
 
 ```json
 {
@@ -61,7 +61,7 @@
 }
 ```
 
-### 正确示例
+### Correct Example
 
 ```json
 {
@@ -76,9 +76,9 @@
 }
 ```
 
-## 2. `plp`（列表页）
+## 2. `plp` (Listing Page)
 
-### 错误示例 A：索引页 description 为空（`SEO-CONTRACT-003`）
+### Failure Example A: description is empty on indexable page (`SEO-CONTRACT-003`)
 
 ```json
 {
@@ -92,7 +92,7 @@
 }
 ```
 
-### 错误示例 B：缺少 `BreadcrumbList`（`SEO-SCHEMA-005`）
+### Failure Example B: Missing `BreadcrumbList` (`SEO-SCHEMA-005`)
 
 ```json
 {
@@ -107,7 +107,7 @@
 }
 ```
 
-### 正确示例
+### Correct Example
 
 ```json
 {
@@ -125,9 +125,9 @@
 }
 ```
 
-## 3. `brand`（品牌页）
+## 3. `brand` (Brand Page)
 
-### 错误示例：`@context` 非 `https://schema.org`（`SEO-SCHEMA-004`）
+### Failure Example: `@context` is not `https://schema.org` (`SEO-SCHEMA-004`)
 
 ```json
 {
@@ -145,7 +145,7 @@
 }
 ```
 
-### 正确示例
+### Correct Example
 
 ```json
 {
@@ -163,9 +163,9 @@
 }
 ```
 
-## 4. `campaign`（活动页）
+## 4. `campaign` (Campaign Page)
 
-### 错误示例：canonical 带追踪参数（`SEO-CANONICAL-002`）
+### Failure Example: canonical contains tracking parameters (`SEO-CANONICAL-002`)
 
 ```json
 {
@@ -180,7 +180,7 @@
 }
 ```
 
-### 正确示例
+### Correct Example
 
 ```json
 {
@@ -195,9 +195,9 @@
 }
 ```
 
-## 5. `content`（内容页）
+## 5. `content` (Content Page)
 
-### 错误示例：缺 `BlogPosting`（`SEO-SCHEMA-005`）
+### Failure Example: Missing `BlogPosting` (`SEO-SCHEMA-005`)
 
 ```json
 {
@@ -215,7 +215,7 @@
 }
 ```
 
-### 正确示例
+### Correct Example
 
 ```json
 {
@@ -234,9 +234,9 @@
 }
 ```
 
-## 6. `generic`（功能页）
+## 6. `generic` (Generic Page)
 
-### 错误示例：robots 冲突（`SEO-CONTRACT-004`）
+### Failure Example: robots conflict (`SEO-CONTRACT-004`)
 
 ```json
 {
@@ -250,7 +250,7 @@
 }
 ```
 
-### 正确示例
+### Correct Example
 
 ```json
 {
@@ -264,9 +264,9 @@
 }
 ```
 
-## 7. 渲染与模板接入类（跨页面类型）
+## 7. Rendering and Template Integration (Cross-Page Type)
 
-### 错误示例 A：仅 CSR 注入 SEO 关键标签（`SEO-RENDER-001`）
+### Failure Example A: CSR-only injection of critical SEO tags (`SEO-RENDER-001`)
 
 ```json
 {
@@ -281,7 +281,7 @@
 }
 ```
 
-### 正确示例
+### Correct Example
 
 ```json
 {
