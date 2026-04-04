@@ -19,6 +19,17 @@ export function toRouteTemplate(routePath: string): ParsedRouteTemplate | null {
   if (!normalized)
     return null
 
+  // If already contains template placeholders like {id}, extract keys directly
+  if (normalized.includes('{') && normalized.includes('}')) {
+    const keys: string[] = []
+    const matches = normalized.matchAll(/\{([^}]+)\}/g)
+    for (const match of matches) {
+      if (match[1])
+        keys.push(match[1])
+    }
+    return { template: normalized, keys }
+  }
+
   try {
     const tokenData = parse(normalized)
     let output = ''

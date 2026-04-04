@@ -6,7 +6,10 @@ export function nuxtRoutePathFromFile(pagesRoot: string, filePath: string): stri
   const rel = toRelativeUnixPath(pagesRoot, filePath)
   if (!PAGE_FILE_REG.test(rel))
     return ''
-  if (rel.includes('/_'))
+
+  // Ignore directories starting with underscore (Nuxt convention for non-pages)
+  // but allow files starting with underscore (Nuxt 2 convention for dynamic routes)
+  if (rel.split('/').slice(0, -1).some(segment => segment.startsWith('_')))
     return ''
 
   let noExt = rel.replace(PAGE_FILE_REG, '')

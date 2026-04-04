@@ -1,8 +1,13 @@
 import path from 'node:path'
-import traverse, { type NodePath, type Visitor } from '@babel/traverse'
+import _traverse, { type NodePath, type Visitor } from '@babel/traverse'
 import * as t from '@babel/types'
 import { collectExistingDirectories, findFirstExistingPath, readTextFile } from '../../shared/fs'
 import { parseSourceAst, staticNodeText } from './ast'
+
+// Fix ESM/CJS interop for @babel/traverse
+const traverse = (typeof (_traverse as any).default === 'function'
+  ? (_traverse as any).default
+  : _traverse) as typeof _traverse
 
 export interface NuxtConfigHints {
   srcDir: string
