@@ -2,3 +2,4 @@ node_modules/
 .outputs/
 .tmp/
 .DS_Store
+seo-audit/dist/

@@ -1,3 +1,0 @@
-# One URL per line
-https://example.com/
-https://example.com/product/demo

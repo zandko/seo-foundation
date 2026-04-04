@@ -88,7 +88,7 @@
 ## 6. 执行要求
 
 统一校验：
-- 使用 `pnpm check`
+- 使用 `pnpm seo:audit`
 - 规则版本使用 `rulemaps/seo-rule-map.latest.json`
 
 通过条件（MUST 同时满足）：
@@ -102,7 +102,7 @@ LLM MUST 用于：
 - 新页面 meta/schema 草稿生成（需人工确认）
 
 LLM MUST NOT 用于：
-- 跳过 `check` 直接判定通过
+- 跳过 `audit` 直接判定通过
 - 编造业务事实
 - 替代人工验收
 

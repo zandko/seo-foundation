@@ -5,8 +5,8 @@
 变更摘要：
 - 固定为单一最新版本：`SEO-Engineering-Standard-v1.0.md`
 - 固定规则映射：`rulemaps/v1.0/SEO-Rule-Map-v1.0.yaml` + `rulemaps/seo-rule-map.latest.json`
-- 统一执行入口：`tooling/seo-audit/`（`scan/build/check`）
-- 输出统一归档：`.outputs/<project>/routes.json|urls.txt|check-report.json|check-actions.md`
+- 统一执行入口：`seo-audit/`（`discover/generate/audit`）
+- 输出统一归档：`.outputs/<project>/routes.json|urls.txt|audit-report.json|action-plan.md`
 - 增强规则维度：index/canonical/schema/social/content/media/i18n
 - 新增评分字段：`summary.scores`
 - 新增结构化与参数页策略规则：`SEO-SCHEMA-008/009`、`SEO-INDEX-005`、`SEO-CANONICAL-006`

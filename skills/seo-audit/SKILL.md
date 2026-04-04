@@ -18,19 +18,19 @@ Automate the SEO Audit CLI to identify violations and accessibility issues in a 
 
 Follow the staged process to ensure dynamic routes are properly handled:
 
-### 1. Scan (Source Code Analysis)
+### 1. Discover (Source Code Analysis)
 - **Action**: Discover potential routes from source code.
-- **Command**: `node scripts/run-seo-cli.cjs scan [projectPath] [origin]`
+- **Command**: `node scripts/run-seo-cli.cjs discover [projectPath] [origin]`
 - **Next Step**: Review `.outputs/routes.json` with the developer before proceeding.
 
-### 2. Build (URL Generation)
+### 2. Generate (URL Generation)
 - **Action**: Convert refined routes into a flat list of URLs.
-- **Command**: `node scripts/run-seo-cli.cjs build [projectPath] [origin]`
+- **Command**: `node scripts/run-seo-cli.cjs generate [projectPath] [origin]`
 
-### 3. Check (Auditing & Reporting)
+### 3. Audit (Auditing & Reporting)
 - **Action**: Audit the generated URLs and present findings.
-- **Command**: `node scripts/run-seo-cli.cjs check [projectPath|URL] [origin]`
-- **Output**: Present all violations from `.outputs/check-actions.md`.
+- **Command**: `node scripts/run-seo-cli.cjs audit [projectPath|URL] [origin]`
+- **Output**: Present all violations from `.outputs/action-plan.md`.
 
 ## Contextual References
 

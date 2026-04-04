@@ -3,11 +3,12 @@
   "private": true,
   "version": "1.0.0",
   "workspaces": [
-    "tooling/*"
+    "seo-audit"
   ],
   "scripts": {
-    "check": "node tooling/seo-audit/bin/check.mjs",
-    "build": "node tooling/seo-audit/bin/build.mjs",
-    "scan": "node tooling/seo-audit/bin/scan.mjs"
+    "seo:bundle": "pnpm -C seo-audit bundle",
+    "seo:audit": "node seo-audit/dist/audit.js",
+    "seo:generate": "node seo-audit/dist/generate.js",
+    "seo:discover": "node seo-audit/dist/discover.js"
   }
 }

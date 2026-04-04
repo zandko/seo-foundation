@@ -13,7 +13,7 @@
 - `standards/`：SEO 工程标准（仅 v1.0）
 - `rulemaps/v1.0/`：机器可读规则映射（YAML/JSON）
 - `frameworks/`：实现参考说明与示例
-- `tooling/seo-audit/`：URL-first SEO 审计工具（scan/build/check）
+- `seo-audit/`：URL-first SEO 审计工具（discover/generate/audit）
 
 ## 架构边界
 
@@ -29,15 +29,15 @@
 - 职责：提供可复用实现示例并映射到统一 SEO 输入契约
 - 禁止：重写规则定义
 
-4. `tooling/seo-audit/`（执行层）
-- 职责：执行 `scan/build/check` 并输出结构化结果
+4. `seo-audit/`（执行层）
+- 职责：执行 `discover/generate/audit` 并输出结构化结果
 - 禁止：耦合具体项目业务实现
 
 ## 核心数据流
 
-1. `scan`：扫描项目路由，生成 `routes.json`
-2. `build`：展开路由参数，生成 `urls.txt`
-3. `check`：抓取页面并按规则输出 `check-report.json + check-actions.md`
+1. `discover`：扫描项目路由，生成 `routes.json`
+2. `generate`：展开路由参数，生成 `urls.txt`
+3. `audit`：抓取页面并按规则输出 `audit-report.json + action-plan.md`
 
 ## 最小输入契约
 
@@ -61,15 +61,15 @@
 7. 阅读 `standards/SEO-Failure-Examples-by-PageType-v1.0.md`（按页面类型对照修复）
 8. 阅读 `rulemaps/v1.0/README.md` 与 `rulemaps/v1.0/SEO-Rule-Interpretation-v1.0.md`（规则判定口径）
 9. 先看 `frameworks/README.md`，再按对应目录阅读 `frameworks/<stack>/README.md`
-10. 如需 URL-first（一条命令），执行 `pnpm check -- --routes <routes.json> --origin <domain>`（默认归档到 `.outputs/`）
-11. 如需拆成两步，可先执行 `pnpm build -- --routes <routes.json> --origin <domain>`
-12. 再执行 `pnpm check -- --urls .outputs/<project>/urls.txt`
-13. 详细参数与示例见 `tooling/seo-audit/README.md`
+10. 如需 URL-first（一条命令），执行 `pnpm seo:audit --routes <routes.json> --origin <domain>`（默认归档到 `.outputs/`）
+11. 如需拆成两步，可先执行 `pnpm seo:generate --routes <routes.json> --origin <domain>`
+12. 再执行 `pnpm seo:audit --urls .outputs/<project>/urls.txt`
+13. 详细参数与示例见 `seo-audit/README.md`
 
 ## 快速命令
 
 ```bash
-pnpm check -- --routes tooling/seo-audit/examples/routes.sample.json \
+pnpm seo:audit --routes seo-audit/examples/routes.sample.json \
   --origin https://www.your-domain.com
 ```
 
@@ -81,6 +81,6 @@ pnpm check -- --routes tooling/seo-audit/examples/routes.sample.json \
 
 ## 工具入口（初版）
 
-- URL-first 审计器：`tooling/seo-audit`
+- URL-first 审计器：`seo-audit`
 
-推荐从 `tooling/seo-audit/examples/` 复制一份配置作为项目起点。
+推荐从 `seo-audit/examples/` 复制一份配置作为项目起点。

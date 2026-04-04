@@ -13,53 +13,53 @@ function run(command) {
 }
 
 const args = process.argv.slice(2);
-const command = args[0] || 'help'; 
+const command = args[0] || 'help';
 const projectRoot = args[1] || process.cwd();
 const origin = args[2] || 'http://localhost:3000';
 
-const auditDir = path.join(process.cwd(), 'tooling/seo-audit');
+const auditDir = path.join(process.cwd(), 'seo-audit');
 const pnpm = 'pnpm';
 
 const routesPath = path.join(process.cwd(), '.outputs/routes.json');
 const urlsPath = path.join(process.cwd(), '.outputs/urls.txt');
-const actionsPath = path.join(process.cwd(), '.outputs/check-actions.md');
+const actionsPath = path.join(process.cwd(), '.outputs/action-plan.md');
 
-if (command === 'scan') {
-    console.log(`\n--- [Stage 1/3] Scan: Analyzing Source Code ---`);
-    run(`cd ${auditDir} && ${pnpm} scan -- --project-root ${projectRoot} --origin ${origin}`);
-    console.log(`\n✅ Scan complete. Please review the routes in: ${routesPath}`);
+if (command === 'discover') {
+    console.log(`\n--- [Stage 1/3] Discover: Analyzing Source Code ---`);
+    run(`cd ${auditDir} && ${pnpm} run run:discover -- --project-root ${projectRoot} --origin ${origin}`);
+    console.log(`\n✅ Discover complete. Please review the routes in: ${routesPath}`);
     console.log(`👉 IMPORTANT: You can manually edit routes.json to include specific IDs or exclude paths.`);
-    console.log(`👉 Next step: Run 'build' when you are ready to generate URLs.`);
+    console.log(`👉 Next step: Run 'generate' when you are ready to generate URLs.`);
 }
 
-else if (command === 'build') {
-    console.log(`\n--- [Stage 2/3] Build: Generating URL List ---`);
+else if (command === 'generate') {
+    console.log(`\n--- [Stage 2/3] Generate: Building URL List ---`);
     if (fs.existsSync(routesPath)) {
-        run(`cd ${auditDir} && ${pnpm} build -- --routes ${routesPath} --origin ${origin}`);
-        console.log(`\n✅ URL list built: ${urlsPath}`);
-        console.log(`👉 Next step: Run 'check' to start auditing these URLs.`);
+        run(`cd ${auditDir} && ${pnpm} run run:generate -- --routes ${routesPath} --origin ${origin}`);
+        console.log(`\n✅ URL list generated: ${urlsPath}`);
+        console.log(`👉 Next step: Run 'audit' to start auditing these URLs.`);
     } else {
-        console.error(`❌ Error: routes.json not found. Please run 'scan' first.`);
+        console.error(`❌ Error: routes.json not found. Please run 'discover' first.`);
     }
 }
 
-else if (command === 'check') {
-    console.log(`\n--- [Stage 3/3] Check: Auditing URLs ---`);
+else if (command === 'audit') {
+    console.log(`\n--- [Stage 3/3] Audit: Auditing URLs ---`);
     const isUrlMode = projectRoot.startsWith('http');
-    let checkCmd = `cd ${auditDir} && ${pnpm} check --origin ${origin}`;
+    let auditCmd = `cd ${auditDir} && ${pnpm} run run:audit -- --origin ${origin}`;
     
     if (isUrlMode) {
-        checkCmd += ` --urls ${projectRoot}`;
+        auditCmd += ` --urls ${projectRoot}`;
     } else if (fs.existsSync(urlsPath)) {
-        checkCmd += ` --urls ${urlsPath}`;
+        auditCmd += ` --urls ${urlsPath}`;
     } else if (fs.existsSync(routesPath)) {
-        checkCmd += ` --routes ${routesPath}`;
+        auditCmd += ` --routes ${routesPath}`;
     } else {
-        console.error(`❌ Error: No URLs or routes found to check. Run 'scan' and 'build' first, or provide a URL.`);
+        console.error(`❌ Error: No URLs or routes found to audit. Run 'discover' and 'generate' first, or provide a URL.`);
         process.exit(1);
     }
     
-    run(checkCmd);
+    run(auditCmd);
     
     // Output the actions markdown for the LLM to read
     if (fs.existsSync(actionsPath)) {
@@ -67,15 +67,15 @@ else if (command === 'check') {
         const actionsContent = fs.readFileSync(actionsPath, 'utf8');
         console.log(actionsContent);
     } else {
-        console.log(`\n✅ Audit complete, but check-actions.md was not generated.`);
+        console.log(`\n✅ Audit complete, but action-plan.md was not generated.`);
     }
 }
 
 else {
     console.log(`
 Usage:
-  node run-seo-cli.cjs scan [projectRoot] [origin]  - Scan source code for routes.
-  node run-seo-cli.cjs build [projectRoot] [origin] - Build URL list from routes.json.
-  node run-seo-cli.cjs check [URL|projectRoot] [origin] - Audit URLs and report fixes.
+  node run-seo-cli.cjs discover [projectRoot] [origin] - Discover source routes.
+  node run-seo-cli.cjs generate [projectRoot] [origin] - Generate URL list from routes.json.
+  node run-seo-cli.cjs audit [URL|projectRoot] [origin] - Audit URLs and report fixes.
     `);
 }
