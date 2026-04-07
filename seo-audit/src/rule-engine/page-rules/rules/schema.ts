@@ -72,10 +72,5 @@ export const schemaRules: PageRule = (context) => {
   if (context.page.microdataMissingTypeCount > 0)
     violations.push(createPageViolation(context, 'SEO-SCHEMA-008', 'P1', 'Microdata has itemscope but is missing itemtype'))
 
-  const jsonldTypes = collectSchemaTypeList(context.page.jsonldTypes, { lowercase: true })
-  const microdataTypes = collectSchemaTypeList(context.page.microdataTypes, { lowercase: true })
-  if (!hasSchemaTypeOverlap(jsonldTypes, microdataTypes))
-    violations.push(createPageViolation(context, 'SEO-SCHEMA-009', 'P1', 'Inconsistent type signals between JSON-LD and microdata'))
-
   return violations
 }

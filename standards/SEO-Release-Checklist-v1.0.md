@@ -78,7 +78,6 @@
 - The page should have one and only one H1.
 - Missing image alt ratio should be `<= 20%`.
 - Missing image dimensions ratio should be `<= 50%`.
-- If both JSON-LD and microdata are output on the same page, type semantics should remain consistent.
 - Response time should be `<= 1200ms` (lab proxy).
 - Head blocking scripts should be 0.
 - Redirection hops should be `<= 2`, and `https -> http` is prohibited.
@@ -116,7 +115,6 @@
 - `SEO-SCHEMA-006`: JSON-LD parse error -> Fix syntax and escaping.
 - `SEO-SCHEMA-007`: Missing core JSON-LD fields -> Complete core fields based on pageType.
 - `SEO-SCHEMA-008`: microdata missing itemtype -> Complete itemscope/itemtype.
-- `SEO-SCHEMA-009`: JSON-LD and microdata type conflict -> Unify structured type mapping.
 - `SEO-SOCIAL-001`: Missing OG -> Unify OG output logic.
 - `SEO-SOCIAL-002`: Missing Twitter card -> Complete card configuration.
 - `SEO-CONTENT-001`: Thin content -> Supplement main content.

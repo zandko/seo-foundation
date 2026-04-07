@@ -32,7 +32,6 @@ export const RULE_FIX: Readonly<Record<string, string>> = {
   'SEO-SCHEMA-006': 'Fix JSON-LD syntax errors to ensure it is parsable.',
   'SEO-SCHEMA-007': 'Supplement missing JSON-LD core fields (name, description, offers, etc.).',
   'SEO-SCHEMA-008': 'Each itemscope in microdata is recommended to declare an itemtype.',
-  'SEO-SCHEMA-009': 'Consistency between JSON-LD and microdata types is recommended.',
   'SEO-SOCIAL-001': 'Supplement missing og:title and og:description; unify social sharing snippets.',
   'SEO-SOCIAL-002': 'Supplement missing twitter:card (and title/description if necessary).',
   'SEO-CONTENT-001': 'Supplement main content information volume; avoid thin content pages.',

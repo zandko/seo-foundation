@@ -18,7 +18,6 @@ const RULE_META_REGISTRY: Readonly<Record<string, RuleMeta>> = {
   'SEO-CANONICAL-003': { goal: 'Ensure canonical matches the final URL after normalization.' },
   'SEO-SCHEMA-002': { goal: 'Ensure every schema contains @context and @type.' },
   'SEO-SCHEMA-005': { goal: 'Align schema type with pageType.' },
-  'SEO-SCHEMA-009': { goal: 'Ensure JSON-LD and microdata types are consistent.' },
   'SEO-SOCIAL-001': { goal: 'Supplement missing og:title and og:description.' },
   'SEO-SOCIAL-002': { goal: 'Supplement missing twitter:card.' },
   'SEO-CONTENT-001': { goal: 'Meet the minimum word count threshold for body content.' },

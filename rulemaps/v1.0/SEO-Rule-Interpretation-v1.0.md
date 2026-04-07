@@ -158,13 +158,8 @@ It contains four types of information:
 - **Boundary Definitions**: Missing itemtype reduces structured semantic interpretability.
 - **Common Failure**: Writing only itemscope/itemprop without itemtype.
 
-### SEO-SCHEMA-009
-- **Trigger Condition**: Both JSON-LD and microdata exist on the page.
-- **Success Criteria**: At least one overlapping type signal exists between the two.
-- **Boundary Definitions**: Avoid outputting conflicting structured types on the same page.
-- **Common Failure**: JSON-LD is Product, while microdata is Article.
-
 ### SEO-SOCIAL-001
+
 - **Trigger Condition**: `indexable=true`.
 - **Success Criteria**: `og:title` and `og:description` are non-empty.
 - **Boundary Definitions**: Recommended to sync semantics with page title/description.

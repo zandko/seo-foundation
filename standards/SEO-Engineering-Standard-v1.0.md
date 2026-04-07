@@ -139,7 +139,6 @@ LLM MUST NOT be used for:
 - `SEO-SCHEMA-006`: JSON-LD Must Be Parsable
 - `SEO-SCHEMA-007`: JSON-LD Core Fields Complete
 - `SEO-SCHEMA-008`: microdata itemscope/type Completeness
-- `SEO-SCHEMA-009`: JSON-LD and microdata Type Consistency
 - `SEO-SOCIAL-001`: OG Core Fields Complete
 - `SEO-SOCIAL-002`: Twitter Card Complete
 - `SEO-CONTENT-001`: Page Main Content Lower Limit

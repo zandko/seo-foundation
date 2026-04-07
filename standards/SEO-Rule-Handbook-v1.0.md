@@ -89,7 +89,6 @@ Each rule includes:
 | SEO-SCHEMA-006 | JSON-LD Must Be Parsable | P1 | false |
 | SEO-SCHEMA-007 | JSON-LD Core Fields Complete | P1 | false |
 | SEO-SCHEMA-008 | microdata itemscope/type Completeness | P1 | false |
-| SEO-SCHEMA-009 | JSON-LD and microdata Type Consistency | P1 | false |
 | SEO-SOCIAL-001 | OG Core Fields Complete | P1 | false |
 | SEO-SOCIAL-002 | Twitter Card Complete | P1 | false |
 | SEO-CONTENT-001 | Page Main Content Lower Limit | P1 | false |
@@ -331,15 +330,6 @@ Each rule includes:
 - **Failure Example**: Uses only itemscope/itemprop, missing itemtype.
 - **Severity**: `P1`, Non-blocking.
 - **Remediation Path**: Explicitly define itemtype for each itemscope.
-
-### SEO-SCHEMA-009
-
-- **Goal**: Avoid semantic conflicts between JSON-LD and microdata.
-- **Trigger**: Both JSON-LD and microdata exist on the page.
-- **Success Criteria**: At least one overlapping type signal exists between the two.
-- **Failure Example**: JSON-LD outputs Product, microdata outputs Article.
-- **Severity**: `P1`, Non-blocking.
-- **Remediation Path**: Unify source of structured data output and type mapping.
 
 ### SEO-SOCIAL-001
 

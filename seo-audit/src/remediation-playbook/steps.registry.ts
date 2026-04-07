@@ -38,11 +38,6 @@ export const STEP_BUILDERS: Readonly<Record<string, StepBuilder>> = {
       'Retain primary entity schemas and remove noise types unrelated to the pageType.',
     ]
   },
-  'SEO-SCHEMA-009': ({ page }) => [
-    'Consolidate JSON-LD and microdata type mappings into a single configuration source.',
-    `Current type signals: ${schemaTypeList(page).join(', ') || '(none)'}.`,
-    'If outputting two sets of structured data simultaneously, ensure at least one overlapping type.',
-  ],
   'SEO-CWV-003': ({ page }) => [
     'Update the unified image component to require width/height or aspect-ratio.',
     `Current missing ratio: ${(page.imageMissingDimensionsCount || 0)}/${(page.imageCount || 0)}.`,

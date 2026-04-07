@@ -252,16 +252,6 @@ rules:
     boundary_notes: Missing itemtype reduces structured semantic interpretability.
     common_failures:
       - itemscope exists but itemtype is not configured.
-  - id: SEO-SCHEMA-009
-    name: JSON-LD and microdata Type Consistency
-    category: schema
-    severity: P1
-    blocking: false
-    trigger: Both JSON-LD and microdata exist on the page
-    pass_condition: At least one overlapping type signal exists between the two
-    boundary_notes: Avoid outputting conflicting structured semantics on the same page.
-    common_failures:
-      - JSON-LD declares Product, while microdata only declares Article.
 
   - id: SEO-SOCIAL-001
     name: OG Core Fields Complete

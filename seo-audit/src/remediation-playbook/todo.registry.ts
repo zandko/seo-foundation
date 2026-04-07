@@ -19,8 +19,6 @@ export const TODO_LINE_BUILDERS: Readonly<Record<string, TodoLineBuilder>> = {
     const expectedTypes = schemaTypesFor(pageType)
     return `Align schema @type with pageType=${pageType}; must include at least: ${expectedTypes.join(', ')}.`
   },
-  'SEO-SCHEMA-009': ({ page }) =>
-    `Unify JSON-LD and microdata types; current: ${schemaTypeList(page).join(', ') || '(none)'}.`,
   'SEO-CWV-003': ({ page }) =>
     `Complete missing width/height for images; currently missing ${page.imageMissingDimensionsCount || 0}/${page.imageCount || 0}.`,
   'SEO-CONTENT-001': ({ page }) =>
