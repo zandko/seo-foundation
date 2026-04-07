@@ -9,6 +9,13 @@ export interface SeoRemediation {
    */
   expectedState: string
   /**
+   * Concrete example of the correct implementation.
+   */
+  example: {
+    description: string
+    payload: string
+  }
+  /**
    * The abstract logic required to fix the issue.
    * Frame-agnostic (e.g., "Always use absolute URLs").
    */
