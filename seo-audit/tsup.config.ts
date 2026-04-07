@@ -11,7 +11,7 @@ export default defineConfig({
   bundle: true,
   noExternal: [/.*/],
   clean: true,
-  sourcemap: true,
+  sourcemap: false,
   minify: false,
   splitting: false,
   treeshake: true,

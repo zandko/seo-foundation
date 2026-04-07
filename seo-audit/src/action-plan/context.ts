@@ -1,4 +1,4 @@
-import { collectRuleStats, collectUrlGroups } from './collect'
+import { collectRuleStats, collectRuleViolationGroups, collectUrlGroups } from './collect'
 import { DEFAULT_DIMENSION_COUNTS } from '../shared/constants'
 import { getRemediation } from '../remediation-playbook'
 import type { ActionPlanContext, ActionPlanInput } from './types'
@@ -24,6 +24,7 @@ export function buildActionPlanContext(input: ActionPlanInput): ActionPlanContex
       topRules: [],
     },
     urlGroups: collectUrlGroups(input.report.violations),
+    ruleGroups: collectRuleViolationGroups(input.report.violations),
     remediations,
   }
 }

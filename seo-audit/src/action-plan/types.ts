@@ -24,6 +24,7 @@ export interface ActionPlanContext {
   ruleStats: RuleStat[]
   dimensionSummary: DimensionSummary
   urlGroups: UrlViolationGroup[]
+  ruleGroups: RuleViolationGroup[]
   /**
    * Detailed remediation info for rules present in this report.
    */

@@ -4,23 +4,28 @@ import type { Content } from 'mdast'
 
 export function renderSummarySection(context: ActionPlanContext): Content[] {
   const { report } = context.input
-  const summaryItems = [
-    `Checked: ${report.checked}`,
-    `Passed: ${report.passed}`,
-    `Pass Rate: ${(report.passRate * 100).toFixed(2)}%`,
-    `P0: ${report.p0Count}`,
-    `P1: ${report.p1Count}`,
-    `Result: ${report.passedGate ? 'PASS' : 'FAIL'}`,
-    `SEO Score: ${report.scores.seoScoreAvg}`,
-    `AI Readiness Score: ${report.scores.aiReadinessScoreAvg}`,
+  
+  const status = report.passedGate ? '✅ PASS' : '❌ FAIL'
+  const metrics = [
+    `Result: ${status} (Score: ${report.scores.seoScoreAvg})`,
+    `Issues: ${report.p0Count} P0, ${report.p1Count} P1`,
+    `Coverage: ${report.checked} pages checked (${(report.passRate * 100).toFixed(1)}% pass)`,
   ]
-  const dimensionItems = Object.entries(context.dimensionSummary.byDimension)
-    .map(([dimension, count]) => `${dimension}: ${count}`)
 
-  return [
-    createHeading(1, 'SEO Audit Actions'),
-    createBulletList(summaryItems),
-    createHeading(2, 'Dimension Distribution'),
-    createBulletList(dimensionItems),
+  const dimensionSummary = Object.entries(context.dimensionSummary.byDimension)
+    .filter(([, count]) => (count as number) > 0)
+    .map(([dimension, count]) => `${dimension}: ${count}`)
+    .join(' | ')
+
+  const nodes: Content[] = [
+    createHeading(1, 'SEO Audit Checklist'),
+    createBulletList(metrics),
   ]
+
+  if (dimensionSummary) {
+    nodes.push(createHeading(3, 'Distribution'))
+    nodes.push(createBulletList([dimensionSummary]))
+  }
+
+  return nodes
 }

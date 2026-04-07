@@ -135829,10 +135829,8 @@ mustache.Writer = Writer;
 // src/ai-remediation/schema.ts
 var aiFixSchema = external_exports.object({
   ruleId: external_exports.string().describe("The ID of the rule being fixed"),
-  summary: external_exports.string().describe("A brief explanation of the fix based on page content"),
-  fileHints: external_exports.array(external_exports.string()).describe("Suggested logical areas to investigate"),
-  patch: external_exports.string().describe("An illustrative code snippet or configuration block"),
-  acceptance: external_exports.array(external_exports.string()).describe("Checklist to verify the fix")
+  summary: external_exports.string().describe("A brief explanation of the diagnostic based on page content"),
+  patch: external_exports.string().describe("The illustrative code snippet or configuration block for the fix")
 });
 var aiRemediationSchema = external_exports.object({
   fixes: external_exports.array(aiFixSchema)
@@ -135995,5 +135993,3 @@ mustache/mustache.mjs:
    * http://github.com/janl/mustache.js
    *)
 */
-//# sourceMappingURL=discover.cjs.map
-//# sourceMappingURL=discover.cjs.map

@@ -98291,63 +98291,6 @@ function failureResult(stdout = [], stderr = []) {
 
 // src/audit/constants.ts
 var DEFAULT_CHECK_USER_AGENT = "SeoCheckBot/1.0 (+https://example.com/seo-audit)";
-var RULE_FIX = {
-  "SEO-CONTRACT-001": "Supplement missing title; recommended to use a templated title containing core keywords.",
-  "SEO-CONTRACT-002": "Supplement missing canonical; ensure a unique primary index address for every page.",
-  "SEO-CONTRACT-003": "Supplement missing description; prioritize coverage for indexable pages.",
-  "SEO-CONTRACT-004": "Unify robots generation logic; remove index/noindex conflicts.",
-  "SEO-CONTRACT-005": "Correct pageType enumeration; avoid direct output of custom values.",
-  "SEO-CANONICAL-001": "Change canonical to an absolute URL (including protocol and domain).",
-  "SEO-CANONICAL-002": "Clean tracking parameters such as utm_*, spm, and from from the canonical.",
-  "SEO-CANONICAL-003": "Ensure canonical matches the final URL after normalization to avoid pointing to incorrect pages.",
-  "SEO-CANONICAL-004": "Ensure only one canonical tag is output per page.",
-  "SEO-CANONICAL-005": "Parameterized page canonicals are recommended to converge to the parameter-free main address.",
-  "SEO-CANONICAL-006": "Pagination page canonicals are recommended to retain the current page number parameter.",
-  "SEO-REDIRECT-001": "Converge redirection chains; recommended to limit to 1-2 hops.",
-  "SEO-REDIRECT-002": "Remove https -> http protocol downgrade redirections.",
-  "SEO-NORMALIZE-001": "Unify protocol for indexable pages to https.",
-  "SEO-NORMALIZE-002": "Unify main domain format (choose either www or non-www).",
-  "SEO-NORMALIZE-003": "Eliminate both http and https versions and unify to the primary version.",
-  "SEO-INDEX-001": "Ensure the page returns a 200 status code; avoid redirection chains or error states.",
-  "SEO-INDEX-002": "Ensure indexable pages return an HTML content type.",
-  "SEO-INDEX-003": "Remove noindex (meta or X-Robots-Tag) to allow indexing.",
-  "SEO-INDEX-004": "Remove meta refresh; use server-side redirection strategies instead.",
-  "SEO-INDEX-005": "Filter/sort parameter pages are recommended to be noindex or have canonical converged to the main address.",
-  "SEO-CWV-001": "Optimize first-byte response and critical resources to reduce LCP risk.",
-  "SEO-CWV-002": "Reduce head blocking scripts; prioritize defer/async/module.",
-  "SEO-CWV-003": "Complete missing width/height or placeholder aspect ratios for images to reduce CLS risk.",
-  "SEO-SCHEMA-001": "Supplement missing schema for indexable pages (output based on pageType).",
-  "SEO-SCHEMA-002": "Ensure every schema contains @context and @type.",
-  "SEO-SCHEMA-004": "Fix @context to https://schema.org.",
-  "SEO-SCHEMA-005": "Ensure schema @type matches the pageType.",
-  "SEO-SCHEMA-006": "Fix JSON-LD syntax errors to ensure it is parsable.",
-  "SEO-SCHEMA-007": "Supplement missing JSON-LD core fields (name, description, offers, etc.).",
-  "SEO-SCHEMA-008": "Each itemscope in microdata is recommended to declare an itemtype.",
-  "SEO-SOCIAL-001": "Supplement missing og:title and og:description; unify social sharing snippets.",
-  "SEO-SOCIAL-002": "Supplement missing twitter:card (and title/description if necessary).",
-  "SEO-CONTENT-001": "Supplement main content information volume; avoid thin content pages.",
-  "SEO-CONTENT-002": "Supplement a unique H1 heading consistent with the page topic.",
-  "SEO-CONTENT-003": "Converge to a single H1; remove duplicate main headings.",
-  "SEO-CONTENT-004": "Titles should not be duplicate; recommended to improve page distinctiveness.",
-  "SEO-CONTENT-005": "Descriptions should not be duplicate; recommended to rewrite based on page semantics.",
-  "SEO-CONTENT-006": "High body content duplication; recommended to enhance differentiated information.",
-  "SEO-CONTENT-007": "Fix internal links pointing to anomalous pages (4xx, 5xx, or crawl failed).",
-  "SEO-MEDIA-001": "Supplement image alt text to improve understandability and accessibility.",
-  "SEO-MEDIA-002": "Supplement image width and height to reduce layout shift and crawl costs.",
-  "SEO-I18N-001": "Correct hreflang language code format.",
-  "SEO-I18N-002": "hreflang href must be an absolute URL.",
-  "SEO-I18N-003": "hreflang should include a self-reference.",
-  "SEO-I18N-004": "hreflang set should cover the canonical URL.",
-  "SEO-HOST-001": "Ensure robots.txt is accessible.",
-  "SEO-HOST-002": "Ensure sitemap is accessible.",
-  "SEO-HOST-003": "Remove site-wide Disallow: / from robots.",
-  "SEO-HOST-004": "Avoid blocking critical static resource directories in robots.",
-  "SEO-HOST-005": "Fix sitemap to ensure it is in valid XML format.",
-  "SEO-HOST-006": "Improve sitemap coverage for critical pages.",
-  "SEO-RENDER-001": "Critical SEO tags must be visible via SSR or prerender.",
-  "SEO-GATE-001": "Clear all P0 violations before release.",
-  "SEO-GATE-002": "Continue to clear failed pages to ensure passRate meets the threshold."
-};
 
 // ../node_modules/.pnpm/non-error@0.1.0/node_modules/non-error/index.js
 var isNonErrorSymbol = /* @__PURE__ */ Symbol("isNonError");
@@ -121064,6 +121007,7 @@ function buildActionPlanContext(input) {
       topRules: []
     },
     urlGroups: collectUrlGroups(input.report.violations),
+    ruleGroups: collectRuleViolationGroups(input.report.violations),
     remediations
   };
 }
@@ -121071,93 +121015,54 @@ function buildActionPlanContext(input) {
 // src/action-plan/sections/summary.ts
 function renderSummarySection(context) {
   const { report } = context.input;
-  const summaryItems = [
-    `Checked: ${report.checked}`,
-    `Passed: ${report.passed}`,
-    `Pass Rate: ${(report.passRate * 100).toFixed(2)}%`,
-    `P0: ${report.p0Count}`,
-    `P1: ${report.p1Count}`,
-    `Result: ${report.passedGate ? "PASS" : "FAIL"}`,
-    `SEO Score: ${report.scores.seoScoreAvg}`,
-    `AI Readiness Score: ${report.scores.aiReadinessScoreAvg}`
+  const status = report.passedGate ? "\u2705 PASS" : "\u274C FAIL";
+  const metrics = [
+    `Result: ${status} (Score: ${report.scores.seoScoreAvg})`,
+    `Issues: ${report.p0Count} P0, ${report.p1Count} P1`,
+    `Coverage: ${report.checked} pages checked (${(report.passRate * 100).toFixed(1)}% pass)`
   ];
-  const dimensionItems = Object.entries(context.dimensionSummary.byDimension).map(([dimension, count]) => `${dimension}: ${count}`);
-  return [
-    createHeading(1, "SEO Audit Actions"),
-    createBulletList(summaryItems),
-    createHeading(2, "Dimension Distribution"),
-    createBulletList(dimensionItems)
+  const dimensionSummary = Object.entries(context.dimensionSummary.byDimension).filter(([, count]) => count > 0).map(([dimension, count]) => `${dimension}: ${count}`).join(" | ");
+  const nodes = [
+    createHeading(1, "SEO Audit Checklist"),
+    createBulletList(metrics)
   ];
-}
-
-// src/action-plan/sections/url-todo.ts
-function renderUrlTodoSection(context) {
-  const nodes = [createHeading(2, "URL-Level Todo (Direct Fixes)")];
-  if (context.input.report.violations.length === 0) {
-    nodes.push(createBulletList(["No violations found. No remediation required."]));
-    return nodes;
-  }
-  for (const urlGroup of context.urlGroups) {
-    nodes.push(createHeading(3, urlGroup.url));
-    const page = context.pagesByUrl.get(urlGroup.url);
-    const ruleChecklistItems = [];
-    if (page) {
-      nodes.push(createBulletList([`Page Profile: pageType=${page.pageType}, indexable=${page.indexable}, h1Count=${page.h1Count}, wordCount=${page.wordCount}`]));
-    }
-    const orderedRules = collectRuleViolationGroups(urlGroup.violations);
-    for (const ruleGroup of orderedRules) {
-      const first2 = ruleGroup.violations[0];
-      const fixMessage = first2.message || RULE_FIX[ruleGroup.ruleId] || "Fix this item according to the Rule Handbook.";
-      ruleChecklistItems.push(`${ruleGroup.ruleId} (${first2.severity}): ${fixMessage}`);
-    }
-    nodes.push(createChecklist(ruleChecklistItems));
+  if (dimensionSummary) {
+    nodes.push(createHeading(3, "Distribution"));
+    nodes.push(createBulletList([dimensionSummary]));
   }
   return nodes;
 }
 
-// src/action-plan/sections/remediations.ts
-function renderRemediationDetailsSection(context) {
-  if (context.remediations.size === 0)
-    return [];
-  const nodes = [createHeading(2, "SEO Remediation Reference")];
-  for (const [ruleId, detail] of context.remediations.entries()) {
-    nodes.push(createHeading(3, `${ruleId}: ${detail.goal}`));
-    nodes.push(createParagraph(`**Expected State:** ${detail.expectedState}`));
-    nodes.push(createParagraph("**Recommended Logic:**"));
-    nodes.push(createBulletList(detail.remediationLogic));
-    nodes.push(createParagraph(`**Correct Example (${detail.example.description}):**`));
-    nodes.push(createCodeBlock("html", detail.example.payload));
-    nodes.push(createParagraph("**Verification:**"));
-    nodes.push(createBulletList(detail.verificationPoints));
-  }
-  return nodes;
-}
-
-// src/action-plan/sections/ai.ts
-function renderAiRemediationSection(context) {
-  const ai = context.input.aiRemediation;
-  if (!ai || !ai.attempted) return [];
-  const nodes = [createHeading(2, "AI Tailored Fixes (Experimental)")];
-  if (ai.error) {
-    nodes.push(createParagraph(`\u26A0\uFE0F AI generation failed: ${ai.error}`));
+// src/action-plan/sections/rules.ts
+function renderRuleActionSection(context) {
+  const nodes = [createHeading(2, "Remediation Checklist")];
+  if (context.ruleGroups.length === 0) {
+    nodes.push(createParagraph("\u2705 All SEO checks passed."));
     return nodes;
   }
-  if (ai.items.length === 0) {
-    nodes.push(createParagraph("AI analyzed the signals but found no specific custom fixes to suggest."));
-    return nodes;
-  }
-  nodes.push(createParagraph(`Based on the detected violations and page content, here are customized suggestions generated by **${ai.model}**:`));
-  for (const item of ai.items) {
-    nodes.push(createHeading(3, `Fix for ${item.ruleId}`));
-    nodes.push(createParagraph(`**Analysis:** ${item.summary}`));
-    if (item.fileHints && item.fileHints.length > 0) {
-      nodes.push(createParagraph(`**Suggested Areas:** ${item.fileHints.join(", ")}`));
+  const aiResult = context.input.aiRemediation;
+  for (const group of context.ruleGroups) {
+    const first2 = group.violations[0];
+    const ruleId = group.ruleId;
+    const playbook = context.remediations.get(ruleId);
+    const aiItem = aiResult?.items.find((item) => item.ruleId === ruleId);
+    nodes.push(createHeading(3, `${ruleId}: ${playbook?.goal || first2.message || "SEO Issue"}`));
+    const summaryText = aiItem?.summary || playbook?.expectedState || first2.message || "SEO configuration requirement.";
+    nodes.push(createParagraph(summaryText));
+    const affectedUrls = [...new Set(group.violations.map((v) => v.url))];
+    const displayUrls = affectedUrls.slice(0, 10);
+    nodes.push(createParagraph(`Affected URLs (${affectedUrls.length}):`));
+    nodes.push(createChecklist(displayUrls));
+    if (affectedUrls.length > 10) {
+      nodes.push(createParagraph(`*... and ${affectedUrls.length - 10} more.*`));
     }
-    nodes.push(createParagraph("**Recommended Change / Code Snippet:**"));
-    nodes.push(createCodeBlock("html", item.patch));
-    if (item.acceptance && item.acceptance.length > 0) {
-      nodes.push(createParagraph("**Acceptance Criteria:**"));
-      nodes.push(createBulletList(item.acceptance));
+    nodes.push(createParagraph("Suggested Fix:"));
+    if (aiItem) {
+      nodes.push(createCodeBlock("html", aiItem.patch));
+    } else if (playbook?.example) {
+      nodes.push(createCodeBlock("html", playbook.example.payload));
+    } else {
+      nodes.push(createParagraph("Refer to documentation."));
     }
   }
   return nodes;
@@ -121168,9 +121073,7 @@ function renderActionPlanMarkdown(input) {
   const context = buildActionPlanContext(input);
   const nodes = [];
   nodes.push(...renderSummarySection(context));
-  nodes.push(...renderUrlTodoSection(context));
-  nodes.push(...renderAiRemediationSection(context));
-  nodes.push(...renderRemediationDetailsSection(context));
+  nodes.push(...renderRuleActionSection(context));
   return renderMarkdown(nodes);
 }
 
@@ -160588,28 +160491,24 @@ var ChatPromptTemplate = class ChatPromptTemplate2 extends BaseChatPromptTemplat
 // src/ai-remediation/schema.ts
 var aiFixSchema = external_exports.object({
   ruleId: external_exports.string().describe("The ID of the rule being fixed"),
-  summary: external_exports.string().describe("A brief explanation of the fix based on page content"),
-  fileHints: external_exports.array(external_exports.string()).describe("Suggested logical areas to investigate"),
-  patch: external_exports.string().describe("An illustrative code snippet or configuration block"),
-  acceptance: external_exports.array(external_exports.string()).describe("Checklist to verify the fix")
+  summary: external_exports.string().describe("A brief explanation of the diagnostic based on page content"),
+  patch: external_exports.string().describe("The illustrative code snippet or configuration block for the fix")
 });
 var aiRemediationSchema = external_exports.object({
   fixes: external_exports.array(aiFixSchema)
 });
 
 // src/ai-remediation/prompt.ts
-var AI_SYSTEM_PROMPT = `You are a World-Class SEO Expert and Technical Consultant specialized in Google Search algorithms and modern web performance.
+var AI_SYSTEM_PROMPT = `You are a World-Class SEO Expert. Analyze the provided violations and signals to generate concise, actionable fixes.
 
-Your goal is to analyze specific SEO violations and provide precise, actionable remediation advice based ONLY on the provided technical signals.
+For each rule, provide:
+1. SUMMARY: A one-sentence diagnostic of the specific issue (why it's failing).
+2. PATCH: A direct code snippet (HTML/JSON-LD/Header) to resolve it.
 
-ADVICE GUIDELINES:
-1. TECHNICAL PRECISION: Focus on the root cause (e.g., SSR failure vs content issue).
-2. SEMANTIC EXCELLENCE: Suggest titles and descriptions that are high-quality and keyword-relevant based on the page excerpt.
-3. STRUCTURED DATA: Provide complete, valid JSON-LD snippets. Ensure @context and @type are always present.
-4. AGNOSTIC SOLUTIONS: Provide HTML/Header results. Avoid framework-specific jargon unless the signals clearly indicate a platform (like Nuxt/Next.js).
-5. ACCEPTANCE: Provide clear metrics for how to verify the fix.
-
-Maintain a professional, senior engineering tone. Your suggestions will be read by developers who need to fix these issues immediately.`;
+Guidelines:
+- Technical precision: focus on the root cause.
+- Be concise: no filler or conversational text.
+- Framework-agnostic: suggest standard HTML/Headers unless framework signals are clear.`;
 
 // src/ai-remediation/agent.ts
 var parser = StructuredOutputParser.fromZodSchema(aiRemediationSchema);
@@ -160634,7 +160533,6 @@ var AiRemediationAgent = class {
     });
     const response = await this.model.invoke(input);
     const result = await parser.parse(response.content);
-    console.log(result, "result----------------------------------------");
     return result.fixes;
   }
 };
@@ -160995,5 +160893,3 @@ mustache/mustache.mjs:
    * http://github.com/janl/mustache.js
    *)
 */
-//# sourceMappingURL=audit.cjs.map
-//# sourceMappingURL=audit.cjs.map
