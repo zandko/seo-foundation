@@ -5,7 +5,7 @@ description: Use when performing comprehensive SEO audits on a project's source 
 
 # SEO Audit
 
-Automate the SEO Audit CLI to identify violations and accessibility issues in a project or set of URLs.
+Automate the SEO Audit CLI to identify violations and accessibility issues in a project or set of URLs. This skill uses a self-contained CLI toolkit.
 
 ## When to Use
 
@@ -20,20 +20,19 @@ Follow the staged process to ensure dynamic routes are properly handled:
 
 ### 1. Discover (Source Code Analysis)
 - **Action**: Discover potential routes from source code.
-- **Command**: `node scripts/run-seo-cli.cjs discover [projectPath] [origin]`
+- **Command**: `node scripts/discover.cjs --project-root [projectPath] --origin [origin]`
 - **Next Step**: Review `.outputs/routes.json` with the developer before proceeding.
 
 ### 2. Generate (URL Generation)
 - **Action**: Convert refined routes into a flat list of URLs.
-- **Command**: `node scripts/run-seo-cli.cjs generate [projectPath] [origin]`
+- **Command**: `node scripts/generate.cjs --routes .outputs/routes.json --origin [origin]`
 
 ### 3. Audit (Auditing & Reporting)
 - **Action**: Audit the generated URLs and present findings.
-- **Command**: `node scripts/run-seo-cli.cjs audit [projectPath|URL] [origin]`
+- **Command**: `node scripts/audit.cjs --rules references/seo-rule-map.v1.0.json --urls [.outputs/urls.txt|URL] --origin [origin]`
 - **Output**: Present all violations from `.outputs/action-plan.md`.
 
-## Contextual References
+## Resources
 
-For detailed rule information and remediation steps:
-- `standards/SEO-Rule-Handbook-v1.0.md`
-- `standards/SEO-Failure-Examples-by-PageType-v1.0.md`
+- **Rule Map**: `references/seo-rule-map.v1.0.json` (The definitive source for audit logic)
+- **Action Plan**: `.outputs/action-plan.md` (The generated remediation guide)

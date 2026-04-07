@@ -6,12 +6,17 @@ export default defineConfig({
     generate: 'src/cli/generate.ts',
     discover: 'src/cli/discover.ts',
   },
-  format: ['esm'],
-  target: 'node20',
-  outDir: 'dist',
+  format: ['cjs'],
+  outDir: '../skills/seo-audit/scripts',
+  bundle: true,
+  noExternal: [/.*/],
   clean: true,
   sourcemap: true,
   minify: false,
   splitting: false,
-  treeshake: false,
+  treeshake: true,
+  target: 'node20',
+  outExtension() {
+    return { js: '.cjs' }
+  }
 })
