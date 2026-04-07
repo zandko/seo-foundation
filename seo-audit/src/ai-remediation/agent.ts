@@ -1,41 +1,38 @@
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models'
-import { createAgent } from 'langchain'
-import { AI_SYSTEM_PROMPT } from './prompt'
-import { buildAiRemediationUserPrompt } from './prompt'
+import { ChatPromptTemplate, SystemMessagePromptTemplate, HumanMessagePromptTemplate } from '@langchain/core/prompts'
+import { StructuredOutputParser } from '@langchain/core/output_parsers'
 import { aiRemediationSchema } from './schema'
-import type { RuleContext } from './context'
-import type { AiFix } from './types'
+import { AI_SYSTEM_PROMPT } from './prompt'
+import type { RuleKnowledgePacket } from './context'
 
-interface RequestAiRemediationFixesOptions {
-  model: BaseChatModel
-  context: RuleContext[]
-}
+const parser = StructuredOutputParser.fromZodSchema(aiRemediationSchema)
 
-export async function requestAiRemediationFixes({
-  model,
-  context,
-}: RequestAiRemediationFixesOptions): Promise<AiFix[]> {
-  const agent = createAgent({
-    model,
-    systemPrompt: AI_SYSTEM_PROMPT,
-    responseFormat: aiRemediationSchema,
-  })
+export class AiRemediationAgent {
+  private model: BaseChatModel
 
-  const result = await agent.invoke({
-    messages: [
-      {
-        role: 'user',
-        content: buildAiRemediationUserPrompt(context),
-      },
-    ],
-  })
+  constructor(model: BaseChatModel) {
+    this.model = model
+  }
 
-  const fixes = result.structuredResponse?.fixes ?? []
-  return fixes.map(fix => ({
-    ruleId: fix.ruleId,
-    summary: fix.summary,
-    fileHints: fix.fileHints ?? [],
-    patch: fix.patch,
-    acceptance: fix.acceptance ?? [],
-  }))
+  /**
+   * Generates actionable fixes based on collected signals.
+   */
+  async generateFixes(contextPackets: RuleKnowledgePacket[]) {
+    const prompt = ChatPromptTemplate.fromMessages([
+      SystemMessagePromptTemplate.fromTemplate(AI_SYSTEM_PROMPT),
+      HumanMessagePromptTemplate.fromTemplate(
+        "Generate technical fixes for these SEO violations:\n{context}\n\n{format_instructions}"
+      )
+    ])
+
+    const input = await prompt.formatMessages({
+      context: JSON.stringify(contextPackets, null, 2),
+      format_instructions: parser.getFormatInstructions()
+    })
+
+    const response = await this.model.invoke(input)
+    const result = await parser.parse(response.content as string)
+    
+    return result.fixes
+  }
 }

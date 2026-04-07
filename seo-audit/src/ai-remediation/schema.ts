@@ -1,17 +1,19 @@
 import { z } from 'zod'
 
-const nonEmpty = z.string().trim().min(1)
-
+/**
+ * Strict schema for AI remediation responses.
+ * Guarantees that the output matches our UI requirements.
+ */
 export const aiFixSchema = z.object({
-  ruleId: nonEmpty,
-  summary: nonEmpty,
-  fileHints: z.array(nonEmpty).default([]),
-  patch: nonEmpty,
-  acceptance: z.array(nonEmpty).default([]),
+  ruleId: z.string().describe('The ID of the rule being fixed'),
+  summary: z.string().describe('A brief explanation of the fix based on page content'),
+  fileHints: z.array(z.string()).describe('Suggested logical areas to investigate'),
+  patch: z.string().describe('An illustrative code snippet or configuration block'),
+  acceptance: z.array(z.string()).describe('Checklist to verify the fix')
 })
 
 export const aiRemediationSchema = z.object({
-  fixes: z.array(aiFixSchema),
+  fixes: z.array(aiFixSchema)
 })
 
-export type AiRemediationSchema = z.infer<typeof aiRemediationSchema>
+export type AiFixResponse = z.infer<typeof aiFixSchema>

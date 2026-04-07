@@ -1,117 +1,80 @@
-import { uniqBy } from 'lodash-es'
-import type { CheckPageRecord, SeoReport, Severity, Violation } from '../shared/types'
-import { groupViolationsByRuleSorted } from '../shared/violation-groups'
+import { get } from 'lodash-es'
+import type { CheckPageRecord, Violation } from '../shared/types'
 
-interface RuleSample {
-  url: string
-  message: string
+/**
+ * AI-specific signals.
+ * We leverage 'Partial<CheckPageRecord>' to keep it DRY,
+ * while using a specialized interface to allow for transformed data.
+ */
+export interface RuleSignals extends Partial<CheckPageRecord> {
+  // We can add specific AI-only signals here if needed
+  [key: string]: unknown 
 }
 
-interface CompactPage {
-  url: string
-  pageType: string
-  indexable: boolean
-  title: string
-  description: string
-  canonical: string
-  robots: string
-  xRobotsTag: string
-  h1Count: number
-  wordCount: number
-  jsonldTypes: string[]
-  microdataTypes: string[]
-  imageCount: number
-  imageMissingDimensionsCount: number
-  ogTitle: string
-  ogDescription: string
-  twitterCard: string
-  responseTimeMs: number
-  headBlockingScriptCount: number
+/**
+ * The Packet fed to AI.
+ * We 'Pick' the essential fields from the standard 'Violation' type.
+ */
+export interface RuleKnowledgePacket extends Pick<Violation, 'ruleId' | 'message'> {
+  signals: RuleSignals
 }
 
-export interface RuleContext {
-  ruleId: string
-  severity: Severity
-  count: number
-  samplePages: Array<RuleSample & { page: Partial<CompactPage> }>
+/**
+ * Comprehensive Signal Registry.
+ * Paths match the keys in CheckPageRecord.
+ */
+const SIGNAL_DEFINITIONS: Record<string, Record<string, string>> = {
+  CONTRACT: { title: 'title', description: 'description', h1: 'h1Text', excerpt: 'bodyTextExcerpt' },
+  SCHEMA: { jsonld: 'jsonld', microdata: 'microdataTypes', pageType: 'pageType', headings: 'headings' },
+  CANONICAL: { canonical: 'canonical', canonicalCount: 'canonicalCount', queryParams: 'queryParamKeys' },
+  INDEX: { robots: 'robots', xRobots: 'xRobotsTag', statusCode: 'statusCode', contentType: 'contentType', hasRefresh: 'hasMetaRefresh' },
+  SOCIAL: { ogTitle: 'ogTitle', ogDescription: 'ogDescription', twitterCard: 'twitterCard' },
+  I18N: { hreflang: 'hreflang', canonical: 'canonical' },
+  MEDIA: { imgCount: 'imageCount', missingAlt: 'imageMissingAltCount', missingDim: 'imageMissingDimensionsCount' },
+  CWV: { ttfb: 'responseTimeMs', scripts: 'headBlockingScriptCount', cls: 'imageMissingDimensionsCount' },
+  HOST: { robotsTxt: 'robots.content', sitemapUrl: 'sitemap.url', sitemapIsXml: 'sitemap.isXml' },
+  REDIRECT: { count: 'redirectCount', chain: 'redirectChain' },
+  RENDER: { mode: 'renderMode' }
 }
 
-interface RuleBucket {
-  ruleId: string
-  severity: Severity
-  count: number
-  samplesByUrl: Map<string, RuleSample>
-}
+export class AiContextCollector {
+  /**
+   * Refined collector that reuses base types while performing AI-specific pruning.
+   */
+  static collect(violation: Violation, page: CheckPageRecord): RuleKnowledgePacket {
+    const dimension = violation.ruleId.split('-')[1]?.toUpperCase() || 'CONTRACT'
+    const schema = SIGNAL_DEFINITIONS[dimension] || SIGNAL_DEFINITIONS.CONTRACT
 
-function compactPage(page?: CheckPageRecord): Partial<CompactPage> {
-  if (!page)
-    return {}
+    // 1. Initial signals from core page data (DRY)
+    const signals: RuleSignals = {
+      url: page.url,
+      pageType: page.pageType,
+      indexable: page.indexable
+    }
 
-  return {
-    url: page.url,
-    pageType: page.pageType,
-    indexable: page.indexable,
-    title: page.title,
-    description: page.description,
-    canonical: page.canonical,
-    robots: page.robots,
-    xRobotsTag: page.xRobotsTag,
-    h1Count: page.h1Count,
-    wordCount: page.wordCount,
-    jsonldTypes: page.jsonldTypes,
-    microdataTypes: page.microdataTypes,
-    imageCount: page.imageCount,
-    imageMissingDimensionsCount: page.imageMissingDimensionsCount,
-    ogTitle: page.ogTitle,
-    ogDescription: page.ogDescription,
-    twitterCard: page.twitterCard,
-    responseTimeMs: page.responseTimeMs,
-    headBlockingScriptCount: page.headBlockingScriptCount,
-  }
-}
+    // 2. Dynamic extraction & Transformation
+    for (const [key, path] of Object.entries(schema)) {
+      let val: unknown = get(page, path)
 
-function collectRuleBuckets(violations: Violation[]): RuleBucket[] {
-  const buckets = groupViolationsByRuleSorted(violations)
-    .map((group) => {
-      const uniqueByUrl = uniqBy(group.violations, item => item.url)
-      const samplesByUrl = new Map<string, RuleSample>(
-        uniqueByUrl.map(item => ([
-          item.url,
-          {
-            url: item.url,
-            message: item.message,
-          },
-        ])),
-      )
-
-      return {
-        ruleId: group.ruleId,
-        severity: group.severity,
-        count: group.count,
-        samplesByUrl,
+      // Strategic pruning for Token efficiency
+      if (path === 'bodyTextExcerpt' && typeof val === 'string') {
+        val = val.slice(0, 400)
+      } else if (path === 'jsonld' && Array.isArray(val)) {
+        val = val.map(s => {
+          const type = (s as Record<string, unknown>)['@type']
+          return `@type: ${type}, content: ${JSON.stringify(s).slice(0, 200)}`
+        })
       }
-    })
 
-  return buckets
-}
-
-export function buildRuleContext(report: SeoReport, pages: CheckPageRecord[] = []): RuleContext[] {
-  const pagesByUrl = new Map<string, CheckPageRecord>(
-    pages.map(page => [page.url, page]),
-  )
-
-  const buckets = collectRuleBuckets(report.violations)
-  return buckets.map((bucket) => {
-    const samplePages = [...bucket.samplesByUrl.values()].map(sample => ({
-      ...sample,
-      page: compactPage(pagesByUrl.get(sample.url)),
-    }))
+      if (val !== undefined) {
+        signals[key] = val
+      }
+    }
 
     return {
-      ruleId: bucket.ruleId,
-      severity: bucket.severity,
-      count: bucket.count,
-      samplePages,
+      ruleId: violation.ruleId,
+      message: violation.message,
+      signals
     }
-  })
+  }
 }
