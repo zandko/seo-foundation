@@ -1,9 +1,19 @@
 import { collectRuleStats, collectUrlGroups } from './collect'
 import { DEFAULT_DIMENSION_COUNTS } from '../shared/constants'
+import { getRemediation } from '../remediation-playbook'
 import type { ActionPlanContext, ActionPlanInput } from './types'
 
 export function buildActionPlanContext(input: ActionPlanInput): ActionPlanContext {
   const ruleStats = collectRuleStats(input.report.violations)
+  
+  // Collect remediation details only for rules present in the current violations
+  const remediations = new Map()
+  for (const stat of ruleStats) {
+    const detail = getRemediation(stat.ruleId)
+    if (detail) {
+      remediations.set(stat.ruleId, detail)
+    }
+  }
 
   return {
     input,
@@ -14,5 +24,6 @@ export function buildActionPlanContext(input: ActionPlanInput): ActionPlanContex
       topRules: [],
     },
     urlGroups: collectUrlGroups(input.report.violations),
+    remediations,
   }
 }

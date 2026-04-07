@@ -1,11 +1,10 @@
-import type { AiRemediationResult } from '../ai-remediation'
 import type { CheckPageRecord, DimensionSummary, RuleStat, SeoReport, Violation } from '../shared/types'
+import type { SeoRemediation } from '../remediation-playbook'
 
 export interface ActionPlanInput {
   report: SeoReport
   pages: CheckPageRecord[]
-  aiRemediation: AiRemediationResult | null
-  showAiGuide: boolean
+  aiRemediation?: any // Keep for future AI scenarios
 }
 
 export interface UrlViolationGroup {
@@ -24,4 +23,8 @@ export interface ActionPlanContext {
   ruleStats: RuleStat[]
   dimensionSummary: DimensionSummary
   urlGroups: UrlViolationGroup[]
+  /**
+   * Detailed remediation info for rules present in this report.
+   */
+  remediations: Map<string, SeoRemediation>
 }
