@@ -27,3 +27,18 @@ export function readUrlsFromFile(filePath: string, { origin = '', maxPages = 0 }
     return take(normalized, maxPages)
   return normalized
 }
+
+export function readProjectNameFromUrlFile(filePath: string): string | null {
+  try {
+    const content = readFileSync(filePath, 'utf8')
+    const firstLines = content.split('\n').slice(0, 5)
+    for (const line of firstLines) {
+      if (line.startsWith('# project:'))
+        return line.replace('# project:', '').trim()
+    }
+    return null
+  }
+  catch {
+    return null
+  }
+}

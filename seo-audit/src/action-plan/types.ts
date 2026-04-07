@@ -1,6 +1,5 @@
 import type { AiRemediationResult } from '../ai-remediation'
 import type { CheckPageRecord, DimensionSummary, RuleStat, SeoReport, Violation } from '../shared/types'
-import type { RuleTaskDetails } from './rule-task'
 
 export interface ActionPlanInput {
   report: SeoReport
@@ -23,7 +22,6 @@ export interface ActionPlanContext {
   input: ActionPlanInput
   pagesByUrl: Map<string, CheckPageRecord>
   ruleStats: RuleStat[]
-  ruleTasks: RuleTaskDetails[]
   dimensionSummary: DimensionSummary
   urlGroups: UrlViolationGroup[]
 }

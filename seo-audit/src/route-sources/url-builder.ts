@@ -93,8 +93,13 @@ export function loadBuiltUrlsFromFile(filePath: string, options: BuildOptions = 
   return buildUrlsFromRoutes(raw, options)
 }
 
-export function writeUrlListFile(filePath: string, urls: string[]): void {
+export function writeUrlListFile(filePath: string, urls: string[], projectName?: string): void {
   const lines = unique(urls).filter(Boolean)
+  const content = [
+    projectName ? `# project: ${projectName}` : '',
+    ...lines,
+  ].filter(Boolean).join('\n')
+
   mkdirSync(path.dirname(filePath), { recursive: true })
-  writeFileSync(filePath, `${lines.join('\n')}\n`, 'utf8')
+  writeFileSync(filePath, `${content}\n`, 'utf8')
 }

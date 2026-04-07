@@ -36,6 +36,6 @@ export function executeGenerateCommand({ args, cwd }: ExecuteGenerateCommandInpu
   if (urls.length === 0)
     return usageResult(['[generate] no urls generated'])
 
-  writeUrlListFile(outPath, urls)
+  writeUrlListFile(outPath, urls, project)
   return successResult([`[generate] generated=${urls.length} out=${outPath}`])
 }

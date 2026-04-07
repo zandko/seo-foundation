@@ -1,5 +1,4 @@
 import { RULE_FIX } from '../../audit'
-import { todoLineByRule } from '../../remediation-playbook'
 import { collectRuleViolationGroups } from '../collect'
 import { createBulletList, createChecklist, createHeading } from '../../shared/markdown'
 import type { ActionPlanContext } from '../types'
@@ -25,13 +24,8 @@ export function renderUrlTodoSection(context: ActionPlanContext): Content[] {
     const orderedRules = collectRuleViolationGroups(urlGroup.violations)
     for (const ruleGroup of orderedRules) {
       const first = ruleGroup.violations[0]
-      const todoLine = todoLineByRule({
-        ruleId: ruleGroup.ruleId,
-        url: urlGroup.url,
-        page,
-        message: first.message || RULE_FIX[ruleGroup.ruleId] || 'Fix this item according to the Rule Handbook.',
-      })
-      ruleChecklistItems.push(`${ruleGroup.ruleId} (${first.severity}): ${todoLine}`)
+      const fixMessage = first.message || RULE_FIX[ruleGroup.ruleId] || 'Fix this item according to the Rule Handbook.'
+      ruleChecklistItems.push(`${ruleGroup.ruleId} (${first.severity}): ${fixMessage}`)
     }
 
     nodes.push(createChecklist(ruleChecklistItems))

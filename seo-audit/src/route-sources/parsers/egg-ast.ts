@@ -3,8 +3,8 @@ import * as t from '@babel/types'
 import { parseSourceAst, staticNodeText } from './ast'
 
 // Fix ESM/CJS interop for @babel/traverse
-const traverse = (typeof (_traverse as any).default === 'function'
-  ? (_traverse as any).default
+const traverse = (typeof (_traverse as unknown as { default?: typeof _traverse }).default === 'function'
+  ? (_traverse as unknown as { default: typeof _traverse }).default
   : _traverse) as typeof _traverse
 
 const HTTP_ROUTE_METHODS = new Set([

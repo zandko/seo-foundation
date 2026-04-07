@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { uniq } from 'lodash-es'
-import { readUrlsFromFile, runSeoCheck, summarizeViolationDimensions } from '../audit'
+import { readProjectNameFromUrlFile, readUrlsFromFile, runSeoCheck, summarizeViolationDimensions } from '../audit'
 import { renderActionPlanMarkdown } from '../action-plan'
 import { DEFAULT_AI_MODEL, generateAiRemediation } from '../ai-remediation'
 import { loadBuiltUrlsFromFile } from '../route-sources'
@@ -61,6 +61,7 @@ function resolveInputUrls(args: AuditCliOptions, cwd: string): string[] {
 
 function resolveProjectName(args: AuditCliOptions, cwd: string, urls: string[]): string {
   const project = args.project
+    || (args.urls ? readProjectNameFromUrlFile(path.resolve(cwd, args.urls)) : '')
     || (args.routes ? deriveProjectKeyFromRoutes(path.resolve(cwd, args.routes)) : '')
     || deriveProjectKeyFromUrls(urls)
   return toSafeSlug(project, 'project')
