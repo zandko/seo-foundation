@@ -1,5 +1,0 @@
-export const CMD_DISCOVER_ROUTES = 'node ./dist/discover.js --project-root <project-root> --origin <origin>'
-export const CMD_GENERATE_URLS = 'node ./dist/generate.js --routes <routes.json>'
-export const CMD_AUDIT_ROUTES = 'node ./dist/audit.js --routes <routes.json>'
-export const CMD_AUDIT_ROUTES_GATE = 'node ./dist/audit.js --routes <routes.json> --fail-on-gate'
-export const CMD_AUDIT_URLS_GATE = 'node ./dist/audit.js --urls <urls.txt> --fail-on-gate'
