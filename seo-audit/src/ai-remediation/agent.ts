@@ -32,6 +32,8 @@ export class AiRemediationAgent {
 
     const response = await this.model.invoke(input)
     const result = await parser.parse(response.content as string)
+
+    console.log(result, 'result----------------------------------------')
     
     return result.fixes
   }

@@ -3,10 +3,10 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { uniq } from 'lodash-es'
 import { readProjectNameFromUrlFile, readUrlsFromFile, runSeoCheck, summarizeViolationDimensions } from '../audit'
 import { renderActionPlanMarkdown } from '../action-plan'
-import { DEFAULT_AI_MODEL, generateAiRemediation } from '../ai-remediation'
 import { loadBuiltUrlsFromFile } from '../route-sources'
 import { applyHostRules, collectHostAudit, HOST_AUDIT_MAX_BYTES, renderHostAuditMarkdown } from '../host-audit'
 import { buildAuditReportDocument, buildAuditSummaryLine } from '../reporting'
+import { generateAiRemediation, LLMProvider, type LanguageModel, DEFAULT_AI_MODEL, DEFAULT_AI_PROVIDER, type AiRemediationResult } from '../ai-remediation'
 import {
   resolveWorkspaceRoot,
   deriveProjectKeyFromRoutes,
@@ -21,7 +21,6 @@ import type { AuditCliOptions } from '../cli/options'
 import type { HostAuditResult } from '../host-audit/types'
 import type { SeoReport } from '../shared/types'
 import type { CommandExecutionResult } from './types'
-import type { LanguageModel } from '../ai-remediation/constants'
 
 interface ExecuteAuditCommandInput {
   args: AuditCliOptions
@@ -39,7 +38,7 @@ interface AuditArtifacts {
   hostAudit: HostAuditResult
   mergedReport: SeoReport
   actionPlan: string
-  aiRemediation: Awaited<ReturnType<typeof generateAiRemediation>>
+  aiResult: AiRemediationResult
   result: Awaited<ReturnType<typeof runSeoCheck>>
 }
 
@@ -94,6 +93,23 @@ function resolveCheckPaths(
   }
 }
 
+/**
+ * Parses ai-model string like "qwen:qwen-plus" or just "gpt-4o"
+ */
+function parseAiModelArg(input: string): { provider: LLMProvider, model: LanguageModel } {
+  if (!input) return { provider: DEFAULT_AI_PROVIDER, model: DEFAULT_AI_MODEL }
+  
+  const parts = input.split(':')
+  if (parts.length === 2) {
+    return { 
+      provider: parts[0] as LLMProvider, 
+      model: parts[1] as LanguageModel 
+    }
+  }
+  
+  return { provider: DEFAULT_AI_PROVIDER, model: input as LanguageModel }
+}
+
 async function collectHostAuditForAudit(args: AuditCliOptions, urls: string[]): Promise<HostAuditResult> {
   if (args.skipHostAudit)
     return emptyHostAudit()
@@ -123,19 +139,25 @@ async function buildAuditArtifacts(
   const mergedReport = applyHostRules(result.report, hostAudit)
   mergedReport.dimensionSummary = summarizeViolationDimensions(mergedReport.violations)
 
-  const aiRemediation = await generateAiRemediation({
+  // 1. Resolve AI Model Config
+  const { provider, model } = parseAiModelArg(args.aiModel)
+
+  // 2. Generate AI Remediation
+  const aiResult = await generateAiRemediation({
     enabled: args.aiRemediation,
     report: mergedReport,
     pages: result.pages,
-    model: (args.aiModel as LanguageModel) || DEFAULT_AI_MODEL,
+    provider,
+    model,
   })
 
+  // 3. Render Action Plan with AI suggestions
   const renderedActions = renderActionPlanMarkdown({
     report: mergedReport,
     pages: result.pages,
-    aiRemediation,
-    showAiGuide: true,
+    aiRemediation: aiResult,
   })
+  
   const hostAuditMarkdown = renderHostAuditMarkdown(hostAudit)
   const actionPlan = hostAuditMarkdown ? `${renderedActions}\n${hostAuditMarkdown}` : renderedActions
 
@@ -144,12 +166,13 @@ async function buildAuditArtifacts(
     hostAudit,
     mergedReport,
     actionPlan,
-    aiRemediation,
+    aiResult,
     result,
   }
 }
 
-function writeAuditArtifacts(paths: AuditPaths, reportDocument: ReturnType<typeof buildAuditReportDocument>, actionPlan: string): void {
+function writeAuditArtifacts(paths: AuditPaths, reportDocument: any, actionPlan: string): void {
+  // Use 'unknown' for reportDocument here as it's a transient object for JSON write
   writeJsonFile(paths.outPath, reportDocument)
   mkdirSync(path.dirname(paths.actionPlanPath), { recursive: true })
   writeFileSync(paths.actionPlanPath, actionPlan, 'utf8')
@@ -178,7 +201,7 @@ export async function executeAuditCommand({ args, cwd }: ExecuteAuditCommandInpu
     snapshots: artifacts.result.snapshots,
     hostAudit: artifacts.hostAudit,
     remediation: artifacts.actionPlan,
-    aiRemediation: artifacts.aiRemediation,
+    aiRemediation: artifacts.aiResult,
   })
 
   writeAuditArtifacts(paths, reportDocument, artifacts.actionPlan)

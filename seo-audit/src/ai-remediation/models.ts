@@ -29,7 +29,6 @@ interface ModelInstancesMap {
 }
 
 type ModelReturnType<T extends LLMProvider> = T extends keyof ModelInstancesMap ? ModelInstancesMap[T] : never
-
 /**
  * Initializes an Model instance based on the specified provider.
  *
@@ -37,9 +36,9 @@ type ModelReturnType<T extends LLMProvider> = T extends keyof ModelInstancesMap 
  * @param fields - The configuration fields required by the provider.
  * @returns An instance of the corresponding model service.
  */
-export function initModels<T extends LLMProvider = LLMProvider.OpenAI>(
+export function initModels<T extends LLMProvider = LLMProvider.Qwen>(
   fields?: ModelsParams<T>,
-  provider: T = LLMProvider.OpenAI as T,
+  provider: T = LLMProvider.Qwen as T,
 ): ModelReturnType<T> {
   switch (provider) {
     case LLMProvider.OpenAI:

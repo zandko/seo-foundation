@@ -1,6 +1,6 @@
-import type { AiRemediationResult } from '../ai-remediation'
 import type { HostAuditResult } from '../host-audit'
 import { DEFAULT_DIMENSION_COUNTS } from '../shared/constants'
+import type { AiRemediationResult } from '../ai-remediation'
 import type {
   CheckPageRecord,
   CheckSnapshot,

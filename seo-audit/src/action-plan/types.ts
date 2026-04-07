@@ -1,10 +1,11 @@
 import type { CheckPageRecord, DimensionSummary, RuleStat, SeoReport, Violation } from '../shared/types'
 import type { SeoRemediation } from '../remediation-playbook'
+import type { AiRemediationResult } from '../ai-remediation'
 
 export interface ActionPlanInput {
   report: SeoReport
   pages: CheckPageRecord[]
-  aiRemediation?: any // Keep for future AI scenarios
+  aiRemediation: AiRemediationResult | null
 }
 
 export interface UrlViolationGroup {
