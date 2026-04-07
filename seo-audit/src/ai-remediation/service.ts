@@ -1,12 +1,14 @@
-import { DEFAULT_AI_MODEL } from './constants'
+import { DEFAULT_AI_MODEL, DEFAULT_AI_PROVIDER } from './constants'
 import { requestAiRemediationFixes } from './agent'
 import { buildRuleContext } from './context'
+import { initModels } from './models'
 import type { AiRemediationOptions, AiRemediationResult } from './types'
 
 export async function generateAiRemediation({
   enabled = false,
   report,
   pages = [],
+  provider = DEFAULT_AI_PROVIDER,
   model = DEFAULT_AI_MODEL,
 }: AiRemediationOptions): Promise<AiRemediationResult> {
   if (!enabled) {
@@ -29,11 +31,17 @@ export async function generateAiRemediation({
   }
 
   try {
-    const items = await requestAiRemediationFixes({ model, context })
+    const modelInstance = initModels({ model }, provider)
+    
+    const items = await requestAiRemediationFixes({ 
+      model: modelInstance, 
+      context 
+    })
+
     return {
       enabled: true,
       attempted: true,
-      model,
+      model: `${provider}:${model}`,
       items,
     }
   }
@@ -41,7 +49,7 @@ export async function generateAiRemediation({
     return {
       enabled: true,
       attempted: true,
-      model,
+      model: `${provider}:${model}`,
       items: [],
       error: error instanceof Error ? error.message : String(error),
     }

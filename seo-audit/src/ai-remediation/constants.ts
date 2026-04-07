@@ -15,8 +15,15 @@ export const LanguageModels = {
   },
 } as const
 
-export const DEFAULT_AI_PROVIDER = LLMProvider.OpenAI
-export const DEFAULT_AI_MODEL = LanguageModels[LLMProvider.OpenAI].GPT_4_O_MINI
+type OpenAIModel = typeof LanguageModels[LLMProvider.OpenAI][keyof typeof LanguageModels[LLMProvider.OpenAI]]
+
+type QwenModel = typeof LanguageModels[LLMProvider.Qwen][keyof typeof LanguageModels[LLMProvider.Qwen]]
+
+
+export type LanguageModel = OpenAIModel | QwenModel
+
+export const DEFAULT_AI_PROVIDER = LLMProvider.Qwen
+export const DEFAULT_AI_MODEL: LanguageModel = LanguageModels[LLMProvider.Qwen].PLUS
 
 export const AI_EXECUTION_GUIDE_COMMAND =
   `node ./dist/audit.js --urls <urls.txt> --ai-remediation --ai-model ${DEFAULT_AI_MODEL}`

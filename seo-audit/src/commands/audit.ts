@@ -21,6 +21,7 @@ import type { AuditCliOptions } from '../cli/options'
 import type { HostAuditResult } from '../host-audit/types'
 import type { SeoReport } from '../shared/types'
 import type { CommandExecutionResult } from './types'
+import type { LanguageModel } from '../ai-remediation/constants'
 
 interface ExecuteAuditCommandInput {
   args: AuditCliOptions
@@ -109,7 +110,6 @@ async function buildAuditArtifacts(
   urls: string[],
   rulesPath: string,
 ): Promise<AuditArtifacts> {
-  const aiModel = args.aiModel || DEFAULT_AI_MODEL
   const result = await runSeoCheck({
     urls,
     rulesPath,
@@ -127,7 +127,7 @@ async function buildAuditArtifacts(
     enabled: args.aiRemediation,
     report: mergedReport,
     pages: result.pages,
-    model: aiModel,
+    model: (args.aiModel as LanguageModel) || DEFAULT_AI_MODEL,
   })
 
   const renderedActions = renderActionPlanMarkdown({

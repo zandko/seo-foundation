@@ -1,4 +1,5 @@
 import type { CheckPageRecord, SeoReport } from '../shared/types'
+import type { LanguageModel, LLMProvider } from './constants'
 
 export interface AiFix {
   ruleId: string
@@ -21,5 +22,6 @@ export interface AiRemediationOptions {
   enabled?: boolean
   report: SeoReport
   pages?: CheckPageRecord[]
-  model?: string
+  provider?: LLMProvider
+  model?: LanguageModel
 }
