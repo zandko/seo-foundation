@@ -4,11 +4,5 @@
   "version": "1.0.0",
   "workspaces": [
     "sar-core"
-  ],
-  "scripts": {
-    "seo:bundle": "pnpm -C seo-audit bundle",
-    "seo:audit": "node seo-audit/dist/audit.js",
-    "seo:generate": "node seo-audit/dist/generate.js",
-    "seo:discover": "node seo-audit/dist/discover.js"
-  }
+  ]
 }
