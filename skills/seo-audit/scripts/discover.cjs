@@ -95212,6 +95212,7 @@ var discoverCliArgsSchema = external_exports.object({
   help: booleanArgSchema.optional().default(false),
   h: booleanArgSchema.optional().default(false),
   "project-root": stringArgSchema.optional().default(""),
+  "route-source": stringArgSchema.optional().default(""),
   origin: stringArgSchema.optional().default("https://www.example.com"),
   "output-root": stringArgSchema.optional().default(".outputs"),
   out: stringArgSchema.optional().default("")
@@ -95221,6 +95222,7 @@ function parseDiscoverCliOptions(args) {
   return {
     help: parsed.help || parsed.h,
     projectRoot: parsed["project-root"],
+    routeSource: parsed["route-source"],
     origin: parsed.origin,
     outputRoot: parsed["output-root"],
     out: parsed.out
@@ -97031,9 +97033,9 @@ function buildRoutePathFromRelative(relativePath, {
 function nextPathFromFile(baseRoot, filePath, mode) {
   const rel = toRelativeUnixPath(baseRoot, filePath);
   if (mode === "app") {
-    if (!/\/page\.(js|jsx|ts|tsx|mdx)$/.test(`/${rel}`))
+    if (!/(^|\/)page\.(js|jsx|ts|tsx|mdx)$/.test(rel))
       return "";
-    const route2 = rel.replace(/\/page\.(js|jsx|ts|tsx|mdx)$/, "");
+    const route2 = rel.replace(/(^|\/)page\.(js|jsx|ts|tsx|mdx)$/, "");
     return buildRoutePathFromRelative(route2, {
       segmentOptions: {
         routeGroup: "skip",
@@ -97241,7 +97243,7 @@ function detectRouteSource(projectRoot) {
     return "nuxt";
   if (pathExists(path5__namespace.default.join(projectRoot, "app")) || pathExists(path5__namespace.default.join(projectRoot, "pages")))
     return "nextjs";
-  return "egg";
+  return null;
 }
 
 // src/route-sources/sample-params.ts
@@ -97368,7 +97370,7 @@ function buildRouteConfig(projectName, origin, templates, source = "auto") {
 var routeSourceSchema = external_exports.enum(["egg", "nuxt", "nextjs"]);
 var discoverRouteConfigOptionsSchema = external_exports.object({
   projectRoot: external_exports.string().trim().min(1),
-  routeSource: external_exports.string().trim().optional(),
+  routeSource: external_exports.string().trim().optional().default(""),
   origin: external_exports.string().trim().default("https://www.example.com")
 });
 var ROUTE_PARSERS = {
@@ -97376,14 +97378,24 @@ var ROUTE_PARSERS = {
   nuxt: parseNuxtRoutes,
   nextjs: parseNextRoutes
 };
+function resolveRouteSource(projectRoot, routeSource = "") {
+  const explicit = routeSource.trim();
+  if (explicit)
+    return routeSourceSchema.parse(explicit);
+  const autoDetected = detectRouteSource(projectRoot);
+  if (autoDetected)
+    return autoDetected;
+  throw new Error(
+    "unable to detect route source automatically; please pass --route-source egg|nuxt|nextjs"
+  );
+}
 function discoverRouteConfig({
   projectRoot,
   routeSource = "",
   origin = "https://www.example.com"
 }) {
   const input = discoverRouteConfigOptionsSchema.parse({ projectRoot, routeSource, origin });
-  const detectedSource = input.routeSource || detectRouteSource(input.projectRoot);
-  const detected = routeSourceSchema.catch("egg").parse(detectedSource);
+  const detected = resolveRouteSource(input.projectRoot, input.routeSource);
   const projectName = path5__namespace.default.basename(input.projectRoot);
   const parser2 = ROUTE_PARSERS[detected];
   const templates = parser2(input.projectRoot);
@@ -103636,7 +103648,12 @@ __toESM(require_imurmurhash());
 external_exports.object({
   thresholds: external_exports.object({
     minPassRate: external_exports.number().optional()
-  }).optional()
+  }).optional(),
+  rules: external_exports.array(external_exports.object({
+    id: external_exports.string().trim().min(1),
+    severity: external_exports.enum(["P0", "P1"]),
+    blocking: external_exports.boolean().optional()
+  })).optional()
 });
 
 // src/remediation-playbook/rules/canonical.ts
@@ -135846,7 +135863,11 @@ function executeDiscoverCommand({ args, cwd }) {
   const outputRoot = resolveArtifactRoot(workspaceRoot, args.outputRoot);
   if (!nodeFs.existsSync(projectRoot))
     return usageResult([`[discover] project-root not found: ${projectRoot}`]);
-  const config2 = discoverRouteConfig({ projectRoot, origin: args.origin });
+  const config2 = discoverRouteConfig({
+    projectRoot,
+    routeSource: args.routeSource,
+    origin: args.origin
+  });
   const project = deriveProjectKeyFromRoot(projectRoot);
   const outPath = args.out ? path5__namespace.default.resolve(cwd, args.out) : resolveProjectArtifactPath(outputRoot, project, "routes.json");
   writeJsonFile(outPath, config2);
@@ -135858,7 +135879,7 @@ function executeDiscoverCommand({ args, cwd }) {
 
 // src/cli/discover.ts
 function usage() {
-  console.log("Usage: discover --project-root <path> [--origin https://www.example.com] [--output-root .outputs] [--out <path>]");
+  console.log("Usage: discover --project-root <path> [--route-source egg|nuxt|nextjs] [--origin https://www.example.com] [--output-root .outputs] [--out <path>]");
 }
 function main() {
   const parsedArgs = parseArgs(process.argv.slice(2));

@@ -3,6 +3,12 @@
   "private": true,
   "version": "1.0.0",
   "workspaces": [
-    "sar-core"
-  ]
+    "core"
+  ],
+  "scripts": {
+    "seo:bundle": "pnpm -C core build",
+    "seo:discover": "node skills/seo-audit/scripts/discover.cjs",
+    "seo:generate": "node skills/seo-audit/scripts/generate.cjs",
+    "seo:audit": "node skills/seo-audit/scripts/audit.cjs"
+  }
 }

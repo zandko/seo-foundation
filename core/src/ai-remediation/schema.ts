@@ -7,7 +7,7 @@ import { z } from 'zod'
 export const aiFixSchema = z.object({
   ruleId: z.string().describe('The ID of the rule being fixed'),
   summary: z.string().describe('A brief explanation of the diagnostic based on page content'),
-  patch: z.string().describe('The illustrative code snippet or configuration block for the fix')
+  patch: z.string().describe('The illustrative code snippet or configuration block for the fix'),
 })
 
 export const aiRemediationSchema = z.object({

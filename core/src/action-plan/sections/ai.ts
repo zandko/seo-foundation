@@ -1,5 +1,4 @@
 import {
-  createBulletList,
   createCodeBlock,
   createHeading,
   createParagraph,
@@ -30,18 +29,9 @@ export function renderAiRemediationSection(context: ActionPlanContext): Content[
     nodes.push(createHeading(3, `Fix for ${item.ruleId}`))
     
     nodes.push(createParagraph(`**Analysis:** ${item.summary}`))
-    
-    if (item.fileHints && item.fileHints.length > 0) {
-      nodes.push(createParagraph(`**Suggested Areas:** ${item.fileHints.join(', ')}`))
-    }
 
     nodes.push(createParagraph('**Recommended Change / Code Snippet:**'))
     nodes.push(createCodeBlock('html', item.patch))
-
-    if (item.acceptance && item.acceptance.length > 0) {
-      nodes.push(createParagraph('**Acceptance Criteria:**'))
-      nodes.push(createBulletList(item.acceptance))
-    }
   }
 
   return nodes

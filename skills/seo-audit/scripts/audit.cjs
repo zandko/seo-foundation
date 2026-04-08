@@ -95234,6 +95234,7 @@ external_exports.object({
   help: booleanArgSchema.optional().default(false),
   h: booleanArgSchema.optional().default(false),
   "project-root": stringArgSchema.optional().default(""),
+  "route-source": stringArgSchema.optional().default(""),
   origin: stringArgSchema.optional().default("https://www.example.com"),
   "output-root": stringArgSchema.optional().default(".outputs"),
   out: stringArgSchema.optional().default("")
@@ -97413,7 +97414,7 @@ external_exports.object({
 external_exports.enum(["egg", "nuxt", "nextjs"]);
 external_exports.object({
   projectRoot: external_exports.string().trim().min(1),
-  routeSource: external_exports.string().trim().optional(),
+  routeSource: external_exports.string().trim().optional().default(""),
   origin: external_exports.string().trim().default("https://www.example.com")
 });
 
@@ -100238,10 +100239,29 @@ function counter(violations) {
 }
 
 // src/rule-engine/evaluate.ts
-function evaluatePages(pages, { minPassRate = 0.995 } = {}) {
-  const pageResults = pages.map((page) => ({ page, violations: validatePage(page) }));
+function applyRuleMeta(violations, ruleMetaById) {
+  if (!ruleMetaById || ruleMetaById.size === 0)
+    return violations;
+  return violations.map((violation) => {
+    const meta3 = ruleMetaById.get(violation.ruleId);
+    if (!meta3)
+      return violation;
+    if (violation.severity === meta3.severity && violation.blocking === meta3.blocking)
+      return violation;
+    return {
+      ...violation,
+      severity: meta3.severity,
+      blocking: meta3.blocking
+    };
+  });
+}
+function evaluatePages(pages, { minPassRate = 0.995, ruleMetaById } = {}) {
+  const pageResults = pages.map((page) => {
+    const violations2 = applyRuleMeta(validatePage(page), ruleMetaById);
+    return { page, violations: violations2 };
+  });
   const pageViolations = pageResults.flatMap((item) => item.violations);
-  const crossPageViolations = buildCrossPageViolations(pageResults);
+  const crossPageViolations = applyRuleMeta(buildCrossPageViolations(pageResults), ruleMetaById);
   const violations = [...pageViolations, ...crossPageViolations];
   const counts = counter(violations);
   const passed = pageResults.filter((item) => item.violations.length === 0).length;
@@ -100269,7 +100289,8 @@ function buildCheckPageRecord({ targetUrl, fetched, extracted }) {
   const canonical = extracted.canonical || finalUrl;
   const robots = extracted.robots || "index,follow";
   const pageType = inferPageTypeFromUrl(finalUrl);
-  const indexable = !hasNoindex(robots);
+  const hasIndexBlock = hasNoindex(robots) || hasNoindex(fetched.xRobotsTag);
+  const indexable = !hasIndexBlock;
   const queryKeys = extractQueryParamKeys(finalUrl);
   return {
     url: finalUrl,
@@ -115552,8 +115573,24 @@ var pMapSkip = /* @__PURE__ */ Symbol("skip");
 var ruleMapSchema = external_exports.object({
   thresholds: external_exports.object({
     minPassRate: external_exports.number().optional()
-  }).optional()
+  }).optional(),
+  rules: external_exports.array(external_exports.object({
+    id: external_exports.string().trim().min(1),
+    severity: external_exports.enum(["P0", "P1"]),
+    blocking: external_exports.boolean().optional()
+  })).optional()
 });
+function toRuleMetaById(rules2 = []) {
+  return new Map(
+    rules2.map((rule) => [
+      rule.id,
+      {
+        severity: rule.severity,
+        blocking: rule.blocking ?? rule.severity === "P0"
+      }
+    ])
+  );
+}
 async function runSeoCheck({
   urls,
   rulesPath,
@@ -115564,6 +115601,7 @@ async function runSeoCheck({
 }) {
   const ruleMap = ruleMapSchema.parse(readJsonFile(rulesPath));
   const targetMinPassRate = minPassRate || ruleMap.thresholds?.minPassRate || 0.995;
+  const ruleMetaById = toRuleMetaById(ruleMap.rules);
   const crawled = await pMap(urls, async (targetUrl) => {
     const fetched = await fetchHtmlWithTimeout(targetUrl, { timeoutMs, userAgent });
     const extracted = extractSeoFieldsFromHtml(fetched.html || "", { baseUrl: fetched.finalUrl || targetUrl });
@@ -115588,7 +115626,10 @@ async function runSeoCheck({
   }, { concurrency: Math.max(1, concurrency || 1) });
   const pages = crawled.map((item) => item.page);
   const snapshots = crawled.map((item) => item.snapshot);
-  const report = evaluatePages(pages, { minPassRate: targetMinPassRate });
+  const report = evaluatePages(pages, {
+    minPassRate: targetMinPassRate,
+    ruleMetaById
+  });
   const fetchedCount = snapshots.filter((item) => item.ok).length;
   const failedCount = snapshots.length - fetchedCount;
   const non200Count = snapshots.filter((item) => item.ok && item.status >= 400).length;
@@ -160613,11 +160654,7 @@ async function generateAiRemediation({
       enabled: true,
       attempted: true,
       model: `${provider}:${model}`,
-      items: items.map((item) => ({
-        ...item,
-        fileHints: item.fileHints || [],
-        acceptance: item.acceptance || []
-      }))
+      items
     };
   } catch (error48) {
     return {
@@ -160756,7 +160793,7 @@ async function executeAuditCommand({ args, cwd }) {
 
 // src/cli/audit.ts
 function usage() {
-  console.log("Usage: audit (--urls <urls.txt> | --routes <routes.json>) [--origin https://www.example.com] [--rules <rulemap.json>] [--output-root .outputs] [--project <name>] [--out <path>] [--skip-host-audit] [--fail-on-gate] [--ai-remediation] [--ai-model openai:gpt-4.1-mini]");
+  console.log("Usage: audit (--urls <urls.txt> | --routes <routes.json>) [--origin https://www.example.com] [--rules <rulemap.json>] [--output-root .outputs] [--project <name>] [--out <path>] [--skip-host-audit] [--fail-on-gate] [--ai-remediation] [--ai-model qwen:qwen-plus]");
 }
 async function main() {
   const parsedArgs = parseArgs(process.argv.slice(2));

@@ -5,7 +5,7 @@ import { executeAuditCommand, EXIT_CODE_USAGE } from '../commands'
 import { formatErrorDetails } from '../shared/error'
 
 function usage() {
-  console.log('Usage: audit (--urls <urls.txt> | --routes <routes.json>) [--origin https://www.example.com] [--rules <rulemap.json>] [--output-root .outputs] [--project <name>] [--out <path>] [--skip-host-audit] [--fail-on-gate] [--ai-remediation] [--ai-model openai:gpt-4.1-mini]')
+  console.log('Usage: audit (--urls <urls.txt> | --routes <routes.json>) [--origin https://www.example.com] [--rules <rulemap.json>] [--output-root .outputs] [--project <name>] [--out <path>] [--skip-host-audit] [--fail-on-gate] [--ai-remediation] [--ai-model qwen:qwen-plus]')
 }
 
 async function main() {

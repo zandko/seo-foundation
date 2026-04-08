@@ -7,7 +7,7 @@ import { buildCheckPageRecord } from './page-model'
 import { summarizeViolationDimensions } from './summary'
 import pMap from 'p-map'
 import { z } from 'zod'
-import type { CheckPageRecord, CheckSnapshot, SeoReport } from '../shared/types'
+import type { CheckPageRecord, CheckSnapshot, SeoReport, Severity } from '../shared/types'
 
 interface RunSeoCheckOptions {
   urls: string[]
@@ -22,12 +22,31 @@ const ruleMapSchema = z.object({
   thresholds: z.object({
     minPassRate: z.number().optional(),
   }).optional(),
+  rules: z.array(z.object({
+    id: z.string().trim().min(1),
+    severity: z.enum(['P0', 'P1']),
+    blocking: z.boolean().optional(),
+  })).optional(),
 })
 
 interface RunSeoCheckResult {
   report: SeoReport
   pages: CheckPageRecord[]
   snapshots: CheckSnapshot[]
+}
+
+function toRuleMetaById(
+  rules: Array<{ id: string, severity: Severity, blocking?: boolean }> = [],
+): Map<string, { severity: Severity, blocking: boolean }> {
+  return new Map(
+    rules.map(rule => [
+      rule.id,
+      {
+        severity: rule.severity,
+        blocking: rule.blocking ?? rule.severity === 'P0',
+      },
+    ]),
+  )
 }
 
 export async function runSeoCheck({
@@ -40,6 +59,7 @@ export async function runSeoCheck({
 }: RunSeoCheckOptions): Promise<RunSeoCheckResult> {
   const ruleMap = ruleMapSchema.parse(readJsonFile<unknown>(rulesPath))
   const targetMinPassRate = minPassRate || ruleMap.thresholds?.minPassRate || 0.995
+  const ruleMetaById = toRuleMetaById(ruleMap.rules)
 
   const crawled = await pMap(urls, async (targetUrl) => {
     const fetched = await fetchHtmlWithTimeout(targetUrl, { timeoutMs, userAgent })
@@ -66,7 +86,10 @@ export async function runSeoCheck({
 
   const pages = crawled.map(item => item.page)
   const snapshots = crawled.map(item => item.snapshot)
-  const report: SeoReport = evaluatePages(pages, { minPassRate: targetMinPassRate })
+  const report: SeoReport = evaluatePages(pages, {
+    minPassRate: targetMinPassRate,
+    ruleMetaById,
+  })
 
   const fetchedCount = snapshots.filter(item => item.ok).length
   const failedCount = snapshots.length - fetchedCount

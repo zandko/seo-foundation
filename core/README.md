@@ -13,7 +13,7 @@ URL-first SEO auditing tool (developed in TypeScript, executed as Node.js JS art
 - **Source**: `src/**/*.ts`
 - **Type Constraints**: TypeScript `strict: true`
 - **Bundler**: `tsup`
-- **Run via**: `node ./dist/*.js`
+- **Run via**: `node ../skills/seo-audit/scripts/*.cjs`
 
 ## Directories
 
@@ -36,22 +36,23 @@ Detailed Architecture: See `ARCHITECTURE.md`.
 ## Quick Start
 
 ```bash
-pnpm -C seo-audit bundle
-node ./seo-audit/dist/discover.js --project-root /abs/path/to/your-project --origin https://www.example.com
-node ./seo-audit/dist/generate.js --routes .outputs/<project>/routes.json
-node ./seo-audit/dist/audit.js --urls .outputs/<project>/urls.txt
+pnpm -C core build
+node ../skills/seo-audit/scripts/discover.cjs --project-root /abs/path/to/your-project --origin https://www.example.com
+node ../skills/seo-audit/scripts/generate.cjs --routes .outputs/<project>/routes.json
+node ../skills/seo-audit/scripts/audit.cjs --urls .outputs/<project>/urls.txt
 ```
 
 One-step audit (without separate `generate` execution):
 
 ```bash
-node ./seo-audit/dist/audit.js --routes seo-audit/examples/routes.sample.json --origin https://www.example.com
+node ../skills/seo-audit/scripts/audit.cjs --routes examples/routes.sample.json --origin https://www.example.com
 ```
 
 ## Input Arguments
 
 - `discover`
   - `--project-root`: Project root directory (Required).
+  - `--route-source`: Route parser (`egg | nuxt | nextjs`). Recommended when auto-detection is ambiguous.
   - `--origin`: Default origin (Optional).
   - `--output-root`: Output root directory, defaults to `.outputs`.
   - `--out`: Override default output file path.
@@ -77,7 +78,7 @@ node ./seo-audit/dist/audit.js --routes seo-audit/examples/routes.sample.json --
   - `--skip-host-audit`: Skip robots/sitemap site basic checks (Optional).
   - `--fail-on-gate`: Return non-zero exit code on gate failure.
   - `--ai-remediation`: Enable AI generation of executable patches (Optional).
-  - `--ai-model`: AI model name, defaults to `openai:gpt-4.1-mini`.
+  - `--ai-model`: AI model name, defaults to `qwen:qwen-plus`.
   - `--output-root`: Output root directory, defaults to `.outputs`.
   - `--out`: Override default output file path.
 
@@ -87,9 +88,9 @@ node ./seo-audit/dist/audit.js --routes seo-audit/examples/routes.sample.json --
 - `.outputs/<project>/urls.txt`
 - `.outputs/<project>/audit-report.json`
 - `.outputs/<project>/action-plan.md`
-- `dist/discover.js`
-- `dist/generate.js`
-- `dist/audit.js`
+- `../skills/seo-audit/scripts/discover.cjs`
+- `../skills/seo-audit/scripts/generate.cjs`
+- `../skills/seo-audit/scripts/audit.cjs`
 
 ## Key Third-party Dependencies
 

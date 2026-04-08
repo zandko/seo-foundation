@@ -5,14 +5,15 @@
   "type": "module",
   "description": "Enterprise-grade SEO Audit & Automated Remediation Toolkit",
   "scripts": {
-    "bundle": "tsup",
+    "build": "tsup",
     "typecheck": "tsc --noEmit",
-    "run:audit": "node ./dist/audit.js",
-    "run:generate": "node ./dist/generate.js",
-    "run:discover": "node ./dist/discover.js",
+    "run:audit": "node ../skills/seo-audit/scripts/audit.cjs",
+    "run:generate": "node ../skills/seo-audit/scripts/generate.cjs",
+    "run:discover": "node ../skills/seo-audit/scripts/discover.cjs",
     "run:audit:ts": "tsx ./src/cli/audit.ts",
     "run:generate:ts": "tsx ./src/cli/generate.ts",
-    "run:discover:ts": "tsx ./src/cli/discover.ts"
+    "run:discover:ts": "tsx ./src/cli/discover.ts",
+    "test": "pnpm run build && node --test ./tests/**/*.test.mjs"
   },
   "dependencies": {
     "@babel/parser": "^7.29.2",

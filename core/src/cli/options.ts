@@ -52,6 +52,7 @@ export interface GenerateCliOptions extends CommonCliOptions {
 
 export interface DiscoverCliOptions extends CommonCliOptions {
   projectRoot: string
+  routeSource: string
   origin: string
 }
 
@@ -125,6 +126,7 @@ const discoverCliArgsSchema = z.object({
   help: booleanArgSchema.optional().default(false),
   h: booleanArgSchema.optional().default(false),
   'project-root': stringArgSchema.optional().default(''),
+  'route-source': stringArgSchema.optional().default(''),
   origin: stringArgSchema.optional().default('https://www.example.com'),
   'output-root': stringArgSchema.optional().default('.outputs'),
   out: stringArgSchema.optional().default(''),
@@ -135,6 +137,7 @@ export function parseDiscoverCliOptions(args: CliArgs): DiscoverCliOptions {
   return {
     help: parsed.help || parsed.h,
     projectRoot: parsed['project-root'],
+    routeSource: parsed['route-source'],
     origin: parsed.origin,
     outputRoot: parsed['output-root'],
     out: parsed.out,

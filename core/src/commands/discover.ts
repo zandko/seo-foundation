@@ -28,7 +28,11 @@ export function executeDiscoverCommand({ args, cwd }: ExecuteDiscoverCommandInpu
   if (!existsSync(projectRoot))
     return usageResult([`[discover] project-root not found: ${projectRoot}`])
 
-  const config = discoverRouteConfig({ projectRoot, origin: args.origin })
+  const config = discoverRouteConfig({
+    projectRoot,
+    routeSource: args.routeSource,
+    origin: args.origin,
+  })
   const project = deriveProjectKeyFromRoot(projectRoot)
   const outPath = args.out
     ? path.resolve(cwd, args.out)

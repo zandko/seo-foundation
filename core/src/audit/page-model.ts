@@ -16,7 +16,8 @@ export function buildCheckPageRecord({ targetUrl, fetched, extracted }: BuildChe
   const canonical = extracted.canonical || finalUrl
   const robots = extracted.robots || 'index,follow'
   const pageType = inferPageTypeFromUrl(finalUrl)
-  const indexable = !hasNoindex(robots)
+  const hasIndexBlock = hasNoindex(robots) || hasNoindex(fetched.xRobotsTag)
+  const indexable = !hasIndexBlock
   const queryKeys = extractQueryParamKeys(finalUrl)
 
   return {

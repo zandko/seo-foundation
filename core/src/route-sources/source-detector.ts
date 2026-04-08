@@ -15,7 +15,9 @@ function hasNextConfig(projectRoot: string): boolean {
   return Boolean(findFirstExistingPath(projectRoot, ['next.config.js', 'next.config.mjs']))
 }
 
-export function detectRouteSource(projectRoot: string): 'egg' | 'nuxt' | 'nextjs' {
+export type RouteSource = 'egg' | 'nuxt' | 'nextjs'
+
+export function detectRouteSource(projectRoot: string): RouteSource | null {
   const pkgPath = path.join(projectRoot, 'package.json')
   if (pathExists(pkgPath)) {
     try {
@@ -40,5 +42,5 @@ export function detectRouteSource(projectRoot: string): 'egg' | 'nuxt' | 'nextjs
   if (pathExists(path.join(projectRoot, 'app')) || pathExists(path.join(projectRoot, 'pages')))
     return 'nextjs'
 
-  return 'egg'
+  return null
 }

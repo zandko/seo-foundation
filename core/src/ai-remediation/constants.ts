@@ -26,4 +26,4 @@ export const DEFAULT_AI_PROVIDER = LLMProvider.Qwen
 export const DEFAULT_AI_MODEL: LanguageModel = LanguageModels[LLMProvider.Qwen].PLUS
 
 export const AI_EXECUTION_GUIDE_COMMAND =
-  `node ./dist/audit.js --urls <urls.txt> --ai-remediation --ai-model ${DEFAULT_AI_MODEL}`
+  `node ../skills/seo-audit/scripts/audit.cjs --urls <urls.txt> --ai-remediation --ai-model ${DEFAULT_AI_PROVIDER}:${DEFAULT_AI_MODEL}`

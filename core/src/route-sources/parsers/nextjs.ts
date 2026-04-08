@@ -9,9 +9,9 @@ type NextRouteMode = 'app' | 'pages'
 function nextPathFromFile(baseRoot: string, filePath: string, mode: NextRouteMode): string {
   const rel = toRelativeUnixPath(baseRoot, filePath)
   if (mode === 'app') {
-    if (!/\/page\.(js|jsx|ts|tsx|mdx)$/.test(`/${rel}`))
+    if (!/(^|\/)page\.(js|jsx|ts|tsx|mdx)$/.test(rel))
       return ''
-    const route = rel.replace(/\/page\.(js|jsx|ts|tsx|mdx)$/, '')
+    const route = rel.replace(/(^|\/)page\.(js|jsx|ts|tsx|mdx)$/, '')
     return buildRoutePathFromRelative(route, {
       segmentOptions: {
         routeGroup: 'skip',

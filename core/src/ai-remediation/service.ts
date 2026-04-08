@@ -48,11 +48,7 @@ export async function generateAiRemediation({
       enabled: true,
       attempted: true,
       model: `${provider}:${model}`,
-      items: items.map(item => ({
-        ...item,
-        fileHints: item.fileHints || [],
-        acceptance: item.acceptance || []
-      }))
+      items,
     }
   }
   catch (error) {

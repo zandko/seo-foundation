@@ -4,9 +4,7 @@ import type { LanguageModel, LLMProvider } from './constants'
 export interface AiFix {
   ruleId: string
   summary: string
-  fileHints: string[]
   patch: string
-  acceptance: string[]
 }
 
 export interface AiRemediationResult {

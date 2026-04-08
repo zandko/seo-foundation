@@ -13,7 +13,7 @@ URL 优先的 SEO 审计工具 (使用 TypeScript 开发，打包后作为 Node.
 - **源码**: `src/**/*.ts`
 - **类型约束**: TypeScript `strict: true`
 - **打包工具**: `tsup`
-- **运行方式**: `node ./dist/*.js`
+- **运行方式**: `node ../skills/seo-audit/scripts/*.cjs`
 
 ## 目录结构 (Directories)
 
@@ -36,22 +36,23 @@ URL 优先的 SEO 审计工具 (使用 TypeScript 开发，打包后作为 Node.
 ## 快速开始 (Quick Start)
 
 ```bash
-pnpm -C seo-audit bundle
-node ./seo-audit/dist/discover.js --project-root /abs/path/to/your-project --origin https://www.example.com
-node ./seo-audit/dist/generate.js --routes .outputs/<project>/routes.json
-node ./seo-audit/dist/audit.js --urls .outputs/<project>/urls.txt
+pnpm -C core build
+node ../skills/seo-audit/scripts/discover.cjs --project-root /abs/path/to/your-project --origin https://www.example.com
+node ../skills/seo-audit/scripts/generate.cjs --routes .outputs/<project>/routes.json
+node ../skills/seo-audit/scripts/audit.cjs --urls .outputs/<project>/urls.txt
 ```
 
 一步式审计 (不单独执行 `generate`):
 
 ```bash
-node ./seo-audit/dist/audit.js --routes seo-audit/examples/routes.sample.json --origin https://www.example.com
+node ../skills/seo-audit/scripts/audit.cjs --routes examples/routes.sample.json --origin https://www.example.com
 ```
 
 ## 输入参数 (Input Arguments)
 
 - `discover`
   - `--project-root`: 项目根目录 (必填)。
+  - `--route-source`: 路由解析器 (`egg | nuxt | nextjs`)，自动识别不确定时建议显式传入。
   - `--origin`: 默认 Origin (可选)。
   - `--output-root`: 输出根目录，默认为 `.outputs`。
   - `--out`: 覆盖默认输出文件路径。
@@ -77,7 +78,7 @@ node ./seo-audit/dist/audit.js --routes seo-audit/examples/routes.sample.json --
   - `--skip-host-audit`: 跳过 robots/sitemap 站点基础检查 (可选)。
   - `--fail-on-gate`: 门禁失败时返回非零退出码。
   - `--ai-remediation`: 启用 AI 生成可执行补丁 (可选)。
-  - `--ai-model`: AI 模型名称，默认为 `openai:gpt-4.1-mini`。
+  - `--ai-model`: AI 模型名称，默认为 `qwen:qwen-plus`。
   - `--output-root`: 输出根目录，默认为 `.outputs`。
   - `--out`: 覆盖默认输出文件路径。
 
@@ -87,9 +88,9 @@ node ./seo-audit/dist/audit.js --routes seo-audit/examples/routes.sample.json --
 - `.outputs/<project>/urls.txt`
 - `.outputs/<project>/audit-report.json`
 - `.outputs/<project>/action-plan.md`
-- `dist/discover.js`
-- `dist/generate.js`
-- `dist/audit.js`
+- `../skills/seo-audit/scripts/discover.cjs`
+- `../skills/seo-audit/scripts/generate.cjs`
+- `../skills/seo-audit/scripts/audit.cjs`
 
 ## 关键第三方依赖 (Key Third-party Dependencies)
 

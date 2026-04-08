@@ -14,7 +14,8 @@
 - `standards/`: SEO 工程标准 (仅限 v1.0)。
 - `rulemaps/v1.0/`: 机器可读的规则映射 (YAML/JSON)。
 - `frameworks/`: 实现参考文档和示例。
-- `seo-audit/`: URL 优先的 SEO 审计工具 (`discover`/`generate`/`audit`)。
+- `core/`: URL 优先的 SEO 审计源码 (`discover`/`generate`/`audit`)。
+- `skills/seo-audit/scripts/`: 打包后的 CLI 运行产物。
 
 ## 架构边界 (Architectural Boundaries)
 
@@ -30,7 +31,7 @@
     - **职责**: 提供可复用的实现示例，并将其映射到统一的 SEO 输入契约。
     - **禁止**: 不重写规则定义。
 
-4.  **`seo-audit/` (执行层)**
+4.  **`core/` + `skills/seo-audit/scripts/` (执行层)**
     - **职责**: 执行 `discover`/`generate`/`audit` 并输出结构化结果。
     - **禁止**: 不与特定的项目业务逻辑耦合。
 
@@ -66,12 +67,12 @@
 11. 分两步运行:
     - 第一步: `pnpm seo:generate --routes <routes.json> --origin <domain>`。
     - 第二步: `pnpm seo:audit --urls .outputs/<project>/urls.txt`。
-12. 参见 `seo-audit/README.zh-CN.md` 查看详细参数和示例。
+12. 参见 `core/README.zh-CN.md` 查看详细参数和示例。
 
 ## 快速命令 (Quick Command)
 
 ```bash
-pnpm seo:audit --routes seo-audit/examples/routes.sample.json \
+pnpm seo:audit --routes core/examples/routes.sample.json \
   --origin https://www.your-domain.com
 ```
 
@@ -83,6 +84,6 @@ pnpm seo:audit --routes seo-audit/examples/routes.sample.json \
 
 ## 工具入口 (Tool Entry - 初始版本)
 
-- **URL 优先审计器 (URL-first Auditor)**: `seo-audit`
+- **URL 优先审计器 (URL-first Auditor)**: `pnpm seo:audit`
 
-推荐起点: 从 `seo-audit/examples/` 复制一个配置。
+推荐起点: 从 `core/examples/` 复制一个配置。

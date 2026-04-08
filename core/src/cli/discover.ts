@@ -5,7 +5,7 @@ import { executeDiscoverCommand, EXIT_CODE_USAGE } from '../commands'
 import { formatErrorDetails } from '../shared/error'
 
 function usage() {
-  console.log('Usage: discover --project-root <path> [--origin https://www.example.com] [--output-root .outputs] [--out <path>]')
+  console.log('Usage: discover --project-root <path> [--route-source egg|nuxt|nextjs] [--origin https://www.example.com] [--output-root .outputs] [--out <path>]')
 }
 
 function main() {

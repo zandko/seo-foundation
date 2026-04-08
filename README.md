@@ -13,7 +13,8 @@ A unified SEO engineering baseline across repositories, currently maintaining th
 - `standards/`: SEO engineering standards (v1.0 only).
 - `rulemaps/v1.0/`: Machine-readable rule mappings (YAML/JSON).
 - `frameworks/`: Implementation reference documentation and examples.
-- `seo-audit/`: URL-first SEO auditing tool (`discover`/`generate`/`audit`).
+- `core/`: URL-first SEO auditing source code (`discover`/`generate`/`audit`).
+- `skills/seo-audit/scripts/`: Bundled CLI runtime artifacts.
 
 ## Architectural Boundaries
 
@@ -29,7 +30,7 @@ A unified SEO engineering baseline across repositories, currently maintaining th
     - **Responsibility**: Provide reusable implementation examples and map them to the unified SEO input contract.
     - **Prohibited**: Do not rewrite rule definitions.
 
-4.  **`seo-audit/` (Execution Layer)**
+4.  **`core/` + `skills/seo-audit/scripts/` (Execution Layer)**
     - **Responsibility**: Execute `discover`/`generate`/`audit` and output structured results.
     - **Prohibited**: Do not couple with specific project business logic.
 
@@ -65,12 +66,12 @@ A unified SEO engineering baseline across repositories, currently maintaining th
 11. To run in two steps:
     - First: `pnpm seo:generate --routes <routes.json> --origin <domain>`.
     - Then: `pnpm seo:audit --urls .outputs/<project>/urls.txt`.
-12. See `seo-audit/README.md` for detailed parameters and examples.
+12. See `core/README.md` for detailed parameters and examples.
 
 ## Quick Command
 
 ```bash
-pnpm seo:audit --routes seo-audit/examples/routes.sample.json \
+pnpm seo:audit --routes core/examples/routes.sample.json \
   --origin https://www.your-domain.com
 ```
 
@@ -82,6 +83,6 @@ pnpm seo:audit --routes seo-audit/examples/routes.sample.json \
 
 ## Tool Entry (Initial Version)
 
-- **URL-first Auditor**: `seo-audit`
+- **URL-first Auditor**: `pnpm seo:audit`
 
-Recommended starting point: Copy a configuration from `seo-audit/examples/`.
+Recommended starting point: Copy a configuration from `core/examples/`.

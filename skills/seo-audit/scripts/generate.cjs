@@ -95223,6 +95223,7 @@ external_exports.object({
   help: booleanArgSchema.optional().default(false),
   h: booleanArgSchema.optional().default(false),
   "project-root": stringArgSchema.optional().default(""),
+  "route-source": stringArgSchema.optional().default(""),
   origin: stringArgSchema.optional().default("https://www.example.com"),
   "output-root": stringArgSchema.optional().default(".outputs"),
   out: stringArgSchema.optional().default("")
@@ -96029,7 +96030,7 @@ external_exports.object({
 external_exports.enum(["egg", "nuxt", "nextjs"]);
 external_exports.object({
   projectRoot: external_exports.string().trim().min(1),
-  routeSource: external_exports.string().trim().optional(),
+  routeSource: external_exports.string().trim().optional().default(""),
   origin: external_exports.string().trim().default("https://www.example.com")
 });
 
@@ -102590,7 +102591,12 @@ __toESM(require_imurmurhash());
 external_exports.object({
   thresholds: external_exports.object({
     minPassRate: external_exports.number().optional()
-  }).optional()
+  }).optional(),
+  rules: external_exports.array(external_exports.object({
+    id: external_exports.string().trim().min(1),
+    severity: external_exports.enum(["P0", "P1"]),
+    blocking: external_exports.boolean().optional()
+  })).optional()
 });
 
 // src/remediation-playbook/rules/canonical.ts
