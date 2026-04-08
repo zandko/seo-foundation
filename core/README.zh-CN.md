@@ -22,7 +22,7 @@ URL 优先的 SEO 审计工具 (使用 TypeScript 开发，打包后作为 Node.
 - `src/route-sources/*`: 路由发现和 URL 生成。
 - `src/output-artifacts/*`: 输出目录和文件路径规划。
 - `src/audit/*`: 页面抓取、页面建模和审计执行。
-- `src/rule-engine/*`: 页面级和跨页面规则引擎。
+- `src/rule-runtime/*`: 运行时评估器注册表、rulemap 驱动执行、评估编排与评分。
 - `src/action-plan/*`: 修复行动计划 (Markdown) 渲染。
 - `src/remediation-playbook/*`: 规则修复剧本 (步骤、命令、验收)。
 - `src/reporting/*`: `audit-report.json` 组装。
@@ -46,6 +46,12 @@ node ../skills/seo-audit/scripts/audit.cjs --urls .outputs/<project>/urls.txt
 
 ```bash
 node ../skills/seo-audit/scripts/audit.cjs --routes examples/routes.sample.json --origin https://www.example.com
+```
+
+质量校验:
+
+```bash
+pnpm -C core verify
 ```
 
 ## 输入参数 (Input Arguments)
@@ -73,7 +79,7 @@ node ../skills/seo-audit/scripts/audit.cjs --routes examples/routes.sample.json 
   - `--timeout-ms`: 抓取超时时间 (可选)。
   - `--concurrency`: 并发数 (可选)。
   - `--max-pages`: 最大检查页数 (可选)。
-  - `--min-pass-rate`: 覆盖默认通过率阈值 (可选)。
+  - `--min-pass-rate`: 运行时覆盖门禁通过率阈值 (可选，范围 `0~1`)。
   - `--user-agent`: 覆盖默认 User-Agent (可选)。
   - `--skip-host-audit`: 跳过 robots/sitemap 站点基础检查 (可选)。
   - `--fail-on-gate`: 门禁失败时返回非零退出码。
@@ -107,4 +113,4 @@ node ../skills/seo-audit/scripts/audit.cjs --routes examples/routes.sample.json 
 - `lodash-es`: 集合处理。
 - `@babel/parser` + `@babel/traverse`: Egg 路由 AST 解析。
 - `mdast-util-to-markdown` + `mdast-util-gfm`: Markdown 渲染。
-- `langchain` / `@langchain/openai`: AI 修复建议生成。
+- `@langchain/core` / `@langchain/openai`: AI 修复建议生成。

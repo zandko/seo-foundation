@@ -21,6 +21,19 @@ function numberArgSchema(fallback: number): z.ZodType<number> {
   }, z.number().finite()).catch(fallback)
 }
 
+function optionalRatioArgSchema(): z.ZodType<number | undefined> {
+  return z.preprocess((value) => {
+    if (typeof value === 'undefined' || value === null)
+      return undefined
+    if (typeof value !== 'string')
+      return value
+    const trimmed = value.trim()
+    if (trimmed === '')
+      return undefined
+    return Number(trimmed)
+  }, z.number().finite().min(0).max(1).optional())
+}
+
 export interface CommonCliOptions {
   help: boolean
   outputRoot: string
@@ -36,7 +49,7 @@ export interface AuditCliOptions extends CommonCliOptions {
   timeoutMs: number
   concurrency: number
   maxPages: number
-  minPassRate: number
+  minPassRate?: number
   userAgent: string
   skipHostAudit: boolean
   failOnGate: boolean
@@ -67,7 +80,7 @@ const auditCliArgsSchema = z.object({
   'timeout-ms': numberArgSchema(10000),
   concurrency: numberArgSchema(5),
   'max-pages': numberArgSchema(0),
-  'min-pass-rate': numberArgSchema(0),
+  'min-pass-rate': optionalRatioArgSchema(),
   'user-agent': stringArgSchema.optional().default(''),
   'skip-host-audit': booleanArgSchema.optional().default(false),
   'fail-on-gate': booleanArgSchema.optional().default(false),

@@ -2,6 +2,7 @@ import { orderBy } from 'lodash-es'
 import { toSeverityRank } from '../shared/severity'
 import { groupViolationsByRule, groupViolationsByRuleSorted, groupViolationsByUrl } from '../shared/violation-groups'
 import type { RuleStat, Violation } from '../shared/types'
+import { normalizeViolationUrl } from '../shared/violation'
 import type { RuleViolationGroup, UrlViolationGroup } from './types'
 
 export function collectRuleStats(violations: Violation[]): RuleStat[] {
@@ -9,7 +10,7 @@ export function collectRuleStats(violations: Violation[]): RuleStat[] {
     ruleId: group.ruleId,
     severity: group.severity,
     count: group.count,
-    urls: new Set(group.violations.map(item => item.url || '(unknown)')),
+    urls: new Set(group.violations.map(item => normalizeViolationUrl(item.url))),
     sample: group.violations[0],
   }))
 }

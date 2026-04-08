@@ -3,16 +3,24 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { uniq } from 'lodash-es'
 import { readProjectNameFromUrlFile, readUrlsFromFile, runSeoCheck, summarizeViolationDimensions } from '../audit'
 import { renderActionPlanMarkdown } from '../action-plan'
-import { loadBuiltUrlsFromFile } from '../route-sources'
+import { loadBuiltUrlsFromFile } from '../route-sources/url-builder'
 import { applyHostRules, collectHostAudit, HOST_AUDIT_MAX_BYTES, renderHostAuditMarkdown } from '../host-audit'
 import { buildAuditReportDocument, buildAuditSummaryLine } from '../reporting'
-import { generateAiRemediation, LLMProvider, type LanguageModel, DEFAULT_AI_MODEL, DEFAULT_AI_PROVIDER, type AiRemediationResult } from '../ai-remediation'
+import type { AuditReportDocument } from '../reporting/audit-report'
 import {
-  resolveWorkspaceRoot,
+  DEFAULT_AI_MODEL,
+  DEFAULT_AI_PROVIDER,
+  generateAiRemediation,
+  parseAiModelSpecifier,
+  type AiRemediationResult,
+  type SelectedAiModel,
+} from '../ai-remediation'
+import type { RuntimeRule } from '../rule-runtime/types'
+import {
   deriveProjectKeyFromRoutes,
   deriveProjectKeyFromUrls,
-  resolveArtifactRoot,
-  resolveProjectArtifactPath,
+  resolveArtifactFilePath,
+  resolveWorkspaceRoot,
   toSafeSlug,
   writeJsonFile,
 } from '../output-artifacts'
@@ -41,6 +49,8 @@ interface AuditArtifacts {
   aiResult: AiRemediationResult
   result: Awaited<ReturnType<typeof runSeoCheck>>
 }
+
+type AiRuntimeConfig = SelectedAiModel
 
 function emptyHostAudit(): HostAuditResult {
   return {
@@ -80,10 +90,14 @@ function resolveCheckPaths(
   projectName: string,
 ): AuditPaths {
   const rulesPath = resolveRulesPath(args, cwd, workspaceRoot)
-  const outputRoot = resolveArtifactRoot(workspaceRoot, args.outputRoot)
-  const outPath = args.out
-    ? path.resolve(cwd, args.out)
-    : resolveProjectArtifactPath(outputRoot, projectName, 'audit-report.json')
+  const outPath = resolveArtifactFilePath({
+    cwd,
+    workspaceRoot,
+    project: projectName,
+    fileName: 'audit-report.json',
+    outputRoot: args.outputRoot,
+    out: args.out,
+  })
   const actionPlanPath = path.join(path.dirname(outPath), 'action-plan.md')
 
   return {
@@ -93,38 +107,39 @@ function resolveCheckPaths(
   }
 }
 
-/**
- * Parses ai-model string like "qwen:qwen-plus" or just "gpt-4o"
- */
-function parseAiModelArg(input: string): { provider: LLMProvider, model: LanguageModel } {
-  if (!input) return { provider: DEFAULT_AI_PROVIDER, model: DEFAULT_AI_MODEL }
-  
-  const parts = input.split(':')
-  if (parts.length === 2) {
-    return { 
-      provider: parts[0] as LLMProvider, 
-      model: parts[1] as LanguageModel 
-    }
-  }
-  
-  return { provider: DEFAULT_AI_PROVIDER, model: input as LanguageModel }
-}
-
-async function collectHostAuditForAudit(args: AuditCliOptions, urls: string[]): Promise<HostAuditResult> {
+async function collectHostAuditForAudit(
+  args: AuditCliOptions,
+  urls: string[],
+  hostRules: RuntimeRule[],
+): Promise<HostAuditResult> {
   if (args.skipHostAudit)
+    return emptyHostAudit()
+
+  if (hostRules.length === 0)
     return emptyHostAudit()
 
   return collectHostAudit(urls, {
     timeoutMs: args.timeoutMs,
     maxBytes: HOST_AUDIT_MAX_BYTES,
     userAgent: args.userAgent || undefined,
+    enabledHostRules: hostRules,
   })
+}
+
+function resolveAiRuntimeConfig(args: AuditCliOptions): AiRuntimeConfig {
+  if (args.aiRemediation)
+    return parseAiModelSpecifier(args.aiModel)
+  return {
+    provider: DEFAULT_AI_PROVIDER,
+    model: DEFAULT_AI_MODEL,
+  }
 }
 
 async function buildAuditArtifacts(
   args: AuditCliOptions,
   urls: string[],
   rulesPath: string,
+  aiConfig: AiRuntimeConfig,
 ): Promise<AuditArtifacts> {
   const result = await runSeoCheck({
     urls,
@@ -132,26 +147,29 @@ async function buildAuditArtifacts(
     timeoutMs: args.timeoutMs,
     concurrency: args.concurrency,
     userAgent: args.userAgent || undefined,
-    minPassRate: args.minPassRate > 0 ? args.minPassRate : undefined,
+    minPassRate: args.minPassRate,
   })
 
-  const hostAudit = await collectHostAuditForAudit(args, urls)
-  const mergedReport = applyHostRules(result.report, hostAudit)
+  const hostAudit = await collectHostAuditForAudit(args, urls, result.ruleBuckets.hostRules)
+  const mergedReport = applyHostRules(result.report, hostAudit, {
+    hostRules: result.ruleBuckets.hostRules,
+    gateRules: result.ruleBuckets.gateRules,
+    pages: result.pages,
+    runtimeRules: result.runtimeRules,
+    minPassRateOverride: result.minPassRateOverride,
+    scoreBase: result.scoreBase,
+    severityPenalties: result.severityPenalties,
+  })
   mergedReport.dimensionSummary = summarizeViolationDimensions(mergedReport.violations)
 
-  // 1. Resolve AI Model Config
-  const { provider, model } = parseAiModelArg(args.aiModel)
-
-  // 2. Generate AI Remediation
   const aiResult = await generateAiRemediation({
     enabled: args.aiRemediation,
     report: mergedReport,
     pages: result.pages,
-    provider,
-    model,
+    provider: aiConfig.provider,
+    model: aiConfig.model,
   })
 
-  // 3. Render Action Plan with AI suggestions
   const renderedActions = renderActionPlanMarkdown({
     report: mergedReport,
     pages: result.pages,
@@ -171,8 +189,7 @@ async function buildAuditArtifacts(
   }
 }
 
-function writeAuditArtifacts(paths: AuditPaths, reportDocument: any, actionPlan: string): void {
-  // Use 'unknown' for reportDocument here as it's a transient object for JSON write
+function writeAuditArtifacts(paths: AuditPaths, reportDocument: AuditReportDocument, actionPlan: string): void {
   writeJsonFile(paths.outPath, reportDocument)
   mkdirSync(path.dirname(paths.actionPlanPath), { recursive: true })
   writeFileSync(paths.actionPlanPath, actionPlan, 'utf8')
@@ -189,7 +206,8 @@ export async function executeAuditCommand({ args, cwd }: ExecuteAuditCommandInpu
 
   const projectName = resolveProjectName(args, cwd, urls)
   const paths = resolveCheckPaths(args, cwd, workspaceRoot, projectName)
-  const artifacts = await buildAuditArtifacts(args, urls, paths.rulesPath)
+  const aiConfig = resolveAiRuntimeConfig(args)
+  const artifacts = await buildAuditArtifacts(args, urls, paths.rulesPath, aiConfig)
 
   const reportDocument = buildAuditReportDocument({
     project: projectName,

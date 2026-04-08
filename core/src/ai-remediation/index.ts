@@ -1,4 +1,5 @@
-export { DEFAULT_AI_MODEL, DEFAULT_AI_PROVIDER, AI_EXECUTION_GUIDE_COMMAND, LLMProvider, LanguageModels, LanguageModel } from './constants'
-export { initModels } from './models'
+export { DEFAULT_AI_MODEL, DEFAULT_AI_PROVIDER, AI_EXECUTION_GUIDE_COMMAND } from './constants'
+export { parseAiModelSpecifier } from './model-selector'
 export { generateAiRemediation } from './service'
-export type { AiFix, AiRemediationOptions, AiRemediationResult } from './types'
+export type { SelectedAiModel } from './model-selector'
+export type { AiRemediationOptions, AiRemediationResult } from './types'

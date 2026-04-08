@@ -2,6 +2,7 @@ import type { DimensionKey, Severity } from './base'
 
 export interface Violation {
   ruleId: string
+  dimension: DimensionKey
   severity: Severity
   blocking: boolean
   url: string
@@ -13,12 +14,10 @@ export interface ScorePage {
   url: string
   pageType: string
   seoScore: number
-  aiReadinessScore: number
 }
 
 export interface ScoreSummary {
   seoScoreAvg: number
-  aiReadinessScoreAvg: number
   pages: ScorePage[]
 }
 
@@ -45,6 +44,7 @@ export interface SeoReport {
   passRate: number
   p0Count: number
   p1Count: number
+  p2Count: number
   blockingCount: number
   minPassRate: number
   passedGate: boolean

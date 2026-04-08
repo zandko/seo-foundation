@@ -9,7 +9,7 @@ interface ErrorShape {
 
 export function formatErrorDetails(error: unknown, fallback = 'operation failed'): string {
   const serialized = serializeError(error) as ErrorShape
-  const toText = (value: unknown) => String(value || '').trim()
+  const toText = (value: unknown) => String(value ?? '').trim()
   const details = compact([
     toText(serialized.message),
     toText(serialized.code),

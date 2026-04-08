@@ -11,7 +11,7 @@ export function renderRuleActionSection(context: ActionPlanContext): Content[] {
   const nodes: Content[] = [createHeading(2, 'Remediation Checklist')]
 
   if (context.ruleGroups.length === 0) {
-    nodes.push(createParagraph('✅ All SEO checks passed.'))
+    nodes.push(createParagraph('All SEO checks passed.'))
     return nodes
   }
 

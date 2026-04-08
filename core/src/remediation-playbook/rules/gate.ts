@@ -36,3 +36,5 @@ export const gateRemediations: SeoRemediation[] = [
     ],
   },
 ]
+
+export const GATE_RULE_IDS = gateRemediations.map(item => item.ruleId)

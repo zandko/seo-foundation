@@ -1,10 +1,9 @@
 import path from 'node:path'
 import { existsSync } from 'node:fs'
-import { loadBuiltUrlsFromFile, writeUrlListFile } from '../route-sources'
+import { loadBuiltUrlsFromFile, writeUrlListFile } from '../route-sources/url-builder'
 import {
   deriveProjectKeyFromRoutes,
-  resolveArtifactRoot,
-  resolveProjectArtifactPath,
+  resolveArtifactFilePath,
   resolveWorkspaceRoot,
 } from '../output-artifacts'
 import { successResult, usageResult } from './result'
@@ -22,15 +21,19 @@ export function executeGenerateCommand({ args, cwd }: ExecuteGenerateCommandInpu
 
   const workspaceRoot = resolveWorkspaceRoot(cwd)
   const routesPath = path.resolve(cwd, args.routes)
-  const outputRoot = resolveArtifactRoot(workspaceRoot, args.outputRoot)
 
   if (!existsSync(routesPath))
     return usageResult([`[generate] routes file not found: ${routesPath}`])
 
   const project = deriveProjectKeyFromRoutes(routesPath)
-  const outPath = args.out
-    ? path.resolve(cwd, args.out)
-    : resolveProjectArtifactPath(outputRoot, project, 'urls.txt')
+  const outPath = resolveArtifactFilePath({
+    cwd,
+    workspaceRoot,
+    project,
+    fileName: 'urls.txt',
+    outputRoot: args.outputRoot,
+    out: args.out,
+  })
 
   const urls = loadBuiltUrlsFromFile(routesPath, { originOverride: args.origin, maxUrls: args.maxUrls })
   if (urls.length === 0)

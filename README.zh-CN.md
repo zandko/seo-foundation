@@ -76,6 +76,15 @@ pnpm seo:audit --routes core/examples/routes.sample.json \
   --origin https://www.your-domain.com
 ```
 
+## 工程质量门禁 (Engineering Quality Gate)
+
+```bash
+pnpm seo:verify
+```
+
+该命令会执行核心引擎的严格类型检查与测试集。
+同一套校验会在 CI 中对每次 push/PR 自动执行。
+
 ## 当前默认版本 (Current Default Version)
 
 - **标准**: `v1.0`
@@ -85,5 +94,12 @@ pnpm seo:audit --routes core/examples/routes.sample.json \
 ## 工具入口 (Tool Entry - 初始版本)
 
 - **URL 优先审计器 (URL-first Auditor)**: `pnpm seo:audit`
+
+## 开源治理文件 (Open Source Files)
+
+- `LICENSE`
+- `CONTRIBUTING.md`
+- `CODE_OF_CONDUCT.md`
+- `SECURITY.md`
 
 推荐起点: 从 `core/examples/` 复制一个配置。

@@ -1,16 +1,20 @@
-import { DEFAULT_CHECK_USER_AGENT } from '../audit'
 import { sumBy } from 'lodash-es'
 import pMap from 'p-map'
-import { isRedirectStatus } from '../shared/http'
+import { DEFAULT_CHECK_USER_AGENT, isRedirectStatus } from '../shared/http'
 import { originsFromUrls, urlsOfOrigin } from '../shared/url'
+import { matchHostRules } from '../rule-runtime/host'
+import type { RuntimeRule } from '../rule-runtime/types'
 import { HOST_AUDIT_CONCURRENCY, HOST_AUDIT_MAX_BYTES, HOST_AUDIT_TIMEOUT_MS } from './constants'
 import { fetchText } from './fetch'
-import { countHostWarnings } from './policy'
 import { parseSitemapUrlsFromRobots, robotsBlocksStatic, robotsGlobalDisallow } from './robots'
 import { buildCoverageRatio, extractSitemapLocs, looksLikeSitemapXml } from './sitemap'
 import type { FetchTextOptions, FetchTextResult, HostAuditCheck, HostAuditResult } from './types'
 
 type SitemapProbeResult = FetchTextResult & { sourceUrl: string }
+
+interface CollectHostAuditOptions extends FetchTextOptions {
+  enabledHostRules?: RuntimeRule[]
+}
 
 function createFailedSitemapResult(url: string): SitemapProbeResult {
   return {
@@ -37,7 +41,7 @@ async function probeSitemapCandidates(urls: string[], options: FetchTextOptions)
       return result
   }
 
-  return firstProbe || createFailedSitemapResult(urls[0] || '')
+  return firstProbe ?? createFailedSitemapResult(urls[0] ?? '')
 }
 
 export async function collectHostAudit(
@@ -46,7 +50,8 @@ export async function collectHostAudit(
     timeoutMs = HOST_AUDIT_TIMEOUT_MS,
     maxBytes = HOST_AUDIT_MAX_BYTES,
     userAgent = DEFAULT_CHECK_USER_AGENT,
-  }: FetchTextOptions = {},
+    enabledHostRules = [],
+  }: CollectHostAuditOptions = {},
 ): Promise<HostAuditResult> {
   const origins = originsFromUrls(urls)
   const checks = await pMap(origins, async (origin): Promise<HostAuditCheck> => {
@@ -71,7 +76,7 @@ export async function collectHostAudit(
     const sitemapLocs = extractSitemapLocs(sitemap.body)
     const coverageRatio = sitemap.ok ? buildCoverageRatio(urlsPerOrigin, sitemapLocs) : 0
 
-    return {
+    const check: HostAuditCheck = {
       origin,
       robots: {
         ok: robotsStatusOk,
@@ -91,14 +96,22 @@ export async function collectHostAudit(
         locCount: sitemapLocs.length,
         coverageRatio,
       },
+      warnings: [],
     }
+
+    check.warnings = matchHostRules(check, enabledHostRules).map(({ rule, message }) => ({
+      ruleId: rule.id,
+      message,
+    }))
+
+    return check
   }, { concurrency: HOST_AUDIT_CONCURRENCY })
 
   const summary = {
     hostCount: checks.length,
     robotsOkCount: checks.filter(item => item.robots.ok).length,
     sitemapOkCount: checks.filter(item => item.sitemap.ok).length,
-    warningCount: sumBy(checks, countHostWarnings),
+    warningCount: sumBy(checks, check => check.warnings?.length ?? 0),
   }
 
   return { summary, checks }

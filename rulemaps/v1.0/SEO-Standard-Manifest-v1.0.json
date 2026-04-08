@@ -73,6 +73,12 @@
   },
   "gates": {
     "minPassRate": 0.995,
-    "mustHaveP0": 0
+    "mustHaveP0": 0,
+    "scoreBase": 100,
+    "severityPenalties": {
+      "p0": 4,
+      "p1": 2,
+      "p2": 1
+    }
   }
 }

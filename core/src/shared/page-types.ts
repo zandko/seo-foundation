@@ -40,11 +40,11 @@ function urlPathname(urlValue = ''): string {
   const parsed = parseUrl(urlValue)
   if (parsed)
     return parsed.pathname.toLowerCase()
-  return String(urlValue || '').toLowerCase()
+  return String(urlValue ?? '').toLowerCase()
 }
 
 export function inferPageTypeFromUrl(urlValue = ''): PageType {
   const pathname = urlPathname(urlValue)
   const matched = PAGE_TYPE_RULES.find(item => item.pattern.test(pathname))
-  return matched?.type || 'generic'
+  return matched?.type ?? 'generic'
 }

@@ -2,8 +2,15 @@ import robotsParser from 'robots-parser'
 import { compact, uniq } from 'lodash-es'
 import { normalizeOrigin, toAbsoluteUrl } from '../shared/url'
 
+const ROBOTS_FALLBACK_ORIGIN = 'https://example.com'
+
+function originOrFallback(origin = ''): string {
+  const normalized = normalizeOrigin(origin)
+  return normalized === '' ? ROBOTS_FALLBACK_ORIGIN : normalized
+}
+
 function buildRobotsParser(body = '', origin = '') {
-  const baseOrigin = normalizeOrigin(origin) || 'https://example.com'
+  const baseOrigin = originOrFallback(origin)
   return robotsParser(`${baseOrigin}/robots.txt`, body)
 }
 
@@ -26,13 +33,13 @@ export function parseSitemapUrlsFromRobots(body = '', origin = ''): string[] {
 
 export function robotsGlobalDisallow(body = '', origin = ''): boolean {
   const parser = buildRobotsParser(body, origin)
-  const target = `${normalizeOrigin(origin) || 'https://example.com'}/`
+  const target = `${originOrFallback(origin)}/`
   return parser.isAllowed(target, '*') === false
 }
 
 export function robotsBlocksStatic(body = '', origin = ''): boolean {
   const parser = buildRobotsParser(body, origin)
-  const baseOrigin = normalizeOrigin(origin) || 'https://example.com'
+  const baseOrigin = originOrFallback(origin)
   const staticCandidates = [
     '/_next/static/chunk.js',
     '/_nuxt/entry.js',

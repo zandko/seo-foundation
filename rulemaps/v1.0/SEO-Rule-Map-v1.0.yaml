@@ -1,584 +1,790 @@
+---
 version: 1.0.0
 standard: SEO-Engineering-Standard-v1.0
-updated_at: 2026-04-03
-
+updatedAt: '2026-04-03'
 thresholds:
-  min_pass_rate: 0.995
-  min_pass_rate_rule: SEO-GATE-002
-  sample_formula: "max(200, changed_urls * 5%)"
-  template_coverage_gte: 0.8
-  release_gates:
-    - id: SEO-GATE-001
-      condition: "effective_p0_count == 0"
-    - id: SEO-GATE-002
-      condition: "pass_rate >= 0.995"
-
-rules:
-  - id: SEO-CONTRACT-001
-    name: title Non-empty
-    category: contract
-    severity: P0
-    blocking: true
-    trigger: Any page
-    pass_condition: title length > 0 after trimming whitespace
-    boundary_notes: Template default values are acceptable, but empty strings and pure whitespace fail.
-    common_failures:
-      - title is only supplemented during the CSR phase, making the first byte empty.
-  - id: SEO-CONTRACT-002
-    name: canonical Non-empty
-    category: contract
-    severity: P0
-    blocking: true
-    trigger: Any page
-    pass_condition: canonical is non-empty
-    boundary_notes: Non-empty does not mean valid; absolute URLs are further constrained by SEO-CANONICAL-001.
-    common_failures:
-      - Missing environment domain leads to an empty canonical.
-  - id: SEO-CONTRACT-003
-    name: Index Page description Non-empty
-    category: contract
-    severity: P0
-    blocking: true
-    trigger: indexable=true
-    pass_condition: description length > 0 after trimming whitespace
-    boundary_notes: description is not mandatory for indexable=false pages.
-    common_failures:
-      - Template placeholder copy is not replaced with actual content.
-  - id: SEO-CONTRACT-004
-    name: robots No Conflicts
-    category: contract
-    severity: P0
-    blocking: true
-    trigger: Any page
-    pass_condition: robots does not contain both index and noindex simultaneously
-    boundary_notes: Case-insensitive; conflicts are determined after comma-splitting.
-    common_failures:
-      - Rule stacking results in both index and noindex appearing.
-  - id: SEO-CONTRACT-005
-    name: pageType Valid
-    category: contract
-    severity: P0
-    blocking: true
-    trigger: Any page
-    pass_condition: pageType is within the enumeration (pdp/plp/brand/campaign/content/generic)
-    boundary_notes: New pageTypes must have their rule standards expanded before going live.
-    common_failures:
-      - Business custom pageType is not included in the enumeration.
-
-  - id: SEO-CANONICAL-001
-    name: canonical as Absolute URL
-    category: canonical
-    severity: P0
-    blocking: true
-    trigger: canonical exists
-    pass_condition: canonical is an http/https absolute URL
-    boundary_notes: Relative paths and protocol-relative URLs fail.
-    common_failures:
-      - canonical=/product/123
-      - canonical=//example.com/path
-  - id: SEO-CANONICAL-002
-    name: canonical Without Tracking Params
-    category: canonical
-    severity: P1
-    blocking: false
-    trigger: canonical exists
-    pass_condition: canonical does not contain utm_*/spm/from parameters
-    boundary_notes: Tracking parameters must not pollute the canonical.
-    common_failures:
-      - Business URL parameters are passed through to the canonical.
-  - id: SEO-CANONICAL-003
-    name: canonical Should Match Final URL
-    category: canonical
-    severity: P1
-    blocking: false
-    trigger: Both canonical and final_url are normalizable
-    pass_condition: normalize(canonical) == normalize(final_url)
-    boundary_notes: Should point to the same path after ignoring query parameters and trailing slashes.
-    common_failures:
-      - canonical points to an old path or an incorrect language site.
-  - id: SEO-CANONICAL-004
-    name: Unique canonical Tag
-    category: canonical
-    severity: P1
-    blocking: false
-    trigger: link rel=canonical exists on the page
-    pass_condition: Number of canonical tags <= 1
-    boundary_notes: Duplicate canonicals result in signal inconsistency.
-    common_failures:
-      - Layout and components both inject a canonical tag.
-  - id: SEO-CANONICAL-005
-    name: Parameter Page canonical Convergence Recommended
-    category: canonical
-    severity: P1
-    blocking: false
-    trigger: indexable=true and non-pagination query parameters exist
-    pass_condition: canonical does not include query parameters
-    boundary_notes: Parameterized index pages should prioritize pointing to the parameter-free main address.
-    common_failures:
-      - canonical passes through filter parameters directly.
-  - id: SEO-CANONICAL-006
-    name: Pagination Page canonical Retains Page Param
-    category: canonical
-    severity: P1
-    blocking: false
-    trigger: indexable=true with only pagination parameters and page > 1
-    pass_condition: canonical includes the current page number parameter
-    boundary_notes: Applies only to pure pagination parameter pages (no filter/sort parameters).
-    common_failures:
-      - canonicals for pagination pages like page=2/3 all point to the first page.
-
-  - id: SEO-INDEX-001
-    name: Page Status Code Must Be 200
-    category: index
-    severity: P0
-    blocking: true
-    trigger: Any page
-    pass_condition: status_code == 200
-    boundary_notes: 3xx/4xx/5xx are all treated as failures.
-    common_failures:
-      - Unconverged redirection chains.
-      - Page returns an error status.
-  - id: SEO-INDEX-002
-    name: Page Content Type Must Be HTML
-    category: index
-    severity: P0
-    blocking: true
-    trigger: Any page
-    pass_condition: content_type contains text/html or application/xhtml+xml
-    boundary_notes: Non-HTML pages should not enter the index page detection standard.
-    common_failures:
-      - Gateway returns a JSON/text error page.
-  - id: SEO-INDEX-003
-    name: Index Page Must Not Be Blocked by noindex
-    category: index
-    severity: P0
-    blocking: true
-    trigger: indexable=true
-    pass_condition: Neither meta robots nor X-Robots-Tag contains noindex
-    boundary_notes: Failure if noindex appears in either location.
-    common_failures:
-      - noindex incorrectly configured for production index pages.
-  - id: SEO-INDEX-004
-    name: meta refresh Discouraged
-    category: index
-    severity: P1
-    blocking: false
-    trigger: meta http-equiv=refresh exists
-    pass_condition: Page does not contain meta refresh
-    boundary_notes: Server-side redirection strategies should be preferred.
-    common_failures:
-      - Residual refresh redirects in templates.
-  - id: SEO-INDEX-005
-    name: Filter/Sort Parameter Page Index Strategy
-    category: index
-    severity: P1
-    blocking: false
-    trigger: indexable=true and non-pagination query parameters exist
-    pass_condition: Page is noindex or canonical converges to the parameter-free main address
-    boundary_notes: Avoid large-scale entry of filter combination pages into the index pool.
-    common_failures:
-      - Filter page is indexable and canonical retains filter parameters.
-
-  - id: SEO-SCHEMA-001
-    name: Index Page schema Exists
-    category: schema
-    severity: P1
-    blocking: false
-    trigger: indexable=true and pageType!=generic
-    pass_condition: At least one schema exists
-    boundary_notes: schema is not mandatory for generic pages.
-    common_failures:
-      - No schema in the first byte; only client-side injection.
-  - id: SEO-SCHEMA-002
-    name: schema Contains @context/@type
-    category: schema
-    severity: P0
-    blocking: true
-    trigger: schema exists
-    pass_condition: Every schema contains both @context and @type
-    boundary_notes: Failure if any entry in the array is missing a field.
-    common_failures:
-      - Only @type is provided.
-  - id: SEO-SCHEMA-004
-    name: schema @context Must Be schema.org
-    category: schema
-    severity: P0
-    blocking: true
-    trigger: schema exists
-    pass_condition: @context == https://schema.org
-    boundary_notes: http://schema.org is treated as a failure.
-    common_failures:
-      - Legacy templates use http context.
-  - id: SEO-SCHEMA-005
-    name: schema Type Should Match pageType
-    category: schema
-    severity: P1
-    blocking: false
-    trigger: indexable=true and schema exists
-    pass_condition: schema @type covers the expected mapping of the pageType
-    boundary_notes: Additional types are allowed, but core types must be present.
-    common_failures:
-      - PLP missing BreadcrumbList.
-      - content missing Article or BlogPosting.
-  - id: SEO-SCHEMA-006
-    name: JSON-LD Must Be Parsable
-    category: schema
-    severity: P1
-    blocking: false
-    trigger: JSON-LD script exists
-    pass_condition: jsonld_parse_error_count == 0
-    boundary_notes: Any JSON-LD syntax error should be fixed.
-    common_failures:
-      - Trailing commas.
-      - Illegal quotes.
-  - id: SEO-SCHEMA-007
-    name: JSON-LD Core Fields Complete
-    category: schema
-    severity: P1
-    blocking: false
-    trigger: indexable=true and schema exists
-    pass_condition: primary_entity covers core fields corresponding to the pageType
-    boundary_notes: Missing critical fields weakens interpretability.
-    common_failures:
-      - Product missing offers.price or priceCurrency.
-      - Article missing headline or datePublished.
-  - id: SEO-SCHEMA-008
-    name: microdata itemscope/type Completeness
-    category: schema
-    severity: P1
-    blocking: false
-    trigger: microdata itemscope exists
-    pass_condition: itemscope nodes should declare an itemtype
-    boundary_notes: Missing itemtype reduces structured semantic interpretability.
-    common_failures:
-      - itemscope exists but itemtype is not configured.
-
-  - id: SEO-SOCIAL-001
-    name: OG Core Fields Complete
-    category: social
-    severity: P1
-    blocking: false
-    trigger: indexable=true
-    pass_condition: Both og:title and og:description are non-empty
-    boundary_notes: Missing social snippets decreases snippet quality.
-    common_failures:
-      - Only title is output without og fields.
-  - id: SEO-SOCIAL-002
-    name: Twitter Card Complete
-    category: social
-    severity: P1
-    blocking: false
-    trigger: indexable=true
-    pass_condition: twitter:card is non-empty
-    boundary_notes: Recommended to output consistently with OG.
-    common_failures:
-      - twitter:card is not configured.
-
-  - id: SEO-CONTENT-001
-    name: Page Main Content Lower Limit
-    category: content
-    severity: P1
-    blocking: false
-    trigger: indexable=true
-    pass_condition: word_count >= 80
-    boundary_notes: Extremely low text volume is generally unfavorable for understanding and ranking.
-    common_failures:
-      - Only template shell, no main body content.
-  - id: SEO-CONTENT-002
-    name: Page Must Have H1
-    category: content
-    severity: P1
-    blocking: false
-    trigger: Any page
-    pass_condition: h1_count >= 1
-    boundary_notes: Single main heading recommended.
-    common_failures:
-      - Page lacks an H1.
-  - id: SEO-CONTENT-003
-    name: H1 Should Be Unique
-    category: content
-    severity: P1
-    blocking: false
-    trigger: Any page
-    pass_condition: h1_count <= 1
-    boundary_notes: Multiple H1s might disperse topic signals.
-    common_failures:
-      - Component repeatedly renders the main title.
-  - id: SEO-CONTENT-004
-    name: title Should Not Be Duplicate
-    category: content
-    severity: P1
-    blocking: false
-    trigger: Duplicate titles exist in the current check set
-    pass_condition: title is unique within the check set
-    boundary_notes: Duplicate titles weaken page distinctiveness.
-    common_failures:
-      - Template titles do not inject differentiation variables.
-  - id: SEO-CONTENT-005
-    name: description Should Not Be Duplicate
-    category: content
-    severity: P1
-    blocking: false
-    trigger: Duplicate descriptions exist in the current check set
-    pass_condition: description is unique within the check set
-    boundary_notes: Duplicate descriptions decrease snippet quality.
-    common_failures:
-      - Multiple pages share the same description.
-  - id: SEO-CONTENT-006
-    name: Main Content Should Not Be Highly Duplicate
-    category: content
-    severity: P1
-    blocking: false
-    trigger: content_fingerprint duplication in the current check set
-    pass_condition: Main content fingerprint is unique within the check set
-    boundary_notes: High duplicate content weakens index quality.
-    common_failures:
-      - No difference in main content of template shell pages.
-  - id: SEO-CONTENT-007
-    name: Internal Link Target Health
-    category: content
-    severity: P1
-    blocking: false
-    trigger: Internal links exist on the page and targets are within the check set
-    pass_condition: Link targets have healthy status codes (non-4xx/5xx/crawl failed)
-    boundary_notes: No judgment made for links outside the check set.
-    common_failures:
-      - Internal links on the page point to an error page.
-
-  - id: SEO-MEDIA-001
-    name: Image alt Coverage
-    category: media
-    severity: P1
-    blocking: false
-    trigger: image_count > 0
-    pass_condition: image_missing_alt_ratio <= 0.2
-    boundary_notes: Empty alt tags result in loss of understandability and accessibility.
-    common_failures:
-      - Batch images without alt tags.
-  - id: SEO-MEDIA-002
-    name: Image Dimension Information Complete
-    category: media
-    severity: P1
-    blocking: false
-    trigger: image_count > 0
-    pass_condition: image_missing_dimensions_ratio <= 0.5
-    boundary_notes: Missing dimensions affect rendering stability.
-    common_failures:
-      - width/height are not output.
-
-  - id: SEO-I18N-001
-    name: Valid hreflang Language Code
-    category: i18n
-    severity: P1
-    blocking: false
-    trigger: hreflang exists
-    pass_condition: hreflang language code is valid (includes x-default)
-    boundary_notes: Invalid language codes decrease the quality of internationalization signals.
-    common_failures:
-      - hreflang uses an illegal value.
-  - id: SEO-I18N-002
-    name: hreflang href Must Be Absolute URL
-    category: i18n
-    severity: P1
-    blocking: false
-    trigger: hreflang exists
-    pass_condition: hreflang href is an absolute URL
-    boundary_notes: Relative paths are not used as hreflang targets.
-    common_failures:
-      - hreflang uses relative paths.
-  - id: SEO-I18N-003
-    name: hreflang Should Contain self Reference
-    category: i18n
-    severity: P1
-    blocking: false
-    trigger: hreflang exists
-    pass_condition: hreflang target includes the current page URL
-    boundary_notes: Missing self weakens cross-verification.
-    common_failures:
-      - Page hreflang set missing the current URL.
-  - id: SEO-I18N-004
-    name: hreflang Consistent with canonical
-    category: i18n
-    severity: P1
-    blocking: false
-    trigger: hreflang exists and canonical is comparable
-    pass_condition: hreflang set covers the canonical URL
-    boundary_notes: Inconsistency between canonical and hreflang results in signal conflict.
-    common_failures:
-      - canonical does not appear in the hreflang set.
-
-  - id: SEO-CWV-001
-    name: Response Time Proxy LCP Risk
-    category: cwv
-    severity: P1
-    blocking: false
-    trigger: response_time_ms > 1200
-    pass_condition: response_time_ms <= 1200
-    boundary_notes: Lab proxy signal, used for rapid performance risk discovery.
-    common_failures:
-      - Slow first byte response causes delays in content appearance.
-  - id: SEO-CWV-002
-    name: Head Blocking Script Proxy INP Risk
-    category: cwv
-    severity: P1
-    blocking: false
-    trigger: head_blocking_script_count > 0
-    pass_condition: Number of head blocking scripts is 0
-    boundary_notes: Critical scripts are recommended to use defer/async/module.
-    common_failures:
-      - Large number of sync scripts in head block rendering and interaction.
-  - id: SEO-CWV-003
-    name: Missing Image Dimensions Proxy CLS Risk
-    category: cwv
-    severity: P1
-    blocking: false
-    trigger: image_count > 0
-    pass_condition: image_missing_dimensions_ratio <= 0.2
-    boundary_notes: Missing dimensions result in layout shift risk.
-    common_failures:
-      - Images do not output width/height or placeholder ratios.
-
-  - id: SEO-REDIRECT-001
-    name: Redirection Hop Limit
-    category: redirect
-    severity: P1
-    blocking: false
-    trigger: redirect_count > 2
-    pass_condition: redirect_count <= 2
-    boundary_notes: Excessive hops affect crawl efficiency and experience.
-    common_failures:
-      - Multi-level redirection of historical paths is not converged.
-  - id: SEO-REDIRECT-002
-    name: Prohibit Protocol Downgrade Redirection
-    category: redirect
-    severity: P1
-    blocking: false
-    trigger: redirect_chain contains https -> http
-    pass_condition: Redirection chain does not contain https -> http
-    boundary_notes: Protocol downgrade causes security and normalization signal issues.
-    common_failures:
-      - CDN/Gateway configuration causes https pages to redirect back to http.
-
-  - id: SEO-NORMALIZE-001
-    name: Unified HTTPS for Index Pages
-    category: normalize
-    severity: P1
-    blocking: false
-    trigger: indexable=true
-    pass_condition: final_url protocol is https
-    boundary_notes: Recommended to converge all indexable pages to https.
-    common_failures:
-      - Indexable pages still return with http.
-  - id: SEO-NORMALIZE-002
-    name: Unified Main Domain Format
-    category: normalize
-    severity: P1
-    blocking: false
-    trigger: Mix of www and non-www exists for the same apex host
-    pass_condition: Only one main domain format is used for the same site
-    boundary_notes: Avoid dispersing main domain signals.
-    common_failures:
-      - Some pages on www, some on root domain.
-  - id: SEO-NORMALIZE-003
-    name: Unified Protocol Version
-    category: normalize
-    severity: P1
-    blocking: false
-    trigger: Both http and https exist for the same path
-    pass_condition: Only one protocol version is retained for the same path
-    boundary_notes: Avoid duplicate crawling and signal splitting.
-    common_failures:
-      - Same URL indexable via both http and https.
-
-  - id: SEO-HOST-001
-    name: robots.txt Accessible
-    category: host
-    severity: P1
-    blocking: false
-    trigger: Site basic check during a single audit
-    pass_condition: robots.txt request successful
-    boundary_notes: Unreachable robots.txt affects crawl rule parsing.
-    common_failures:
-      - robots.txt 404 or timeout.
-  - id: SEO-HOST-002
-    name: sitemap Accessible
-    category: host
-    severity: P1
-    blocking: false
-    trigger: Site basic check during a single audit
-    pass_condition: sitemap request successful
-    boundary_notes: Unreachable sitemap affects URL discovery efficiency.
-    common_failures:
-      - sitemap.xml 404 or timeout.
-  - id: SEO-HOST-003
-    name: robots Must Not Block Entire Site
-    category: host
-    severity: P0
-    blocking: true
-    trigger: Site basic check during a single audit
-    pass_condition: User-agent:* + Disallow:/ does not exist
-    boundary_notes: Site-wide blocking directly halts indexing.
-    common_failures:
-      - Production robots incorrectly configured with Disallow:/.
-  - id: SEO-HOST-004
-    name: robots Should Not Block Static Resources
-    category: host
-    severity: P1
-    blocking: false
-    trigger: Site basic check during a single audit
-    pass_condition: Does not block directories like _next/_nuxt/static/assets/js/css
-    boundary_notes: Blocking static resources might affect rendering understanding.
-    common_failures:
-      - robots blocks static resource directories.
-  - id: SEO-HOST-005
-    name: Valid sitemap Structure
-    category: host
-    severity: P1
-    blocking: false
-    trigger: sitemap is accessible
-    pass_condition: sitemap content is valid XML (urlset/sitemapindex)
-    boundary_notes: Illegal sitemap affects consumption.
-    common_failures:
-      - sitemap returns non-XML or has corrupted format.
-  - id: SEO-HOST-006
-    name: sitemap Coverage Lower Limit
-    category: host
-    severity: P1
-    blocking: false
-    trigger: sitemap is accessible and check samples exist
-    pass_condition: sitemap_coverage_ratio >= 0.3
-    boundary_notes: Low coverage indicates critical pages are not included in the sitemap.
-    common_failures:
-      - Only the homepage enters the sitemap; critical pages missing.
-
-  - id: SEO-RENDER-001
-    name: SEO Tags Not CSR-only Injected
-    category: render
-    severity: P0
-    blocking: true
-    trigger: renderMode provided
-    pass_condition: renderMode != csr-only
-    boundary_notes: title/meta/canonical/robots must be visible via SSR or prerender.
-    common_failures:
-      - HTML first byte missing critical SEO tags.
-
+  minPassRate: 0.995
+  minPassRateRule: SEO-GATE-002
+  sampleFormula: max(200, changed_urls * 5%)
+  templateCoverage: 0.8
+  releaseGates:
   - id: SEO-GATE-001
-    name: P0 Blocking Release
-    category: gate
-    severity: P0
-    blocking: true
-    trigger: Gate aggregation stage
-    pass_condition: effective_p0_count == 0
-    boundary_notes: Count based on effective violations; must be cleared before release.
-    common_failures:
-      - Mistaking rawP0 as effective P0.
+    condition: effective_p0_count == 0
   - id: SEO-GATE-002
-    name: passRate Threshold >= 99.5%
-    category: gate
-    severity: P0
-    blocking: true
-    trigger: Gate aggregation stage
-    pass_condition: pass_rate >= 0.995
-    boundary_notes: passRate calculated per page.
-    common_failures:
-      - High-frequency rules fixed but dispersed long-tail issues still cause failure to meet threshold.
+    condition: pass_rate >= 0.995
+  severityPenalties:
+    p0: 4
+    p1: 2
+    p2: 1
+  scoreBase: 100
+rules:
+- id: SEO-CONTRACT-001
+  name: title Non-empty
+  category: contract
+  severity: P0
+  blocking: true
+  trigger: Any page
+  passCondition: title length > 0 after trimming whitespace
+  boundaryNotes: Template default values are acceptable, but empty strings and pure whitespace fail.
+  commonFailures:
+  - title is only supplemented during the CSR phase, making the first byte empty.
+  runtime:
+    scope: page
+    evaluator: title_non_empty
+- id: SEO-CONTRACT-002
+  name: canonical Non-empty
+  category: contract
+  severity: P0
+  blocking: true
+  trigger: Any page
+  passCondition: canonical is non-empty
+  boundaryNotes: Non-empty does not mean valid; absolute URLs are further constrained by SEO-CANONICAL-001.
+  commonFailures:
+  - Missing environment domain leads to an empty canonical.
+  runtime:
+    scope: page
+    evaluator: canonical_non_empty
+- id: SEO-CONTRACT-003
+  name: Index Page description Non-empty
+  category: contract
+  severity: P0
+  blocking: true
+  trigger: indexable=true
+  passCondition: description length > 0 after trimming whitespace
+  boundaryNotes: description is not mandatory for indexable=false pages.
+  commonFailures:
+  - Template placeholder copy is not replaced with actual content.
+  runtime:
+    scope: page
+    evaluator: description_non_empty_on_indexable
+- id: SEO-CONTRACT-004
+  name: robots No Conflicts
+  category: contract
+  severity: P0
+  blocking: true
+  trigger: Any page
+  passCondition: robots does not contain both index and noindex simultaneously
+  boundaryNotes: Case-insensitive; conflicts are determined after comma-splitting.
+  commonFailures:
+  - Rule stacking results in both index and noindex appearing.
+  runtime:
+    scope: page
+    evaluator: robots_no_conflict
+- id: SEO-CONTRACT-005
+  name: pageType Valid
+  category: contract
+  severity: P0
+  blocking: true
+  trigger: Any page
+  passCondition: pageType is within the enumeration (pdp/plp/brand/campaign/content/generic)
+  boundaryNotes: New pageTypes must have their rule standards expanded before going live.
+  commonFailures:
+  - Business custom pageType is not included in the enumeration.
+  runtime:
+    scope: page
+    evaluator: page_type_valid
+- id: SEO-CANONICAL-001
+  name: canonical as Absolute URL
+  category: canonical
+  severity: P0
+  blocking: true
+  trigger: canonical exists
+  passCondition: canonical is an http/https absolute URL
+  boundaryNotes: Relative paths and protocol-relative URLs fail.
+  commonFailures:
+  - canonical=/product/123
+  - canonical=//example.com/path
+  runtime:
+    scope: page
+    evaluator: canonical_absolute_url
+- id: SEO-CANONICAL-002
+  name: canonical Without Tracking Params
+  category: canonical
+  severity: P1
+  blocking: false
+  trigger: canonical exists
+  passCondition: canonical does not contain utm_*/spm/from parameters
+  boundaryNotes: Tracking parameters must not pollute the canonical.
+  commonFailures:
+  - Business URL parameters are passed through to the canonical.
+  runtime:
+    scope: page
+    evaluator: canonical_without_tracking
+- id: SEO-CANONICAL-003
+  name: canonical Should Match Final URL
+  category: canonical
+  severity: P1
+  blocking: false
+  trigger: Both canonical and final_url are normalizable
+  passCondition: normalize(canonical) == normalize(final_url)
+  boundaryNotes: Should point to the same path after ignoring query parameters and trailing slashes.
+  commonFailures:
+  - canonical points to an old path or an incorrect language site.
+  runtime:
+    scope: page
+    evaluator: canonical_matches_final_url
+- id: SEO-CANONICAL-004
+  name: Unique canonical Tag
+  category: canonical
+  severity: P1
+  blocking: false
+  trigger: link rel=canonical exists on the page
+  passCondition: Number of canonical tags <= 1
+  boundaryNotes: Duplicate canonicals result in signal inconsistency.
+  commonFailures:
+  - Layout and components both inject a canonical tag.
+  runtime:
+    scope: page
+    evaluator: canonical_count_max_one
+- id: SEO-CANONICAL-005
+  name: Parameter Page canonical Convergence Recommended
+  category: canonical
+  severity: P1
+  blocking: false
+  trigger: indexable=true and non-pagination query parameters exist
+  passCondition: canonical does not include query parameters
+  boundaryNotes: Parameterized index pages should prioritize pointing to the parameter-free main address.
+  commonFailures:
+  - canonical passes through filter parameters directly.
+  runtime:
+    scope: cross-page
+    evaluator: canonical_query_converges_on_param_page
+- id: SEO-CANONICAL-006
+  name: Pagination Page canonical Retains Page Param
+  category: canonical
+  severity: P1
+  blocking: false
+  trigger: indexable=true with only pagination parameters and page > 1
+  passCondition: canonical includes the current page number parameter
+  boundaryNotes: Applies only to pure pagination parameter pages (no filter/sort parameters).
+  commonFailures:
+  - canonicals for pagination pages like page=2/3 all point to the first page.
+  runtime:
+    scope: page
+    evaluator: pagination_canonical_retains_page_param
+- id: SEO-INDEX-001
+  name: Page Status Code Must Be 200
+  category: index
+  severity: P0
+  blocking: true
+  trigger: Any page
+  passCondition: status_code == 200
+  boundaryNotes: 3xx/4xx/5xx are all treated as failures.
+  commonFailures:
+  - Unconverged redirection chains.
+  - Page returns an error status.
+  runtime:
+    scope: page
+    evaluator: status_code_is_200
+- id: SEO-INDEX-002
+  name: Page Content Type Must Be HTML
+  category: index
+  severity: P0
+  blocking: true
+  trigger: Any page
+  passCondition: content_type contains text/html or application/xhtml+xml
+  boundaryNotes: Non-HTML pages should not enter the index page detection standard.
+  commonFailures:
+  - Gateway returns a JSON/text error page.
+  runtime:
+    scope: page
+    evaluator: content_type_is_html
+- id: SEO-INDEX-003
+  name: Index Page Must Not Be Blocked by noindex
+  category: index
+  severity: P0
+  blocking: true
+  trigger: indexable=true
+  passCondition: Neither meta robots nor X-Robots-Tag contains noindex
+  boundaryNotes: Failure if noindex appears in either location.
+  commonFailures:
+  - noindex incorrectly configured for production index pages.
+  runtime:
+    scope: page
+    evaluator: indexable_not_blocked_by_noindex
+- id: SEO-INDEX-004
+  name: meta refresh Discouraged
+  category: index
+  severity: P1
+  blocking: false
+  trigger: meta http-equiv=refresh exists
+  passCondition: Page does not contain meta refresh
+  boundaryNotes: Server-side redirection strategies should be preferred.
+  commonFailures:
+  - Residual refresh redirects in templates.
+  runtime:
+    scope: page
+    evaluator: meta_refresh_absent
+- id: SEO-INDEX-005
+  name: Filter/Sort Parameter Page Index Strategy
+  category: index
+  severity: P1
+  blocking: false
+  trigger: indexable=true and non-pagination query parameters exist
+  passCondition: Page is noindex or canonical converges to the parameter-free main address
+  boundaryNotes: Avoid large-scale entry of filter combination pages into the index pool.
+  commonFailures:
+  - Filter page is indexable and canonical retains filter parameters.
+  runtime:
+    scope: page
+    evaluator: facet_index_strategy
+- id: SEO-SCHEMA-001
+  name: Index Page schema Exists
+  category: schema
+  severity: P1
+  blocking: false
+  trigger: indexable=true and pageType!=generic
+  passCondition: At least one schema exists
+  boundaryNotes: schema is not mandatory for generic pages.
+  commonFailures:
+  - No schema in the first byte; only client-side injection.
+  runtime:
+    scope: page
+    evaluator: schema_exists_on_indexable_non_generic
+- id: SEO-SCHEMA-002
+  name: schema Contains @context/@type
+  category: schema
+  severity: P0
+  blocking: true
+  trigger: schema exists
+  passCondition: Every schema contains both @context and @type
+  boundaryNotes: Failure if any entry in the array is missing a field.
+  commonFailures:
+  - Only @type is provided.
+  runtime:
+    scope: page
+    evaluator: schema_items_have_context_and_type
+- id: SEO-SCHEMA-004
+  name: schema @context Must Be schema.org
+  category: schema
+  severity: P0
+  blocking: true
+  trigger: schema exists
+  passCondition: "@context == https://schema.org"
+  boundaryNotes: http://schema.org is treated as a failure.
+  commonFailures:
+  - Legacy templates use http context.
+  runtime:
+    scope: page
+    evaluator: schema_context_is_schema_org
+- id: SEO-SCHEMA-005
+  name: schema Type Should Match pageType
+  category: schema
+  severity: P1
+  blocking: false
+  trigger: indexable=true and schema exists
+  passCondition: schema @type covers the expected mapping of the pageType
+  boundaryNotes: Additional types are allowed, but core types must be present.
+  commonFailures:
+  - PLP missing BreadcrumbList.
+  - content missing Article or BlogPosting.
+  runtime:
+    scope: page
+    evaluator: schema_type_matches_page_type
+- id: SEO-SCHEMA-006
+  name: JSON-LD Must Be Parsable
+  category: schema
+  severity: P1
+  blocking: false
+  trigger: JSON-LD script exists
+  passCondition: jsonld_parse_error_count == 0
+  boundaryNotes: Any JSON-LD syntax error should be fixed.
+  commonFailures:
+  - Trailing commas.
+  - Illegal quotes.
+  runtime:
+    scope: page
+    evaluator: jsonld_parse_errors_zero
+- id: SEO-SCHEMA-007
+  name: JSON-LD Core Fields Complete
+  category: schema
+  severity: P1
+  blocking: false
+  trigger: indexable=true and schema exists
+  passCondition: primary_entity covers core fields corresponding to the pageType
+  boundaryNotes: Missing critical fields weakens interpretability.
+  commonFailures:
+  - Product missing offers.price or priceCurrency.
+  - Article missing headline or datePublished.
+  runtime:
+    scope: page
+    evaluator: jsonld_core_fields_complete
+- id: SEO-SCHEMA-008
+  name: microdata itemscope/type Completeness
+  category: schema
+  severity: P1
+  blocking: false
+  trigger: microdata itemscope exists
+  passCondition: itemscope nodes should declare an itemtype
+  boundaryNotes: Missing itemtype reduces structured semantic interpretability.
+  commonFailures:
+  - itemscope exists but itemtype is not configured.
+  runtime:
+    scope: page
+    evaluator: microdata_itemscope_has_itemtype
+- id: SEO-SOCIAL-001
+  name: OG Core Fields Complete
+  category: social
+  severity: P1
+  blocking: false
+  trigger: indexable=true
+  passCondition: Both og:title and og:description are non-empty
+  boundaryNotes: Missing social snippets decreases snippet quality.
+  commonFailures:
+  - Only title is output without og fields.
+  runtime:
+    scope: page
+    evaluator: og_title_description_present
+- id: SEO-SOCIAL-002
+  name: Twitter Card Complete
+  category: social
+  severity: P1
+  blocking: false
+  trigger: indexable=true
+  passCondition: twitter:card is non-empty
+  boundaryNotes: Recommended to output consistently with OG.
+  commonFailures:
+  - twitter:card is not configured.
+  runtime:
+    scope: page
+    evaluator: twitter_card_present
+- id: SEO-CONTENT-001
+  name: Page Main Content Lower Limit
+  category: content
+  severity: P1
+  blocking: false
+  trigger: indexable=true
+  passCondition: word_count >= 80
+  boundaryNotes: Extremely low text volume is generally unfavorable for understanding and ranking.
+  commonFailures:
+  - Only template shell, no main body content.
+  runtime:
+    scope: page
+    evaluator: word_count_min
+    params:
+      minWords: 80
+- id: SEO-CONTENT-002
+  name: Page Must Have H1
+  category: content
+  severity: P1
+  blocking: false
+  trigger: Any page
+  passCondition: h1_count >= 1
+  boundaryNotes: Single main heading recommended.
+  commonFailures:
+  - Page lacks an H1.
+  runtime:
+    scope: page
+    evaluator: h1_present
+- id: SEO-CONTENT-003
+  name: H1 Should Be Unique
+  category: content
+  severity: P1
+  blocking: false
+  trigger: Any page
+  passCondition: h1_count <= 1
+  boundaryNotes: Multiple H1s might disperse topic signals.
+  commonFailures:
+  - Component repeatedly renders the main title.
+  runtime:
+    scope: page
+    evaluator: h1_max_one
+- id: SEO-CONTENT-004
+  name: title Should Not Be Duplicate
+  category: content
+  severity: P1
+  blocking: false
+  trigger: Duplicate titles exist in the current check set
+  passCondition: title is unique within the check set
+  boundaryNotes: Duplicate titles weaken page distinctiveness.
+  commonFailures:
+  - Template titles do not inject differentiation variables.
+  runtime:
+    scope: cross-page
+    evaluator: duplicate_title_across_pages
+  scoring:
+    seoPenalty: 6
+- id: SEO-CONTENT-005
+  name: description Should Not Be Duplicate
+  category: content
+  severity: P1
+  blocking: false
+  trigger: Duplicate descriptions exist in the current check set
+  passCondition: description is unique within the check set
+  boundaryNotes: Duplicate descriptions decrease snippet quality.
+  commonFailures:
+  - Multiple pages share the same description.
+  runtime:
+    scope: cross-page
+    evaluator: duplicate_description_across_pages
+  scoring:
+    seoPenalty: 6
+- id: SEO-CONTENT-006
+  name: Main Content Should Not Be Highly Duplicate
+  category: content
+  severity: P1
+  blocking: false
+  trigger: content_fingerprint duplication in the current check set
+  passCondition: Main content fingerprint is unique within the check set
+  boundaryNotes: High duplicate content weakens index quality.
+  commonFailures:
+  - No difference in main content of template shell pages.
+  runtime:
+    scope: cross-page
+    evaluator: duplicate_fingerprint_across_pages
+    params:
+      minWords: 80
+  scoring:
+    seoPenalty: 6
+- id: SEO-CONTENT-007
+  name: Internal Link Target Health
+  category: content
+  severity: P1
+  blocking: false
+  trigger: Internal links exist on the page and targets are within the check set
+  passCondition: Link targets have healthy status codes (non-4xx/5xx/crawl failed)
+  boundaryNotes: No judgment made for links outside the check set.
+  commonFailures:
+  - Internal links on the page point to an error page.
+  runtime:
+    scope: cross-page
+    evaluator: internal_links_target_healthy
+- id: SEO-MEDIA-001
+  name: Image alt Coverage
+  category: media
+  severity: P1
+  blocking: false
+  trigger: image_count > 0
+  passCondition: image_missing_alt_ratio <= 0.2
+  boundaryNotes: Empty alt tags result in loss of understandability and accessibility.
+  commonFailures:
+  - Batch images without alt tags.
+  runtime:
+    scope: page
+    evaluator: image_alt_ratio_max
+    params:
+      maxRatio: 0.2
+- id: SEO-MEDIA-002
+  name: Image Dimension Information Complete
+  category: media
+  severity: P1
+  blocking: false
+  trigger: image_count > 0
+  passCondition: image_missing_dimensions_ratio <= 0.5
+  boundaryNotes: Missing dimensions affect rendering stability.
+  commonFailures:
+  - width/height are not output.
+  runtime:
+    scope: page
+    evaluator: image_dimensions_ratio_max
+    params:
+      maxRatio: 0.5
+  scoring:
+    seoPenalty: 2
+- id: SEO-I18N-001
+  name: Valid hreflang Language Code
+  category: i18n
+  severity: P1
+  blocking: false
+  trigger: hreflang exists
+  passCondition: hreflang language code is valid (includes x-default)
+  boundaryNotes: Invalid language codes decrease the quality of internationalization signals.
+  commonFailures:
+  - hreflang uses an illegal value.
+  runtime:
+    scope: cross-page
+    evaluator: hreflang_code_valid
+  scoring:
+    seoPenalty: 4
+- id: SEO-I18N-002
+  name: hreflang href Must Be Absolute URL
+  category: i18n
+  severity: P1
+  blocking: false
+  trigger: hreflang exists
+  passCondition: hreflang href is an absolute URL
+  boundaryNotes: Relative paths are not used as hreflang targets.
+  commonFailures:
+  - hreflang uses relative paths.
+  runtime:
+    scope: cross-page
+    evaluator: hreflang_href_absolute
+  scoring:
+    seoPenalty: 4
+- id: SEO-I18N-003
+  name: hreflang Should Contain self Reference
+  category: i18n
+  severity: P1
+  blocking: false
+  trigger: hreflang exists
+  passCondition: hreflang target includes the current page URL
+  boundaryNotes: Missing self weakens cross-verification.
+  commonFailures:
+  - Page hreflang set missing the current URL.
+  runtime:
+    scope: cross-page
+    evaluator: hreflang_has_self
+  scoring:
+    seoPenalty: 4
+- id: SEO-I18N-004
+  name: hreflang Consistent with canonical
+  category: i18n
+  severity: P1
+  blocking: false
+  trigger: hreflang exists and canonical is comparable
+  passCondition: hreflang set covers the canonical URL
+  boundaryNotes: Inconsistency between canonical and hreflang results in signal conflict.
+  commonFailures:
+  - canonical does not appear in the hreflang set.
+  runtime:
+    scope: cross-page
+    evaluator: hreflang_covers_canonical
+  scoring:
+    seoPenalty: 4
+- id: SEO-CWV-001
+  name: Response Time Proxy LCP Risk
+  category: cwv
+  severity: P1
+  blocking: false
+  trigger: response_time_ms > 1200
+  passCondition: response_time_ms <= 1200
+  boundaryNotes: Lab proxy signal, used for rapid performance risk discovery.
+  commonFailures:
+  - Slow first byte response causes delays in content appearance.
+  runtime:
+    scope: page
+    evaluator: response_time_max
+    params:
+      maxMs: 1200
+  scoring:
+    seoPenalty: 4
+- id: SEO-CWV-002
+  name: Head Blocking Script Proxy INP Risk
+  category: cwv
+  severity: P1
+  blocking: false
+  trigger: head_blocking_script_count > 0
+  passCondition: Number of head blocking scripts is 0
+  boundaryNotes: Critical scripts are recommended to use defer/async/module.
+  commonFailures:
+  - Large number of sync scripts in head block rendering and interaction.
+  runtime:
+    scope: page
+    evaluator: head_blocking_scripts_absent
+  scoring:
+    seoPenalty: 3
+- id: SEO-CWV-003
+  name: Missing Image Dimensions Proxy CLS Risk
+  category: cwv
+  severity: P1
+  blocking: false
+  trigger: image_count > 0
+  passCondition: image_missing_dimensions_ratio <= 0.2
+  boundaryNotes: Missing dimensions result in layout shift risk.
+  commonFailures:
+  - Images do not output width/height or placeholder ratios.
+  runtime:
+    scope: page
+    evaluator: cwv_image_dimensions_ratio_max
+    params:
+      maxRatio: 0.2
+  scoring:
+    seoPenalty: 3
+- id: SEO-REDIRECT-001
+  name: Redirection Hop Limit
+  category: redirect
+  severity: P1
+  blocking: false
+  trigger: redirect_count > 2
+  passCondition: redirect_count <= 2
+  boundaryNotes: Excessive hops affect crawl efficiency and experience.
+  commonFailures:
+  - Multi-level redirection of historical paths is not converged.
+  runtime:
+    scope: page
+    evaluator: redirect_hops_max
+    params:
+      maxHops: 2
+  scoring:
+    seoPenalty: 4
+- id: SEO-REDIRECT-002
+  name: Prohibit Protocol Downgrade Redirection
+  category: redirect
+  severity: P1
+  blocking: false
+  trigger: redirect_chain contains https -> http
+  passCondition: Redirection chain does not contain https -> http
+  boundaryNotes: Protocol downgrade causes security and normalization signal issues.
+  commonFailures:
+  - CDN/Gateway configuration causes https pages to redirect back to http.
+  runtime:
+    scope: page
+    evaluator: no_https_to_http_downgrade
+  scoring:
+    seoPenalty: 4
+- id: SEO-NORMALIZE-001
+  name: Unified HTTPS for Index Pages
+  category: normalize
+  severity: P1
+  blocking: false
+  trigger: indexable=true
+  passCondition: final_url protocol is https
+  boundaryNotes: Recommended to converge all indexable pages to https.
+  commonFailures:
+  - Indexable pages still return with http.
+  runtime:
+    scope: page
+    evaluator: indexable_https_only
+  scoring:
+    seoPenalty: 4
+- id: SEO-NORMALIZE-002
+  name: Unified Main Domain Format
+  category: normalize
+  severity: P1
+  blocking: false
+  trigger: Mix of www and non-www exists for the same apex host
+  passCondition: Only one main domain format is used for the same site
+  boundaryNotes: Avoid dispersing main domain signals.
+  commonFailures:
+  - Some pages on www, some on root domain.
+  runtime:
+    scope: cross-page
+    evaluator: host_mode_consistent
+  scoring:
+    seoPenalty: 4
+- id: SEO-NORMALIZE-003
+  name: Unified Protocol Version
+  category: normalize
+  severity: P1
+  blocking: false
+  trigger: Both http and https exist for the same path
+  passCondition: Only one protocol version is retained for the same path
+  boundaryNotes: Avoid duplicate crawling and signal splitting.
+  commonFailures:
+  - Same URL indexable via both http and https.
+  runtime:
+    scope: cross-page
+    evaluator: protocol_consistent_for_path
+  scoring:
+    seoPenalty: 4
+- id: SEO-HOST-001
+  name: robots.txt Accessible
+  category: host
+  severity: P1
+  blocking: false
+  trigger: Site basic check during a single audit
+  passCondition: robots.txt request successful
+  boundaryNotes: Unreachable robots.txt affects crawl rule parsing.
+  commonFailures:
+  - robots.txt 404 or timeout.
+  runtime:
+    scope: host
+    evaluator: robots_accessible
+- id: SEO-HOST-002
+  name: sitemap Accessible
+  category: host
+  severity: P1
+  blocking: false
+  trigger: Site basic check during a single audit
+  passCondition: sitemap request successful
+  boundaryNotes: Unreachable sitemap affects URL discovery efficiency.
+  commonFailures:
+  - sitemap.xml 404 or timeout.
+  runtime:
+    scope: host
+    evaluator: sitemap_accessible
+- id: SEO-HOST-003
+  name: robots Must Not Block Entire Site
+  category: host
+  severity: P0
+  blocking: true
+  trigger: Site basic check during a single audit
+  passCondition: User-agent:* + Disallow:/ does not exist
+  boundaryNotes: Site-wide blocking directly halts indexing.
+  commonFailures:
+  - 'Production robots incorrectly configured with Disallow: /.'
+  runtime:
+    scope: host
+    evaluator: robots_no_global_disallow
+- id: SEO-HOST-004
+  name: robots Should Not Block Static Resources
+  category: host
+  severity: P1
+  blocking: false
+  trigger: Site basic check during a single audit
+  passCondition: Does not block directories like _next/_nuxt/static/assets/js/css
+  boundaryNotes: Blocking static resources might affect rendering understanding.
+  commonFailures:
+  - robots blocks static resource directories.
+  runtime:
+    scope: host
+    evaluator: robots_not_block_static
+- id: SEO-HOST-005
+  name: Valid sitemap Structure
+  category: host
+  severity: P1
+  blocking: false
+  trigger: sitemap is accessible
+  passCondition: sitemap content is valid XML (urlset/sitemapindex)
+  boundaryNotes: Illegal sitemap affects consumption.
+  commonFailures:
+  - sitemap returns non-XML or has corrupted format.
+  runtime:
+    scope: host
+    evaluator: sitemap_is_valid_xml
+- id: SEO-HOST-006
+  name: sitemap Coverage Lower Limit
+  category: host
+  severity: P1
+  blocking: false
+  trigger: sitemap is accessible and check samples exist
+  passCondition: sitemap_coverage_ratio >= 0.3
+  boundaryNotes: Low coverage indicates critical pages are not included in the sitemap.
+  commonFailures:
+  - Only the homepage enters the sitemap; critical pages missing.
+  runtime:
+    scope: host
+    evaluator: sitemap_coverage_min
+    params:
+      minRatio: 0.3
+- id: SEO-RENDER-001
+  name: SEO Tags Not CSR-only Injected
+  category: render
+  severity: P0
+  blocking: true
+  trigger: renderMode provided
+  passCondition: renderMode != csr-only
+  boundaryNotes: title/meta/canonical/robots must be visible via SSR or prerender.
+  commonFailures:
+  - HTML first byte missing critical SEO tags.
+  runtime:
+    scope: page
+    evaluator: not_csr_only
+- id: SEO-GATE-001
+  name: P0 Blocking Release
+  category: gate
+  severity: P0
+  blocking: true
+  trigger: Gate aggregation stage
+  passCondition: effective_p0_count == 0
+  boundaryNotes: Count based on effective violations; must be cleared before release.
+  commonFailures:
+  - Mistaking rawP0 as effective P0.
+  runtime:
+    scope: gate
+    evaluator: gate_zero_p0
+- id: SEO-GATE-002
+  name: passRate Threshold >= 99.5%
+  category: gate
+  severity: P0
+  blocking: true
+  trigger: Gate aggregation stage
+  passCondition: pass_rate >= 0.995
+  boundaryNotes: passRate calculated per page.
+  commonFailures:
+  - High-frequency rules fixed but dispersed long-tail issues still cause failure to meet threshold.
+  runtime:
+    scope: gate
+    evaluator: gate_pass_rate_min
+    params:
+      minPassRate: 0.995

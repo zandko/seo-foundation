@@ -22,7 +22,7 @@ graph TD
   CMD --> RS[路由源\nsrc/route-sources/*]
   CMD --> OA[输出产物\nsrc/output-artifacts/*]
   CMD --> AUD[审计运行时\nsrc/audit/*]
-  CMD --> RE[规则引擎\nsrc/rule-engine/*]
+  CMD --> RR[规则运行时\nsrc/rule-runtime/*]
   CMD --> HE[HTML 提取器\nsrc/html-extractor/*]
   CMD --> HA[站点审计\nsrc/host-audit/*]
   CMD --> RP[报告生成\nsrc/reporting/*]
@@ -31,7 +31,7 @@ graph TD
 
   AP --> PLAYBOOK[修复剧本\nsrc/remediation-playbook/*]
   AUD --> SH[共享层\nsrc/shared/*]
-  RE --> SH
+  RR --> SH
   RS --> SH
   OA --> SH
   HA --> SH
@@ -44,7 +44,7 @@ graph TD
 - `src/route-sources/`: 路由发现、模板解析、参数采样和 URL 展开。
 - `src/output-artifacts/`: 输出根目录本地化、项目键 (Project Key) 计算以及产物文件路径约定。
 - `src/audit/`: 抓取、页面建模、批量执行和维度聚合。
-- `src/rule-engine/`: 页面级规则 + 跨页面规则 + 评分。
+- `src/rule-runtime/`: 运行时评估器注册表、rulemap 运行时参数执行 (page/cross-page/host/gate)、评估编排与评分。
 - `src/action-plan/`: 为开发人员渲染修复行动计划 (Markdown)，可直接执行。
 - `src/remediation-playbook/`: 规则到“何处修复、如何修复、如何验证”的映射库。
 - `src/reporting/`: 审计报告文档组装和摘要输出。
@@ -97,7 +97,7 @@ sequenceDiagram
   participant CLI as cli/audit.ts
   participant CMD as commands/audit.ts
   participant AUD as audit/*
-  participant RE as rule-engine/*
+  participant RR as rule-runtime/*
   participant HA as host-audit/*
   participant RP as reporting/*
   participant AP as action-plan/*
@@ -105,8 +105,8 @@ sequenceDiagram
   U->>CLI: audit --urls/--routes --rules
   CLI->>CMD: executeAuditCommand(args)
   CMD->>AUD: runSeoCheck(...)
-  AUD->>RE: 评估规则 (evaluate rules)
-  RE-->>AUD: violations + scores
+  AUD->>RR: 评估规则 (evaluate rules)
+  RR-->>AUD: violations + scores
   CMD->>HA: collectHostAudit(urls)
   CMD->>RP: buildAuditReportDocument(...)
   CMD->>AP: renderActionPlanMarkdown(...)
@@ -137,7 +137,7 @@ sequenceDiagram
 
 当添加新的规则维度时:
 
-1. 在 `rule-engine/page-rules` 或 `cross-page-rules` 中添加规则实现。
-2. 在 `remediation-playbook` 中添加规则特定的执行手册。
-3. `action-plan` 将自动读取规则统计信息并进行渲染。
-4. `audit-report.json` 将自动包含该维度和顶层规则统计信息。
+1. 在 `rulemaps/v1.0/SEO-Rule-Map-v1.0.json` 中新增/修改规则条目 (`category`、`runtime.scope`、`runtime.evaluator`、必需 `runtime.params`)。
+2. 若是新 evaluator，在 `src/rule-runtime/{page|cross-page|host|gate}.ts` 中实现并注册。
+3. 在 `src/remediation-playbook/` 中补充该规则的修复说明。
+4. 执行 `pnpm -C core typecheck && pnpm -C core test`，验证解析一致性、运行时完整性和报告输出。

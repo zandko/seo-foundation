@@ -75,6 +75,15 @@ pnpm seo:audit --routes core/examples/routes.sample.json \
   --origin https://www.your-domain.com
 ```
 
+## Engineering Quality Gate
+
+```bash
+pnpm seo:verify
+```
+
+This runs strict type checks and test suites for the core execution engine.
+The same verification is enforced in CI for every push/PR.
+
 ## Current Default Version
 
 - **Standard**: `v1.0`
@@ -84,5 +93,12 @@ pnpm seo:audit --routes core/examples/routes.sample.json \
 ## Tool Entry (Initial Version)
 
 - **URL-first Auditor**: `pnpm seo:audit`
+
+## Open Source Files
+
+- `LICENSE`
+- `CONTRIBUTING.md`
+- `CODE_OF_CONDUCT.md`
+- `SECURITY.md`
 
 Recommended starting point: Copy a configuration from `core/examples/`.

@@ -1,3 +1,4 @@
+export { RULE_CATEGORY_VALUES } from './types/base'
 export type {
   CliArgs,
   DimensionKey,
@@ -5,6 +6,7 @@ export type {
   HreflangEntry,
   JsonObject,
   RedirectHop,
+  RuleCategory,
   Severity,
 } from './types/base'
 export type { CheckPageRecord, CheckSnapshot } from './types/page'

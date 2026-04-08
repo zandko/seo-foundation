@@ -44,13 +44,13 @@ export function extractSeoFieldsFromHtml(
     twitterTitle: findMetaContent(dom, 'name', 'twitter:title'),
     twitterDescription: findMetaContent(dom, 'name', 'twitter:description'),
     viewport: findMetaContent(dom, 'name', 'viewport'),
-    charset: normalizeText(dom('meta[charset]').first().attr('charset') || '').toLowerCase(),
+    charset: normalizeText(dom('meta[charset]').first().attr('charset') ?? '').toLowerCase(),
     hasMetaRefresh: dom('meta[http-equiv]').toArray().some((item) => {
       return nodeAttrLower(dom, item, 'http-equiv') === 'refresh'
     }),
     hreflangCount: hreflangEntries.length,
     hreflangEntries,
-    lang: normalizeText(dom('html').attr('lang') || ''),
+    lang: normalizeText(dom('html').attr('lang') ?? ''),
     paragraphCount: dom('p').length,
     listCount: dom('ul').length + dom('ol').length,
     tableCount: dom('table').length,

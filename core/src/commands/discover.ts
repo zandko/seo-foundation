@@ -1,10 +1,9 @@
 import path from 'node:path'
 import { existsSync } from 'node:fs'
-import { discoverRouteConfig } from '../route-sources'
+import { discoverRouteConfig } from '../route-sources/discover'
 import {
   deriveProjectKeyFromRoot,
-  resolveArtifactRoot,
-  resolveProjectArtifactPath,
+  resolveArtifactFilePath,
   resolveWorkspaceRoot,
   writeJsonFile,
 } from '../output-artifacts'
@@ -23,7 +22,6 @@ export function executeDiscoverCommand({ args, cwd }: ExecuteDiscoverCommandInpu
 
   const workspaceRoot = resolveWorkspaceRoot(cwd)
   const projectRoot = path.resolve(cwd, args.projectRoot)
-  const outputRoot = resolveArtifactRoot(workspaceRoot, args.outputRoot)
 
   if (!existsSync(projectRoot))
     return usageResult([`[discover] project-root not found: ${projectRoot}`])
@@ -34,14 +32,19 @@ export function executeDiscoverCommand({ args, cwd }: ExecuteDiscoverCommandInpu
     origin: args.origin,
   })
   const project = deriveProjectKeyFromRoot(projectRoot)
-  const outPath = args.out
-    ? path.resolve(cwd, args.out)
-    : resolveProjectArtifactPath(outputRoot, project, 'routes.json')
+  const outPath = resolveArtifactFilePath({
+    cwd,
+    workspaceRoot,
+    project,
+    fileName: 'routes.json',
+    outputRoot: args.outputRoot,
+    out: args.out,
+  })
 
   writeJsonFile(outPath, config)
 
   return successResult([
-    `[discover] source=${config?._meta?.source || 'auto'} static=${config.static.length} dynamic=${config.routes.length}`,
+    `[discover] source=${config?._meta?.source ?? 'auto'} static=${config.static.length} dynamic=${config.routes.length}`,
     `[discover] out=${outPath}`,
   ])
 }

@@ -7,6 +7,7 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
+    "verify": "pnpm run typecheck && pnpm run test",
     "run:audit": "node ../skills/seo-audit/scripts/audit.cjs",
     "run:generate": "node ../skills/seo-audit/scripts/generate.cjs",
     "run:discover": "node ../skills/seo-audit/scripts/discover.cjs",
@@ -28,7 +29,6 @@
     "fast-xml-parser": "^5.5.10",
     "find-up": "^8.0.0",
     "imurmurhash": "^0.1.4",
-    "langchain": "^1.2.39",
     "lodash-es": "^4.18.1",
     "mdast-util-gfm": "^3.1.0",
     "mdast-util-to-markdown": "^2.1.2",

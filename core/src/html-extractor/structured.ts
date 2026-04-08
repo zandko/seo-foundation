@@ -14,7 +14,7 @@ export function extractSchemas($: CheerioAPI): { schemas: JsonObject[], parseErr
     const type = nodeAttrLower($, node, 'type')
     if (type !== 'application/ld+json')
       return
-    const body = normalizeText($(node).html() || '')
+    const body = normalizeText($(node).html() ?? '')
     if (!body)
       return
 
@@ -42,7 +42,7 @@ export function extractJsonLdTypes(schemaItems: JsonObject[]): string[] {
     if (typeof typeValue === 'string' && typeValue.trim())
       types.add(typeValue.trim())
     if (Array.isArray(typeValue)) {
-      compact(typeValue.map(item => String(item || '').trim())).forEach(item => types.add(item))
+      compact(typeValue.map(item => String(item ?? '').trim())).forEach(item => types.add(item))
     }
   })
   return [...types]

@@ -2,6 +2,7 @@ export {
   deriveProjectKeyFromRoot,
   deriveProjectKeyFromRoutes,
   deriveProjectKeyFromUrls,
+  resolveArtifactFilePath,
   resolveArtifactRoot,
   resolveProjectArtifactPath,
   resolveWorkspaceRoot,

@@ -1,6 +1,7 @@
 export const REDIRECT_STATUS_CODES = new Set([301, 302, 303, 307, 308])
 export const ACCEPT_HTML = 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8'
 export const ACCEPT_ANY = '*/*'
+export const DEFAULT_CHECK_USER_AGENT = 'SeoCheckBot/1.0 (+https://example.com/seo-audit)'
 
 export interface HttpRequestOptions {
   timeoutMs?: number
@@ -14,7 +15,7 @@ export function isRedirectStatus(status: number): boolean {
 }
 
 export function responseHeader(response: Response, name: string): string {
-  return (response.headers.get(name) || '').trim()
+  return (response.headers.get(name) ?? '').trim()
 }
 
 export function responseHeaderLower(response: Response, name: string): string {

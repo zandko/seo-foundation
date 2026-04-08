@@ -42,12 +42,12 @@ export function extractSitemapLocs(body = ''): string[] {
 
   if (urlset) {
     const urls = asArray(urlset.url).map(item => asRecord(item))
-    values.push(...compact(urls.map(item => String(item?.loc || '').trim())))
+    values.push(...compact(urls.map(item => String(item?.loc ?? '').trim())))
   }
 
   if (sitemapIndex) {
     const sitemaps = asArray(sitemapIndex.sitemap).map(item => asRecord(item))
-    values.push(...compact(sitemaps.map(item => String(item?.loc || '').trim())))
+    values.push(...compact(sitemaps.map(item => String(item?.loc ?? '').trim())))
   }
 
   return uniq(values)

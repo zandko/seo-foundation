@@ -6,7 +6,7 @@ export function normalizeText(value = ''): string {
 }
 
 export function nodeAttrText($: CheerioAPI, node: unknown, attr: string): string {
-  return normalizeText($(node as never).attr(attr) || '')
+  return normalizeText($(node as never).attr(attr) ?? '')
 }
 
 export function nodeAttrLower($: CheerioAPI, node: unknown, attr: string): string {

@@ -18,7 +18,7 @@ export function findFirstExistingPath(baseDir: string, relativePaths: string[]):
   const candidate = relativePaths
     .map(rel => path.join(baseDir, rel))
     .find(pathExists)
-  return candidate || ''
+  return candidate ?? ''
 }
 
 export function collectExistingDirectories(dirPaths: string[]): string[] {

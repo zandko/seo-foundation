@@ -22,7 +22,7 @@ URL-first SEO auditing tool (developed in TypeScript, executed as Node.js JS art
 - `src/route-sources/*`: Route discovery and URL generation.
 - `src/output-artifacts/*`: Output directory and file path planning.
 - `src/audit/*`: Page crawling, page modeling, and audit execution.
-- `src/rule-engine/*`: Page-level and cross-page rule engine.
+- `src/rule-runtime/*`: Runtime evaluator registry, rulemap-driven execution, evaluation orchestration, and scoring.
 - `src/action-plan/*`: Remediation action plan (Markdown) rendering.
 - `src/remediation-playbook/*`: Rule remediation playbook (steps, commands, acceptance).
 - `src/reporting/*`: `audit-report.json` assembly.
@@ -40,6 +40,12 @@ pnpm -C core build
 node ../skills/seo-audit/scripts/discover.cjs --project-root /abs/path/to/your-project --origin https://www.example.com
 node ../skills/seo-audit/scripts/generate.cjs --routes .outputs/<project>/routes.json
 node ../skills/seo-audit/scripts/audit.cjs --urls .outputs/<project>/urls.txt
+```
+
+Quality verification:
+
+```bash
+pnpm -C core verify
 ```
 
 One-step audit (without separate `generate` execution):
@@ -73,7 +79,7 @@ node ../skills/seo-audit/scripts/audit.cjs --routes examples/routes.sample.json 
   - `--timeout-ms`: Crawl timeout (Optional).
   - `--concurrency`: Concurrency (Optional).
   - `--max-pages`: Maximum pages to check (Optional).
-  - `--min-pass-rate`: Override default pass rate threshold (Optional).
+  - `--min-pass-rate`: Override gate pass-rate threshold at runtime (Optional, range `0~1`).
   - `--user-agent`: Override default User-Agent (Optional).
   - `--skip-host-audit`: Skip robots/sitemap site basic checks (Optional).
   - `--fail-on-gate`: Return non-zero exit code on gate failure.
@@ -107,4 +113,4 @@ node ../skills/seo-audit/scripts/audit.cjs --routes examples/routes.sample.json 
 - `lodash-es`: Collection processing.
 - `@babel/parser` + `@babel/traverse`: Egg route AST parsing.
 - `mdast-util-to-markdown` + `mdast-util-gfm`: Markdown rendering.
-- `langchain` / `@langchain/openai`: AI remediation suggestion generation.
+- `@langchain/core` / `@langchain/openai`: AI remediation suggestion generation.

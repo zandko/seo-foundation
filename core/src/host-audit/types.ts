@@ -1,4 +1,4 @@
-import type { FetchMeta, Severity } from '../shared/types'
+import type { FetchMeta } from '../shared/types'
 
 export interface FetchTextOptions {
   timeoutMs?: number
@@ -34,6 +34,12 @@ export interface HostAuditCheck {
   origin: string
   robots: HostRobotsCheck
   sitemap: HostSitemapCheck
+  warnings: HostAuditWarning[]
+}
+
+export interface HostAuditWarning {
+  ruleId: string
+  message: string
 }
 
 export interface HostAuditSummary {
@@ -46,11 +52,4 @@ export interface HostAuditSummary {
 export interface HostAuditResult {
   summary: HostAuditSummary
   checks: HostAuditCheck[]
-}
-
-export interface HostRuleDefinition {
-  ruleId: string
-  severity: Severity
-  when: (check: HostAuditCheck) => boolean
-  message: (check: HostAuditCheck) => string
 }

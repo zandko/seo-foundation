@@ -20,6 +20,7 @@ interface AuditReportSummary {
   passRate: number
   p0Count: number
   p1Count: number
+  p2Count: number
   passedGate: boolean
   scores: SeoReport['scores']
   hostAudit: HostAuditResult['summary']
@@ -69,6 +70,7 @@ export function buildAuditReportDocument(input: BuildAuditReportDocumentInput): 
       passRate: input.report.passRate,
       p0Count: input.report.p0Count,
       p1Count: input.report.p1Count,
+      p2Count: input.report.p2Count,
       passedGate: input.report.passedGate,
       scores: input.report.scores,
       hostAudit: input.hostAudit.summary,
@@ -87,7 +89,6 @@ export function buildAuditReportDocument(input: BuildAuditReportDocumentInput): 
 export function buildAuditSummaryLine(report: SeoReport, checkedUrls: number): string {
   const passRatePercent = (report.passRate * 100).toFixed(2)
   const seoScore = report.scores.seoScoreAvg
-  const aiScore = report.scores.aiReadinessScoreAvg
   const result = report.passedGate ? 'PASS' : 'FAIL'
-  return `[audit] urls=${checkedUrls} passRate=${passRatePercent}% p0=${report.p0Count} p1=${report.p1Count} seoScore=${seoScore} aiScore=${aiScore} result=${result}`
+  return `[audit] urls=${checkedUrls} passRate=${passRatePercent}% p0=${report.p0Count} p1=${report.p1Count} p2=${report.p2Count} seoScore=${seoScore} result=${result}`
 }

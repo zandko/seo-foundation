@@ -37,12 +37,8 @@ const builtRouteConfigSchema = z.object({
   routes: z.array(routeConfigItemSchema).default([]),
 })
 
-function unique(values: string[]): string[] {
-  return uniq(values)
-}
-
 function cartesian(params: RouteParams): Array<Record<string, string | number>> {
-  const keys = Object.keys(params || {})
+  const keys = Object.keys(params)
   if (keys.length === 0)
     return [{}]
 
@@ -54,13 +50,10 @@ function cartesian(params: RouteParams): Array<Record<string, string | number>> 
   return fastCartesian(valueMatrix).map(values => zipObject(keys, values) as Record<string, string | number>)
 }
 
-function renderTemplate(template: string, row: Record<string, string | number>): string {
-  return parseTemplate(template).expand(row)
-}
-
 export function buildUrlsFromRoutes(config: BuiltRouteConfig, { originOverride = '', maxUrls = 0 }: BuildOptions = {}): string[] {
-  const origin = normalizeOrigin(originOverride || config?.origin || '')
   const normalizedConfig = builtRouteConfigSchema.parse(config)
+  const preferredOrigin = originOverride.trim() ? originOverride : (normalizedConfig.origin ?? '')
+  const origin = normalizeOrigin(preferredOrigin)
   const staticList = normalizedConfig.static
   const routes = normalizedConfig.routes
 
@@ -72,17 +65,17 @@ export function buildUrlsFromRoutes(config: BuiltRouteConfig, { originOverride =
   }
 
   for (const route of routes) {
-    const template = route.template
-    const rows = cartesian(route?.params || {})
+    const template = parseTemplate(route.template)
+    const rows = cartesian(route.params ?? {})
     for (const row of rows) {
-      const rendered = renderTemplate(template, row)
+      const rendered = template.expand(row)
       const url = toAbsoluteUrl(rendered, origin)
       if (url)
         urls.push(url)
     }
   }
 
-  const deduped = unique(urls)
+  const deduped = uniq(urls)
   if (maxUrls > 0)
     return deduped.slice(0, maxUrls)
   return deduped
@@ -94,7 +87,7 @@ export function loadBuiltUrlsFromFile(filePath: string, options: BuildOptions = 
 }
 
 export function writeUrlListFile(filePath: string, urls: string[], projectName?: string): void {
-  const lines = unique(urls).filter(Boolean)
+  const lines = uniq(urls).filter(Boolean)
   const content = [
     projectName ? `# project: ${projectName}` : '',
     ...lines,

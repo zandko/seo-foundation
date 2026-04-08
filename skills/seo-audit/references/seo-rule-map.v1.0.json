@@ -16,7 +16,13 @@
         "id": "SEO-GATE-002",
         "condition": "pass_rate >= 0.995"
       }
-    ]
+    ],
+    "severityPenalties": {
+      "p0": 4,
+      "p1": 2,
+      "p2": 1
+    },
+    "scoreBase": 100
   },
   "rules": [
     {
@@ -30,7 +36,11 @@
       "boundaryNotes": "Template default values are acceptable, but empty strings and pure whitespace fail.",
       "commonFailures": [
         "title is only supplemented during the CSR phase, making the first byte empty."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "title_non_empty"
+      }
     },
     {
       "id": "SEO-CONTRACT-002",
@@ -43,7 +53,11 @@
       "boundaryNotes": "Non-empty does not mean valid; absolute URLs are further constrained by SEO-CANONICAL-001.",
       "commonFailures": [
         "Missing environment domain leads to an empty canonical."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "canonical_non_empty"
+      }
     },
     {
       "id": "SEO-CONTRACT-003",
@@ -56,7 +70,11 @@
       "boundaryNotes": "description is not mandatory for indexable=false pages.",
       "commonFailures": [
         "Template placeholder copy is not replaced with actual content."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "description_non_empty_on_indexable"
+      }
     },
     {
       "id": "SEO-CONTRACT-004",
@@ -69,7 +87,11 @@
       "boundaryNotes": "Case-insensitive; conflicts are determined after comma-splitting.",
       "commonFailures": [
         "Rule stacking results in both index and noindex appearing."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "robots_no_conflict"
+      }
     },
     {
       "id": "SEO-CONTRACT-005",
@@ -82,7 +104,11 @@
       "boundaryNotes": "New pageTypes must have their rule standards expanded before going live.",
       "commonFailures": [
         "Business custom pageType is not included in the enumeration."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "page_type_valid"
+      }
     },
     {
       "id": "SEO-CANONICAL-001",
@@ -96,7 +122,11 @@
       "commonFailures": [
         "canonical=/product/123",
         "canonical=//example.com/path"
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "canonical_absolute_url"
+      }
     },
     {
       "id": "SEO-CANONICAL-002",
@@ -109,7 +139,11 @@
       "boundaryNotes": "Tracking parameters must not pollute the canonical.",
       "commonFailures": [
         "Business URL parameters are passed through to the canonical."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "canonical_without_tracking"
+      }
     },
     {
       "id": "SEO-CANONICAL-003",
@@ -122,7 +156,11 @@
       "boundaryNotes": "Should point to the same path after ignoring query parameters and trailing slashes.",
       "commonFailures": [
         "canonical points to an old path or an incorrect language site."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "canonical_matches_final_url"
+      }
     },
     {
       "id": "SEO-CANONICAL-004",
@@ -135,7 +173,11 @@
       "boundaryNotes": "Duplicate canonicals result in signal inconsistency.",
       "commonFailures": [
         "Layout and components both inject a canonical tag."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "canonical_count_max_one"
+      }
     },
     {
       "id": "SEO-CANONICAL-005",
@@ -148,7 +190,11 @@
       "boundaryNotes": "Parameterized index pages should prioritize pointing to the parameter-free main address.",
       "commonFailures": [
         "canonical passes through filter parameters directly."
-      ]
+      ],
+      "runtime": {
+        "scope": "cross-page",
+        "evaluator": "canonical_query_converges_on_param_page"
+      }
     },
     {
       "id": "SEO-CANONICAL-006",
@@ -161,7 +207,11 @@
       "boundaryNotes": "Applies only to pure pagination parameter pages (no filter/sort parameters).",
       "commonFailures": [
         "canonicals for pagination pages like page=2/3 all point to the first page."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "pagination_canonical_retains_page_param"
+      }
     },
     {
       "id": "SEO-INDEX-001",
@@ -175,7 +225,11 @@
       "commonFailures": [
         "Unconverged redirection chains.",
         "Page returns an error status."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "status_code_is_200"
+      }
     },
     {
       "id": "SEO-INDEX-002",
@@ -188,7 +242,11 @@
       "boundaryNotes": "Non-HTML pages should not enter the index page detection standard.",
       "commonFailures": [
         "Gateway returns a JSON/text error page."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "content_type_is_html"
+      }
     },
     {
       "id": "SEO-INDEX-003",
@@ -201,7 +259,11 @@
       "boundaryNotes": "Failure if noindex appears in either location.",
       "commonFailures": [
         "noindex incorrectly configured for production index pages."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "indexable_not_blocked_by_noindex"
+      }
     },
     {
       "id": "SEO-INDEX-004",
@@ -214,7 +276,11 @@
       "boundaryNotes": "Server-side redirection strategies should be preferred.",
       "commonFailures": [
         "Residual refresh redirects in templates."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "meta_refresh_absent"
+      }
     },
     {
       "id": "SEO-INDEX-005",
@@ -227,7 +293,11 @@
       "boundaryNotes": "Avoid large-scale entry of filter combination pages into the index pool.",
       "commonFailures": [
         "Filter page is indexable and canonical retains filter parameters."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "facet_index_strategy"
+      }
     },
     {
       "id": "SEO-SCHEMA-001",
@@ -240,7 +310,11 @@
       "boundaryNotes": "schema is not mandatory for generic pages.",
       "commonFailures": [
         "No schema in the first byte; only client-side injection."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "schema_exists_on_indexable_non_generic"
+      }
     },
     {
       "id": "SEO-SCHEMA-002",
@@ -253,7 +327,11 @@
       "boundaryNotes": "Failure if any entry in the array is missing a field.",
       "commonFailures": [
         "Only @type is provided."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "schema_items_have_context_and_type"
+      }
     },
     {
       "id": "SEO-SCHEMA-004",
@@ -266,7 +344,11 @@
       "boundaryNotes": "http://schema.org is treated as a failure.",
       "commonFailures": [
         "Legacy templates use http context."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "schema_context_is_schema_org"
+      }
     },
     {
       "id": "SEO-SCHEMA-005",
@@ -280,7 +362,11 @@
       "commonFailures": [
         "PLP missing BreadcrumbList.",
         "content missing Article or BlogPosting."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "schema_type_matches_page_type"
+      }
     },
     {
       "id": "SEO-SCHEMA-006",
@@ -294,7 +380,11 @@
       "commonFailures": [
         "Trailing commas.",
         "Illegal quotes."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "jsonld_parse_errors_zero"
+      }
     },
     {
       "id": "SEO-SCHEMA-007",
@@ -308,7 +398,11 @@
       "commonFailures": [
         "Product missing offers.price or priceCurrency.",
         "Article missing headline or datePublished."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "jsonld_core_fields_complete"
+      }
     },
     {
       "id": "SEO-SCHEMA-008",
@@ -321,7 +415,11 @@
       "boundaryNotes": "Missing itemtype reduces structured semantic interpretability.",
       "commonFailures": [
         "itemscope exists but itemtype is not configured."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "microdata_itemscope_has_itemtype"
+      }
     },
     {
       "id": "SEO-SOCIAL-001",
@@ -334,7 +432,11 @@
       "boundaryNotes": "Missing social snippets decreases snippet quality.",
       "commonFailures": [
         "Only title is output without og fields."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "og_title_description_present"
+      }
     },
     {
       "id": "SEO-SOCIAL-002",
@@ -347,7 +449,11 @@
       "boundaryNotes": "Recommended to output consistently with OG.",
       "commonFailures": [
         "twitter:card is not configured."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "twitter_card_present"
+      }
     },
     {
       "id": "SEO-CONTENT-001",
@@ -360,7 +466,14 @@
       "boundaryNotes": "Extremely low text volume is generally unfavorable for understanding and ranking.",
       "commonFailures": [
         "Only template shell, no main body content."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "word_count_min",
+        "params": {
+          "minWords": 80
+        }
+      }
     },
     {
       "id": "SEO-CONTENT-002",
@@ -373,7 +486,11 @@
       "boundaryNotes": "Single main heading recommended.",
       "commonFailures": [
         "Page lacks an H1."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "h1_present"
+      }
     },
     {
       "id": "SEO-CONTENT-003",
@@ -386,7 +503,11 @@
       "boundaryNotes": "Multiple H1s might disperse topic signals.",
       "commonFailures": [
         "Component repeatedly renders the main title."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "h1_max_one"
+      }
     },
     {
       "id": "SEO-CONTENT-004",
@@ -399,7 +520,14 @@
       "boundaryNotes": "Duplicate titles weaken page distinctiveness.",
       "commonFailures": [
         "Template titles do not inject differentiation variables."
-      ]
+      ],
+      "runtime": {
+        "scope": "cross-page",
+        "evaluator": "duplicate_title_across_pages"
+      },
+      "scoring": {
+        "seoPenalty": 6
+      }
     },
     {
       "id": "SEO-CONTENT-005",
@@ -412,7 +540,14 @@
       "boundaryNotes": "Duplicate descriptions decrease snippet quality.",
       "commonFailures": [
         "Multiple pages share the same description."
-      ]
+      ],
+      "runtime": {
+        "scope": "cross-page",
+        "evaluator": "duplicate_description_across_pages"
+      },
+      "scoring": {
+        "seoPenalty": 6
+      }
     },
     {
       "id": "SEO-CONTENT-006",
@@ -425,7 +560,17 @@
       "boundaryNotes": "High duplicate content weakens index quality.",
       "commonFailures": [
         "No difference in main content of template shell pages."
-      ]
+      ],
+      "runtime": {
+        "scope": "cross-page",
+        "evaluator": "duplicate_fingerprint_across_pages",
+        "params": {
+          "minWords": 80
+        }
+      },
+      "scoring": {
+        "seoPenalty": 6
+      }
     },
     {
       "id": "SEO-CONTENT-007",
@@ -438,7 +583,11 @@
       "boundaryNotes": "No judgment made for links outside the check set.",
       "commonFailures": [
         "Internal links on the page point to an error page."
-      ]
+      ],
+      "runtime": {
+        "scope": "cross-page",
+        "evaluator": "internal_links_target_healthy"
+      }
     },
     {
       "id": "SEO-MEDIA-001",
@@ -451,7 +600,14 @@
       "boundaryNotes": "Empty alt tags result in loss of understandability and accessibility.",
       "commonFailures": [
         "Batch images without alt tags."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "image_alt_ratio_max",
+        "params": {
+          "maxRatio": 0.2
+        }
+      }
     },
     {
       "id": "SEO-MEDIA-002",
@@ -464,7 +620,17 @@
       "boundaryNotes": "Missing dimensions affect rendering stability.",
       "commonFailures": [
         "width/height are not output."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "image_dimensions_ratio_max",
+        "params": {
+          "maxRatio": 0.5
+        }
+      },
+      "scoring": {
+        "seoPenalty": 2
+      }
     },
     {
       "id": "SEO-I18N-001",
@@ -477,7 +643,14 @@
       "boundaryNotes": "Invalid language codes decrease the quality of internationalization signals.",
       "commonFailures": [
         "hreflang uses an illegal value."
-      ]
+      ],
+      "runtime": {
+        "scope": "cross-page",
+        "evaluator": "hreflang_code_valid"
+      },
+      "scoring": {
+        "seoPenalty": 4
+      }
     },
     {
       "id": "SEO-I18N-002",
@@ -490,7 +663,14 @@
       "boundaryNotes": "Relative paths are not used as hreflang targets.",
       "commonFailures": [
         "hreflang uses relative paths."
-      ]
+      ],
+      "runtime": {
+        "scope": "cross-page",
+        "evaluator": "hreflang_href_absolute"
+      },
+      "scoring": {
+        "seoPenalty": 4
+      }
     },
     {
       "id": "SEO-I18N-003",
@@ -503,7 +683,14 @@
       "boundaryNotes": "Missing self weakens cross-verification.",
       "commonFailures": [
         "Page hreflang set missing the current URL."
-      ]
+      ],
+      "runtime": {
+        "scope": "cross-page",
+        "evaluator": "hreflang_has_self"
+      },
+      "scoring": {
+        "seoPenalty": 4
+      }
     },
     {
       "id": "SEO-I18N-004",
@@ -516,7 +703,14 @@
       "boundaryNotes": "Inconsistency between canonical and hreflang results in signal conflict.",
       "commonFailures": [
         "canonical does not appear in the hreflang set."
-      ]
+      ],
+      "runtime": {
+        "scope": "cross-page",
+        "evaluator": "hreflang_covers_canonical"
+      },
+      "scoring": {
+        "seoPenalty": 4
+      }
     },
     {
       "id": "SEO-CWV-001",
@@ -529,7 +723,17 @@
       "boundaryNotes": "Lab proxy signal, used for rapid performance risk discovery.",
       "commonFailures": [
         "Slow first byte response causes delays in content appearance."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "response_time_max",
+        "params": {
+          "maxMs": 1200
+        }
+      },
+      "scoring": {
+        "seoPenalty": 4
+      }
     },
     {
       "id": "SEO-CWV-002",
@@ -542,7 +746,14 @@
       "boundaryNotes": "Critical scripts are recommended to use defer/async/module.",
       "commonFailures": [
         "Large number of sync scripts in head block rendering and interaction."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "head_blocking_scripts_absent"
+      },
+      "scoring": {
+        "seoPenalty": 3
+      }
     },
     {
       "id": "SEO-CWV-003",
@@ -555,7 +766,17 @@
       "boundaryNotes": "Missing dimensions result in layout shift risk.",
       "commonFailures": [
         "Images do not output width/height or placeholder ratios."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "cwv_image_dimensions_ratio_max",
+        "params": {
+          "maxRatio": 0.2
+        }
+      },
+      "scoring": {
+        "seoPenalty": 3
+      }
     },
     {
       "id": "SEO-REDIRECT-001",
@@ -568,7 +789,17 @@
       "boundaryNotes": "Excessive hops affect crawl efficiency and experience.",
       "commonFailures": [
         "Multi-level redirection of historical paths is not converged."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "redirect_hops_max",
+        "params": {
+          "maxHops": 2
+        }
+      },
+      "scoring": {
+        "seoPenalty": 4
+      }
     },
     {
       "id": "SEO-REDIRECT-002",
@@ -581,7 +812,14 @@
       "boundaryNotes": "Protocol downgrade causes security and normalization signal issues.",
       "commonFailures": [
         "CDN/Gateway configuration causes https pages to redirect back to http."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "no_https_to_http_downgrade"
+      },
+      "scoring": {
+        "seoPenalty": 4
+      }
     },
     {
       "id": "SEO-NORMALIZE-001",
@@ -594,7 +832,14 @@
       "boundaryNotes": "Recommended to converge all indexable pages to https.",
       "commonFailures": [
         "Indexable pages still return with http."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "indexable_https_only"
+      },
+      "scoring": {
+        "seoPenalty": 4
+      }
     },
     {
       "id": "SEO-NORMALIZE-002",
@@ -607,7 +852,14 @@
       "boundaryNotes": "Avoid dispersing main domain signals.",
       "commonFailures": [
         "Some pages on www, some on root domain."
-      ]
+      ],
+      "runtime": {
+        "scope": "cross-page",
+        "evaluator": "host_mode_consistent"
+      },
+      "scoring": {
+        "seoPenalty": 4
+      }
     },
     {
       "id": "SEO-NORMALIZE-003",
@@ -620,7 +872,14 @@
       "boundaryNotes": "Avoid duplicate crawling and signal splitting.",
       "commonFailures": [
         "Same URL indexable via both http and https."
-      ]
+      ],
+      "runtime": {
+        "scope": "cross-page",
+        "evaluator": "protocol_consistent_for_path"
+      },
+      "scoring": {
+        "seoPenalty": 4
+      }
     },
     {
       "id": "SEO-HOST-001",
@@ -633,7 +892,11 @@
       "boundaryNotes": "Unreachable robots.txt affects crawl rule parsing.",
       "commonFailures": [
         "robots.txt 404 or timeout."
-      ]
+      ],
+      "runtime": {
+        "scope": "host",
+        "evaluator": "robots_accessible"
+      }
     },
     {
       "id": "SEO-HOST-002",
@@ -646,7 +909,11 @@
       "boundaryNotes": "Unreachable sitemap affects URL discovery efficiency.",
       "commonFailures": [
         "sitemap.xml 404 or timeout."
-      ]
+      ],
+      "runtime": {
+        "scope": "host",
+        "evaluator": "sitemap_accessible"
+      }
     },
     {
       "id": "SEO-HOST-003",
@@ -659,7 +926,11 @@
       "boundaryNotes": "Site-wide blocking directly halts indexing.",
       "commonFailures": [
         "Production robots incorrectly configured with Disallow: /."
-      ]
+      ],
+      "runtime": {
+        "scope": "host",
+        "evaluator": "robots_no_global_disallow"
+      }
     },
     {
       "id": "SEO-HOST-004",
@@ -672,7 +943,11 @@
       "boundaryNotes": "Blocking static resources might affect rendering understanding.",
       "commonFailures": [
         "robots blocks static resource directories."
-      ]
+      ],
+      "runtime": {
+        "scope": "host",
+        "evaluator": "robots_not_block_static"
+      }
     },
     {
       "id": "SEO-HOST-005",
@@ -685,7 +960,11 @@
       "boundaryNotes": "Illegal sitemap affects consumption.",
       "commonFailures": [
         "sitemap returns non-XML or has corrupted format."
-      ]
+      ],
+      "runtime": {
+        "scope": "host",
+        "evaluator": "sitemap_is_valid_xml"
+      }
     },
     {
       "id": "SEO-HOST-006",
@@ -698,7 +977,14 @@
       "boundaryNotes": "Low coverage indicates critical pages are not included in the sitemap.",
       "commonFailures": [
         "Only the homepage enters the sitemap; critical pages missing."
-      ]
+      ],
+      "runtime": {
+        "scope": "host",
+        "evaluator": "sitemap_coverage_min",
+        "params": {
+          "minRatio": 0.3
+        }
+      }
     },
     {
       "id": "SEO-RENDER-001",
@@ -711,7 +997,11 @@
       "boundaryNotes": "title/meta/canonical/robots must be visible via SSR or prerender.",
       "commonFailures": [
         "HTML first byte missing critical SEO tags."
-      ]
+      ],
+      "runtime": {
+        "scope": "page",
+        "evaluator": "not_csr_only"
+      }
     },
     {
       "id": "SEO-GATE-001",
@@ -724,7 +1014,11 @@
       "boundaryNotes": "Count based on effective violations; must be cleared before release.",
       "commonFailures": [
         "Mistaking rawP0 as effective P0."
-      ]
+      ],
+      "runtime": {
+        "scope": "gate",
+        "evaluator": "gate_zero_p0"
+      }
     },
     {
       "id": "SEO-GATE-002",
@@ -737,7 +1031,14 @@
       "boundaryNotes": "passRate calculated per page.",
       "commonFailures": [
         "High-frequency rules fixed but dispersed long-tail issues still cause failure to meet threshold."
-      ]
+      ],
+      "runtime": {
+        "scope": "gate",
+        "evaluator": "gate_pass_rate_min",
+        "params": {
+          "minPassRate": 0.995
+        }
+      }
     }
   ]
 }

@@ -22,7 +22,7 @@ export function detectRouteSource(projectRoot: string): RouteSource | null {
   if (pathExists(pkgPath)) {
     try {
       const pkg = packageJsonLikeSchema.parse(readJsonFile<unknown>(pkgPath))
-      const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) }
+      const deps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) }
       if (deps.egg || Object.keys(deps).some(key => key.startsWith('egg-')))
         return 'egg'
       if (deps.nuxt || deps['@nuxt/kit'] || hasNuxtConfig(projectRoot))

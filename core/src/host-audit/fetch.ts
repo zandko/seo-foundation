@@ -1,6 +1,5 @@
-import { DEFAULT_CHECK_USER_AGENT } from '../audit'
 import { formatErrorDetails } from '../shared/error'
-import { ACCEPT_ANY, fetchWithDefaults, responseHeader } from '../shared/http'
+import { ACCEPT_ANY, DEFAULT_CHECK_USER_AGENT, fetchWithDefaults, responseHeader } from '../shared/http'
 import { HOST_AUDIT_MAX_BYTES, HOST_AUDIT_TIMEOUT_MS } from './constants'
 import type { FetchTextOptions, FetchTextResult } from './types'
 

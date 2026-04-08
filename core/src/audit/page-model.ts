@@ -1,5 +1,5 @@
 import type { ExtractSeoFieldsOutput } from '../html-extractor'
-import { hasNoindex } from '../rule-engine'
+import { hasNoindex } from '../shared/robots'
 import { inferPageTypeFromUrl } from '../shared/page-types'
 import type { CheckPageRecord } from '../shared/types'
 import { extractQueryParamKeys } from '../shared/url'
@@ -12,9 +12,9 @@ interface BuildCheckPageRecordInput {
 }
 
 export function buildCheckPageRecord({ targetUrl, fetched, extracted }: BuildCheckPageRecordInput): CheckPageRecord {
-  const finalUrl = fetched.finalUrl || targetUrl
-  const canonical = extracted.canonical || finalUrl
-  const robots = extracted.robots || 'index,follow'
+  const finalUrl = fetched.finalUrl ?? targetUrl
+  const canonical = extracted.canonical
+  const robots = extracted.robots ?? 'index,follow'
   const pageType = inferPageTypeFromUrl(finalUrl)
   const hasIndexBlock = hasNoindex(robots) || hasNoindex(fetched.xRobotsTag)
   const indexable = !hasIndexBlock

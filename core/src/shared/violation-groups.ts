@@ -1,6 +1,7 @@
 import { groupBy, orderBy, sortBy } from 'lodash-es'
 import { toSeverityRank } from './severity'
 import type { Severity, Violation } from './types'
+import { normalizeViolationUrl } from './violation'
 
 export interface RuleViolationAggregate {
   ruleId: string
@@ -35,7 +36,7 @@ export function groupViolationsByRuleSorted(violations: Violation[]): RuleViolat
 }
 
 export function groupViolationsByUrl(violations: Violation[]): UrlViolationAggregate[] {
-  const grouped = groupBy(violations, violation => violation.url || '(unknown)')
+  const grouped = groupBy(violations, violation => normalizeViolationUrl(violation.url))
   return sortBy(
     Object.entries(grouped)
       .map(([url, group]) => ({ url, violations: group })),

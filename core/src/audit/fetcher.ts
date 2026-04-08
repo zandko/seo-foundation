@@ -1,8 +1,8 @@
-import { DEFAULT_CHECK_USER_AGENT } from './constants'
 import type { FetchMeta, RedirectHop } from '../shared/types'
 import { formatErrorDetails } from '../shared/error'
 import {
   ACCEPT_HTML,
+  DEFAULT_CHECK_USER_AGENT,
   fetchWithDefaults,
   isRedirectStatus,
   resolveRedirectUrl,

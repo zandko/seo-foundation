@@ -5,10 +5,10 @@ import type { Content } from 'mdast'
 export function renderSummarySection(context: ActionPlanContext): Content[] {
   const { report } = context.input
   
-  const status = report.passedGate ? '✅ PASS' : '❌ FAIL'
+  const status = report.passedGate ? 'PASS' : 'FAIL'
   const metrics = [
     `Result: ${status} (Score: ${report.scores.seoScoreAvg})`,
-    `Issues: ${report.p0Count} P0, ${report.p1Count} P1`,
+    `Issues: ${report.p0Count} P0, ${report.p1Count} P1, ${report.p2Count} P2`,
     `Coverage: ${report.checked} pages checked (${(report.passRate * 100).toFixed(1)}% pass)`,
   ]
 

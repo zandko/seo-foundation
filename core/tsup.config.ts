@@ -14,7 +14,7 @@ export default defineConfig({
   sourcemap: false,
   minify: false,
   splitting: false,
-  treeshake: true,
+  treeshake: false,
   target: 'node20',
   outExtension() {
     return { js: '.cjs' }

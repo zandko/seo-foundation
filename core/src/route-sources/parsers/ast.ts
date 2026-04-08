@@ -22,6 +22,6 @@ export function staticNodeText(node: t.Node | null | undefined): string {
   if (t.isStringLiteral(node))
     return node.value
   if (t.isTemplateLiteral(node) && node.expressions.length === 0)
-    return node.quasis.map(item => item.value.cooked || '').join('')
+    return node.quasis.map(item => item.value.cooked ?? '').join('')
   return ''
 }

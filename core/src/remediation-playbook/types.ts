@@ -29,5 +29,5 @@ export interface SeoRemediation {
 export interface RuleContext {
   url?: string
   message?: string
-  [key: string]: any
+  [key: string]: unknown
 }

@@ -1,5 +1,14 @@
 import normalizeUrl from 'normalize-url'
 import { uniq } from 'lodash-es'
+import { parse as parseBcp47 } from 'bcp-47'
+import { getDomain } from 'tldts'
+
+const PAGE_QUERY_KEYS: ReadonlySet<string> = new Set([
+  'page',
+  'p',
+  'pageindex',
+  'page_no',
+])
 
 export function parseUrl(value = ''): URL | null {
   const source = value.trim()
@@ -93,14 +102,95 @@ export function hasQueryParams(urlValue = ''): boolean {
   return [...url.searchParams.keys()].length > 0
 }
 
+export function hasTrackingParams(value = ''): boolean {
+  const keys = queryParamKeysLower(value)
+  return keys.some(key => key.startsWith('utm_') || key === 'spm' || key === 'from')
+}
+
+export function isHtmlContentType(value = ''): boolean {
+  const contentType = value.toLowerCase()
+  return contentType.includes('text/html') || contentType.includes('application/xhtml+xml')
+}
+
+export function isValidHreflangCode(value = ''): boolean {
+  const code = value.trim().toLowerCase()
+  if (!code)
+    return false
+  if (code === 'x-default')
+    return true
+
+  let warned = false
+  const parsed = parseBcp47(code, {
+    warning() {
+      warned = true
+    },
+  })
+  if (warned)
+    return false
+
+  return Boolean(parsed.language || parsed.irregular || parsed.regular)
+}
+
+export function apexHost(host = ''): string {
+  const value = host.trim().toLowerCase()
+  if (!value)
+    return ''
+  const domain = getDomain(value)
+  return (domain || value.replace(/^www\./, '')).toLowerCase()
+}
+
+export function hasPageQueryParam(keys: string[] = []): boolean {
+  return keys.some(key => PAGE_QUERY_KEYS.has(key.toLowerCase()))
+}
+
+export function hasNonPageQueryParams(keys: string[] = []): boolean {
+  return keys.some(key => !PAGE_QUERY_KEYS.has(key.toLowerCase()))
+}
+
+function pageQueryNumbers(url: URL): number[] {
+  const values: number[] = []
+  for (const key of PAGE_QUERY_KEYS) {
+    const raw = (url.searchParams.get(key) ?? '').trim()
+    if (!raw)
+      continue
+    const parsed = Number.parseInt(raw, 10)
+    if (Number.isFinite(parsed) && parsed >= 1)
+      values.push(parsed)
+  }
+  return values
+}
+
+export function pageNumberFromUrl(value = ''): number {
+  const url = parseUrl(value)
+  if (!url)
+    return 1
+
+  const parsedValues = pageQueryNumbers(url)
+  if (parsedValues.length > 0)
+    return parsedValues[0]
+  return 1
+}
+
+export function canonicalHasSamePageParam(canonical = '', expected = 1): boolean {
+  if (expected <= 1)
+    return true
+
+  const url = parseUrl(canonical)
+  if (!url)
+    return false
+
+  return pageQueryNumbers(url).includes(expected)
+}
+
 export function normalizeWithoutProtocol(url = ''): string {
   const parsed = parseUrl(url)
   if (!parsed)
     return ''
 
   const host = parsed.host.toLowerCase().replace(/^www\./, '')
-  const path = (parsed.pathname || '/').replace(/\/+$/, '') || '/'
-  const search = parsed.search || ''
+  const rawPath = (parsed.pathname ?? '/').replace(/\/+$/, '')
+  const path = rawPath === '' ? '/' : rawPath
+  const search = parsed.search ?? ''
   return `${host}${path}${search}`.toLowerCase()
 }
 
@@ -113,13 +203,16 @@ export function normalizeHostPathKey(value = ''): string {
   if (!url)
     return ''
 
-  return `${url.host.toLowerCase()}${url.pathname || '/'}`.toLowerCase()
+  return `${url.host.toLowerCase()}${url.pathname ?? '/'}`.toLowerCase()
 }
 
 export function originsFromUrls(urls: string[] = []): string[] {
   return uniq(
     urls
-      .map(item => parseUrl(item)?.origin || '')
+      .map((item) => {
+        const parsed = parseUrl(item)
+        return parsed?.origin ?? ''
+      })
       .filter(Boolean),
   )
 }

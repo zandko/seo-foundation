@@ -22,7 +22,7 @@ graph TD
   CMD --> RS[Route Sources\nsrc/route-sources/*]
   CMD --> OA[Output Artifacts\nsrc/output-artifacts/*]
   CMD --> AUD[Audit Runtime\nsrc/audit/*]
-  CMD --> RE[Rule Engine\nsrc/rule-engine/*]
+  CMD --> RR[Rule Runtime\nsrc/rule-runtime/*]
   CMD --> HE[HTML Extractor\nsrc/html-extractor/*]
   CMD --> HA[Host Audit\nsrc/host-audit/*]
   CMD --> RP[Reporting\nsrc/reporting/*]
@@ -31,7 +31,7 @@ graph TD
 
   AP --> PLAYBOOK[Remediation Playbook\nsrc/remediation-playbook/*]
   AUD --> SH[Shared\nsrc/shared/*]
-  RE --> SH
+  RR --> SH
   RS --> SH
   OA --> SH
   HA --> SH
@@ -44,7 +44,7 @@ graph TD
 - `src/route-sources/`: Route discovery, template parsing, parameter sampling, and URL expansion.
 - `src/output-artifacts/`: Output root directory localization, project key calculation, and artifact file path conventions.
 - `src/audit/`: Crawling, page models, batch execution, and dimension aggregation.
-- `src/rule-engine/`: Page-level rules + cross-page rules + scoring.
+- `src/rule-runtime/`: Runtime evaluator registry, rulemap runtime parameter execution (page/cross-page/host/gate), evaluation orchestration, and scoring.
 - `src/action-plan/`: Renders remediation action plans for developers (ready for execution).
 - `src/remediation-playbook/`: Mapping library from rules to "where to fix, how to fix, and how to verify."
 - `src/reporting/`: Audit report document assembly and summary output.
@@ -97,7 +97,7 @@ sequenceDiagram
   participant CLI as cli/audit.ts
   participant CMD as commands/audit.ts
   participant AUD as audit/*
-  participant RE as rule-engine/*
+  participant RR as rule-runtime/*
   participant HA as host-audit/*
   participant RP as reporting/*
   participant AP as action-plan/*
@@ -105,8 +105,8 @@ sequenceDiagram
   U->>CLI: audit --urls/--routes --rules
   CLI->>CMD: executeAuditCommand(args)
   CMD->>AUD: runSeoCheck(...)
-  AUD->>RE: evaluate rules
-  RE-->>AUD: violations + scores
+  AUD->>RR: evaluate rules
+  RR-->>AUD: violations + scores
   CMD->>HA: collectHostAudit(urls)
   CMD->>RP: buildAuditReportDocument(...)
   CMD->>AP: renderActionPlanMarkdown(...)
@@ -137,7 +137,7 @@ sequenceDiagram
 
 When adding a new rule dimension:
 
-1. Add rule implementation in `rule-engine/page-rules` or `cross-page-rules`.
-2. Add rule-specific execution manual in `remediation-playbook`.
-3. `action-plan` will automatically read rule statistics and render.
-4. `audit-report.json` will automatically include the dimension and top rules statistics.
+1. Add/modify a rule entry in `rulemaps/v1.0/SEO-Rule-Map-v1.0.json` (`category`, `runtime.scope`, `runtime.evaluator`, and required `runtime.params`).
+2. If evaluator is new, implement and register it in `src/rule-runtime/{page|cross-page|host|gate}.ts`.
+3. Add rule-specific remediation details in `src/remediation-playbook/`.
+4. Run `pnpm -C core typecheck && pnpm -C core test` to verify parser consistency, runtime integrity, and report generation.
