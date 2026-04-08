@@ -1,9 +1,9 @@
 {
-  "name": "@seo-platform/audit",
+  "name": "@seo-audit-remediation/core",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "URL-first SEO audit CLI",
+  "description": "Enterprise-grade SEO Audit & Automated Remediation Toolkit",
   "scripts": {
     "bundle": "tsup",
     "typecheck": "tsc --noEmit",

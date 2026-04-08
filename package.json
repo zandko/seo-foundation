@@ -1,9 +1,9 @@
 {
-  "name": "seo-platform-foundation",
+  "name": "sar-foundation",
   "private": true,
   "version": "1.0.0",
   "workspaces": [
-    "seo-audit"
+    "sar-core"
   ],
   "scripts": {
     "seo:bundle": "pnpm -C seo-audit bundle",

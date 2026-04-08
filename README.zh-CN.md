@@ -1,4 +1,5 @@
-# SEO 平台 (SEO Platform)
+# SEO-Audit-Remediation (SAR)
+ (SEO Platform)
 
 一个跨仓库的统一 SEO 工程基线，目前维护最新版本 (v1.0)。
 

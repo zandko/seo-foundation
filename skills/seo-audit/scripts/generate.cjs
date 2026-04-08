@@ -96418,8 +96418,8 @@ function toSafeSlug(input, fallback = "default") {
   });
   return value || fallback;
 }
-function resolveArtifactRoot(cwd, outputRoot = ".outputs") {
-  return path12__namespace.default.resolve(cwd, outputRoot || ".outputs");
+function resolveArtifactRoot(baseDir, outputRoot = ".outputs") {
+  return path12__namespace.default.resolve(baseDir, outputRoot || ".outputs");
 }
 function resolveProjectArtifactPath(outputRoot, project, fileName) {
   return path12__namespace.default.join(outputRoot, toSafeSlug(project, "project"), fileName);

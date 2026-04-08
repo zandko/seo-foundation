@@ -21,8 +21,8 @@ export function toSafeSlug(input: unknown, fallback = 'default'): string {
   return value || fallback
 }
 
-export function resolveArtifactRoot(cwd: string, outputRoot = '.outputs'): string {
-  return path.resolve(cwd, outputRoot || '.outputs')
+export function resolveArtifactRoot(baseDir: string, outputRoot = '.outputs'): string {
+  return path.resolve(baseDir, outputRoot || '.outputs')
 }
 
 export function resolveProjectArtifactPath(outputRoot: string, project: string, fileName: string): string {

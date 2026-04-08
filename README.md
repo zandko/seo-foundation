@@ -1,4 +1,4 @@
-# SEO Platform
+# SEO-Audit-Remediation (SAR)
 
 A unified SEO engineering baseline across repositories, currently maintaining the latest version (v1.0).
 
